@@ -1140,6 +1140,12 @@
       "/Power/VBUSsw": [
         "Power"
       ],
+      "/RF LNA/rfIn": [
+        "rf50"
+      ],
+      "/RF LNA/rfOut": [
+        "rf50"
+      ],
       "/Rx Front End/Clipper, Attenuator, Preselector/Ctrl.atten12dB": [
         "rf200"
       ],
@@ -1390,6 +1396,54 @@
       ],
       "/intSigGen": [
         "rf50"
+      ],
+      "/osd0/Dual Diff Amp0/in0N": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp0/in0P": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp0/in1N": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp0/in1P": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp1/in0N": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp1/in0P": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp1/in1N": [
+        "rf39-inner-layer"
+      ],
+      "/osd0/Dual Diff Amp1/in1P": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp0/in0N": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp0/in0P": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp0/in1N": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp0/in1P": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp1/in0N": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp1/in0P": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp1/in1N": [
+        "rf39-inner-layer"
+      ],
+      "/osd1/Dual Diff Amp1/in1P": [
+        "rf39-inner-layer"
       ],
       "GND": [
         "rf39-inner-layer",
@@ -3105,11 +3159,17 @@
       "Net-(U1506-SW)": [
         "Power"
       ],
+      "Net-(U1507-EN)": [
+        "Power"
+      ],
       "Net-(U1507-J1)": [
         "rf200"
       ],
       "Net-(U1508-J1)": [
         "rf200"
+      ],
+      "Net-(U1508-SW)": [
+        "Power"
       ],
       "Net-(U1509-J1)": [
         "rf200"
@@ -4660,10 +4720,6 @@
       },
       {
         "netclass": "Power",
-        "pattern": "+MC3VA"
-      },
-      {
-        "netclass": "Power",
         "pattern": "VBUS"
       },
       {
@@ -4680,15 +4736,11 @@
       },
       {
         "netclass": "Power",
-        "pattern": "+3.3V-ON"
+        "pattern": "+5VA"
       },
       {
         "netclass": "Power",
         "pattern": "+5V"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "VUSBPD"
       },
       {
         "netclass": "Rail-low-power",
@@ -4705,6 +4757,14 @@
       {
         "netclass": "power-lite",
         "pattern": "+1V65bias"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+1.8V"
+      },
+      {
+        "netclass": "power-lite",
+        "pattern": "+VBAT"
       }
     ]
   },
@@ -5225,16 +5285,40 @@
       "cpld1"
     ],
     [
+      "92daf842-5059-446e-88fb-0197b09aa190",
+      "Dual Diff Amp1"
+    ],
+    [
       "54a1b66b-2e18-4097-9838-d6ffa2faf921",
       "Clock"
+    ],
+    [
+      "92daf842-5059-446e-88fb-0197b09aa190",
+      "Dual Diff Amp1"
+    ],
+    [
+      "ce444c87-41e5-4e23-8b4e-ca93ed210649",
+      "ADC"
     ],
     [
       "18e3a9cf-6c9a-40ce-8c7f-a4f543fd7641",
       "cpld0"
     ],
     [
+      "3c5dc706-ab93-42c9-b03a-5d0494c1a111",
+      "Dual Diff Amp0"
+    ],
+    [
       "cbf7569b-90aa-4e1a-84a7-d4153f6242b6",
       "Power"
+    ],
+    [
+      "3c7c33dc-5bb2-43fc-81a9-5d0df57be0ff",
+      "RF LNA"
+    ],
+    [
+      "3c5dc706-ab93-42c9-b03a-5d0494c1a111",
+      "Dual Diff Amp0"
     ]
   ],
   "text_variables": {

@@ -7,8 +7,8 @@
 	(title_block
 		(title "Attenuator Tpad")
 		(date "2025-10-13")
-		(company "WB7NAB")
-		(comment 1 "Alan Mimms")
+		(company "Starview Labs")
+		(comment 1 "Alan Mimms WB7NAB")
 	)
 	(lib_symbols
 		(symbol "Device:R_US"
