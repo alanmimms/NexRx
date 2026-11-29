@@ -20,6 +20,11 @@ local function clamp(v, minV, maxV)
   return v
 end
 
+local function getUsablePassband()
+  local span = (_G.sampleRate or 384e3) * (300.0 / 384.0)
+  return span, span * 0.5
+end
+
 local RiverView = Widget.mkType("RiverView", Widget.Container)
 
 setbox.rule {
@@ -1006,12 +1011,13 @@ function RiverView:handleWheelZoom(event)
     local gy = event.gy or (event.y and (event.y + ay)) or (ay + (self.props.h or 450) / 2)
     local localY = clamp(gy - ay, 0, self.props.h or 450)
     local cursorFreq = self:getFreqAtY(localY)
+    local usableSpan, halfBand = getUsablePassband()
     local curSpan = self.freqMax - self.freqMin
-    local newSpan = math.max(10e3, math.min(300e3, curSpan * factor))
+    local newSpan = math.max(10e3, math.min(usableSpan, curSpan * factor))
 
     local hwCenter = self.hwCenterFreq or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.2e6
-    local bandMin = hwCenter - 150e3
-    local bandMax = hwCenter + 150e3
+    local bandMin = hwCenter - halfBand
+    local bandMax = hwCenter + halfBand
 
     local ratio = clamp((cursorFreq - self.freqMin) / curSpan, 0.0, 1.0)
     local fMin = cursorFreq - (ratio * newSpan)

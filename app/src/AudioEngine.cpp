@@ -46,6 +46,12 @@ ma_result result = ma_device_init(nullptr, &config, device);
     return false;
   }
 
+  const char* backendName = (device->pContext != nullptr)
+                              ? ma_get_backend_name(device->pContext->backend)
+                              : "unknown";
+  openedDeviceName = std::string(device->playback.name) + " (" + backendName + ")";
+  std::cout << "[AudioEngine] Opened playback device: " << openedDeviceName << std::endl;
+
   initialized = true;
 
   // Pre-allocate callback buffer

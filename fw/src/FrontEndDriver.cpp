@@ -42,8 +42,13 @@ void FrontEndDriver::init() {
   if (device_is_ready(bpf2Gpio.port)) gpio_pin_configure_dt(&bpf2Gpio, GPIO_OUTPUT_INACTIVE);
   if (device_is_ready(bpf3Gpio.port)) gpio_pin_configure_dt(&bpf3Gpio, GPIO_OUTPUT_INACTIVE);
   if (device_is_ready(bpf4Gpio.port)) gpio_pin_configure_dt(&bpf4Gpio, GPIO_OUTPUT_INACTIVE);
-  if (device_is_ready(hpfGpio.port))  gpio_pin_configure_dt(&hpfGpio, GPIO_OUTPUT_ACTIVE);
-  if (device_is_ready(nhpfGpio.port)) gpio_pin_configure_dt(&nhpfGpio, GPIO_OUTPUT_INACTIVE);
+  if (device_is_ready(hpfGpio.port)) {
+    gpio_pin_configure_dt(&hpfGpio, GPIO_OUTPUT_ACTIVE);
+  }
+  if (device_is_ready(nhpfGpio.port)) {
+    // nhpfGpio is GPIO_ACTIVE_LOW in DTS, so GPIO_OUTPUT_ACTIVE drives PD3 LOW (complementary to PD2 HIGH)
+    gpio_pin_configure_dt(&nhpfGpio, GPIO_OUTPUT_ACTIVE);
+  }
 
   // Configure Power GPIO
   if (device_is_ready(pwr3V3Gpio.port)) {
@@ -123,9 +128,15 @@ void FrontEndDriver::setBpfIndex(int bpfIndex) {
 void FrontEndDriver::setHpfBypass(bool bypass) {
   currentHpfBypass = bypass;
 
-  // Active high hpf enables filter, nhpf is inverted
-  if (device_is_ready(hpfGpio.port))  gpio_pin_set_dt(&hpfGpio, bypass ? 0 : 1);
-  if (device_is_ready(nhpfGpio.port)) gpio_pin_set_dt(&nhpfGpio, bypass ? 1 : 0);
+  // hpfGpio is GPIO_ACTIVE_HIGH (PD2) and nhpfGpio is GPIO_ACTIVE_LOW (PD3) in DTS.
+  // Passing identical logical hpfEnable drives PD2 HIGH / PD3 LOW when active, or PD2 LOW / PD3 HIGH when bypassed.
+  int hpfEnable = bypass ? 0 : 1;
+  if (device_is_ready(hpfGpio.port)) {
+    gpio_pin_set_dt(&hpfGpio, hpfEnable);
+  }
+  if (device_is_ready(nhpfGpio.port)) {
+    gpio_pin_set_dt(&nhpfGpio, hpfEnable);
+  }
 
   LOG_DBG("Front-End HPF %s", bypass ? "BYPASSED" : "ENABLED");
 }

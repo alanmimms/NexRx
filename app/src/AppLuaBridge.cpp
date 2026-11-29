@@ -142,6 +142,10 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
     res["audioUnderruns"] = m.audioUnderruns;
     res["signalRms"] = engine->getDSP().getDiagnostics().signalRms.load();
     res["maxRaw"] = engine->getDSP().getDiagnostics().maxRaw.load();
+    res["maxAudio"] = engine->getDSP().getDiagnostics().maxAudio.load();
+    res["audioVol"] = engine->getAudio().getVolume();
+    res["audioMuted"] = engine->getAudio().isMuted();
+    res["audioDevice"] = engine->getAudio().getDeviceName();
     res["fwValid"] = v.valid;
     res["fwMajor"] = v.major;
     res["fwMinor"] = v.minor;
@@ -301,7 +305,7 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
     engine->getRiver().setColormapData(grad);
   };
   riverTable["shiftFrequency"] = [engine](float deltaHz, sol::optional<float> sampleRate) {
-    engine->getRiver().shiftFrequency(deltaHz, sampleRate.value_or(384000.0f));
+    engine->getRiver().shiftFrequency(deltaHz, sampleRate.value_or(static_cast<float>(DSPEngine::inputSampleRate)));
   };
   lua["river"] = riverTable;
   lua["waterfall"] = riverTable;

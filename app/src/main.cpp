@@ -78,6 +78,7 @@ static void printDecodedState(const std::vector<uint8_t>& stateCBOR, uint32_t* d
       cbor_value_get_uint64(&mapIt, &v);
       if (std::strcmp(key, "si5351Reg0") == 0 || std::strcmp(key, "si5351Reg3") == 0 ||
           std::strcmp(key, "si5351Mask") == 0 || std::strcmp(key, "adcReady") == 0 ||
+          std::strcmp(key, "adcAsiSts") == 0 ||
           std::strcmp(key, "rawWord0") == 0 || std::strcmp(key, "rawWord1") == 0) {
         std::cout << "0x" << std::hex << std::uppercase << v << std::dec;
       } else {

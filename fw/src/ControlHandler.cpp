@@ -209,6 +209,9 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
   zcbor_tstr_put_lit(encState, "rawWord1");
   zcbor_uint32_put(encState, capStats.rawWord1);
 
+  zcbor_tstr_put_lit(encState, "adcAsiSts");
+  zcbor_uint32_put(encState, adcAsiSts);
+
   zcbor_map_end_encode(encState, stateFieldCount);
   zcbor_list_end_encode(encState, 2);
 
@@ -305,7 +308,7 @@ void ControlHandler::process() {
     case Control::CMD_SET_VFO: {
       double freq = 0.0;
       double offset = 12000.0;
-      double spanHz = 384000.0;
+      double spanHz = static_cast<double>(OSDCapture::sampleRateHz);
       if (decodeDoubleArg(state, freq)) {
         decodeDoubleArg(state, offset);
         decodeDoubleArg(state, spanHz);

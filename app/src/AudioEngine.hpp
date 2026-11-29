@@ -103,6 +103,7 @@ public:
    * @brief Check if engine is initialized
    */
   bool isInitialized() const { return initialized; }
+  std::string getDeviceName() const { return openedDeviceName; }
 
   // --- Built-in test tone generator ---
 
@@ -141,4 +142,5 @@ private:
 
   // Pre-allocated buffer for callback (avoid allocation in audio thread)
   std::vector<float> callbackBuffer;
+  std::string openedDeviceName;
 };

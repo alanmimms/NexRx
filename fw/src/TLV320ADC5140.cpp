@@ -40,8 +40,8 @@ constexpr uint8_t asiCfg0Tdm32Bit = (0u << 6) | (3u << 4);
 // Bits[7:6] = 00 (Diff), Bit[5:4] = 00 (Line), Bit[3:2] = 10 (20 kOhm), Bit[1] = 0 (AC coupled)
 constexpr uint8_t chCfg0DiffLine20k = (2u << 2);
 
-// DSP_CFG0 (0x6B): Bits[5:4] = 00 (Linear phase decimation filter for 96 ksps)
-constexpr uint8_t dspCfg0LinearPhase = (0u << 4);
+// DSP_CFG0 (0x6B): Bits[5:4] = 00 (Linear phase decimation), Bits[1:0] = 01 (HPF 0.00025*fs = 24 Hz DC block)
+constexpr uint8_t dspCfg0LinearPhaseHpf = (0u << 4) | 0x01u;
 
 // IN_CH_EN (0x73) & ASI_OUT_CH_EN (0x74): Enable channels 1..4 (bits 7:4)
 constexpr uint8_t ch1To4EnableMask = 0xF0u;
@@ -92,8 +92,8 @@ void TLV320ADC5140::init() {
     writeRegister(dev, REG_CH3_CFG0, chCfg0DiffLine20k);
     writeRegister(dev, REG_CH4_CFG0, chCfg0DiffLine20k);
 
-    // Linear-phase decimation filter for 96 ksps TDM output
-    writeRegister(dev, REG_DSP_CFG0, dspCfg0LinearPhase);
+    // Linear-phase decimation filter with 24 Hz (0.00025 * fs) DC-blocking HPF for 96 ksps TDM output
+    writeRegister(dev, REG_DSP_CFG0, dspCfg0LinearPhaseHpf);
 
     // Default PGA gain to 0 dB
     for (int ch = 0; ch < CHANNELS_PER_DEV; ch++) {

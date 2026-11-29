@@ -193,22 +193,20 @@ void OSDCapture::configureSai2Peripherals() {
 
   constexpr uint32_t cr2Val = SAI_xCR2_FTH_0 | SAI_xCR2_FFLUSH; // 1/4 FIFO threshold + flush
 
-  // SAI2 Block B: Master Receiver (OSD0), 32-bit DS, CKSTR=1 samples on falling SCK edge, NODIV=1 -> SCK = 12.288 MHz
+  // SAI2 Block B: Master Receiver (OSD0), 32-bit DS, CKSTR=0 samples on falling SCK edge in RX mode, NODIV=1 -> SCK = 12.288 MHz
   SAI2_Block_B->CR1 =
     SAI_xCR1_MODE_0 |                      // 01 = Master Receiver
     (7u << SAI_xCR1_DS_Pos) |              // 111 = 32-bit data size
-    SAI_xCR1_CKSTR |                       // Falling SCK capture (matches TLV320 BCLK_POL=0)
     SAI_xCR1_NODIV |                       // Direct 12.288 MHz SCK without /256
     SAI_xCR1_DMAEN;
   SAI2_Block_B->FRCR = frcrVal;
   SAI2_Block_B->SLOTR = slotrVal;
   SAI2_Block_B->CR2 = cr2Val;
 
-  // SAI2 Block A: Synchronous Slave Receiver (OSD1), synced to internal Block B
+  // SAI2 Block A: Synchronous Slave Receiver (OSD1), synced to internal Block B (CKSTR=0 samples on falling SCK edge)
   SAI2_Block_A->CR1 =
     SAI_xCR1_MODE_1 | SAI_xCR1_MODE_0 |    // 11 = Slave Receiver
     (7u << SAI_xCR1_DS_Pos) |              // 111 = 32-bit data size
-    SAI_xCR1_CKSTR |                       // Falling SCK capture
     SAI_xCR1_SYNCEN_0 |                    // 01 = Synchronous with other internal sub-block
     SAI_xCR1_DMAEN;
   SAI2_Block_A->FRCR = frcrVal;
@@ -285,7 +283,9 @@ void OSDCapture::configureDmaStreams() {
     return;
   }
 
-  // Enable Slave SAI2_Block_A before Master SAI2_Block_B so first FSYNC aligns both OSDs
+  // Clear any stale error/overrun flags and enable Slave SAI2_Block_A before Master SAI2_Block_B so first FSYNC aligns both OSDs
+  SAI2_Block_A->CLRFR = 0xFFFFFFFFu;
+  SAI2_Block_B->CLRFR = 0xFFFFFFFFu;
   SAI2_Block_A->CR1 |= SAI_xCR1_SAIEN;
   SAI2_Block_B->CR1 |= SAI_xCR1_SAIEN;
 
@@ -322,7 +322,8 @@ void OSDCapture::start() {
   rotCos = 1.0f;
   rotSin = 0.0f;
   streamingActive = true;
-  LOG_INF("OSD Audio Stream STARTED (384 ksps I/Q).");
+  LOG_INF("OSD Audio Stream STARTED (%u ksps I/Q).",
+          static_cast<unsigned int>(OSDCapture::sampleRateHz / 1000u));
 }
 
 void OSDCapture::stop() {
@@ -339,7 +340,7 @@ void OSDCapture::setFourPhaseMode(bool fourPhase) {
 
 void OSDCapture::setVFOOffsetHz(uint32_t offsetHz) {
   currentOffsetHz = offsetHz;
-  float rotStepRad = (2.0f * piValF * static_cast<float>(offsetHz)) / static_cast<float>(sampleRateHz);
+  float rotStepRad = (2.0f * piValF * static_cast<float>(offsetHz)) / static_cast<float>(OSDCapture::sampleRateHz);
   deltaCos = std::cos(rotStepRad);
   deltaSin = std::sin(rotStepRad);
 }

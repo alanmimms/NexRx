@@ -45,7 +45,9 @@ local GutterLeft = require("ui.GutterLeft")
 
 _G.lowestFreq = 100.0e3
 _G.highestFreq = 30.0e6
-_G.sampleRate = 384.0e3
+_G.sampleRate = 96.0e3
+local usableSpan = _G.sampleRate * (300.0 / 384.0)
+local halfBand = usableSpan * 0.5
 _G.lastSpectrumData = {}
 local frameCount = 0
 local fps = 0
@@ -55,6 +57,7 @@ local freqRulerRef = nil
 local spectrumTimer = 0.0
 local spectrumInterval = 1.0 / 30.0 -- 30 Hz spectrum slice rate (33.333 ms)
 local diagOpen = false
+local testToneOn = false
 local lastDiagSnapshot = nil
 local lastFwStateSnapshot = nil
 local lastCmdLogSnapshot = nil
@@ -146,6 +149,11 @@ local function drawOverlays(width, height)
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
 
+    System.drawText(string.format("Out: MaxAudio=%.4f  Vol=%.2f  Muted=%s  Tone(F11)=%s  Dev=%s",
+      diag.maxAudio or 0, diag.audioVol or 0, tostring(diag.audioMuted), tostring(testToneOn), tostring(diag.audioDevice or "?")),
+      x0, y, 10, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH
+
     System.drawText(string.format("Ctrl RPC: Tx=%u Ok=%u Err=%u  StatePolls=%u/%u",
       diag.ctrlTx or 0, diag.ctrlOk or 0, diag.ctrlErr or 0, diag.statePollOk or 0, diag.statePolls or 0),
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
@@ -167,8 +175,8 @@ local function drawOverlays(width, height)
       x0, y, 11, oeCol)
     y = y + lineH
 
-    System.drawText(string.format("ADC5140: Ready=%s  PGA=%sdB  Atten=%sdB  AGC=%s  Peak=%s",
-      fmtHex(st.adcReady, 2), tostring(st.pga), tostring(st.atten),
+    System.drawText(string.format("ADC5140: Ready=%s  ASI=%s  PGA=%sdB  Att=%sdB  AGC=%s  Peak=%s",
+      fmtHex(st.adcReady, 2), fmtHex(st.adcAsiSts, 4), tostring(st.pga), tostring(st.atten),
       tostring(st.agc), tostring(st.adcPeak)),
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
@@ -403,6 +411,16 @@ local function onKeyEvent_inner(key, isDown, mods)
     end
   end
 
+  -- F11 toggles independent audio test tone (440 Hz)
+  if isDown and (keyName == "F11" or key == 300) then
+    testToneOn = not testToneOn
+    if audio and audio.setTestTone then
+      audio.setTestTone(testToneOn)
+    end
+    refreshDiagSnapshots(false)
+    return
+  end
+
   -- F12 toggles Diagnostics overlay
   if isDown and (keyName == "F12" or key == 301) then
     diagOpen = not diagOpen
@@ -503,8 +521,8 @@ function init()
    local initialVFO = Model.rx.VFO.activeValue:get() or 14.200e6
    local initialBand = _G.bands and _G.bands.getBand(Model.rx.selectedBand:get() or "20m")
    local initCenter = Model.spectrumCenterFreq:peek() or initialVFO
-   local initFMin = initCenter - 150e3
-   local initFMax = initCenter + 150e3
+   local initFMin = initCenter - halfBand
+   local initFMax = initCenter + halfBand
    local autoMode, autoBw, autoLabel, autoCaller = RiverView:getAutoSignalDef(initialVFO)
 
    local riverView = RiverView{
@@ -526,12 +544,12 @@ function init()
             caller = autoCaller
          }
       },
-      decoderTracks = {
+      decoderTracks = _G.demoMode and {
          { freq = 14.074e6, mode = "FT8", callsign = "K1JT", text = "CQ K1JT FN20" },
          { freq = 14.075e6, mode = "FT8", callsign = "W3LPL", text = "K1JT W3LPL -08" },
          { freq = 14.025e6, mode = "CW", callsign = "W1AW", text = "CQ CQ DE W1AW K" },
          { freq = 14.225e6, mode = "USB", callsign = "N2AA", text = "59 IN NY 73" }
-      }
+      } or {}
    }
    riverViewRef = riverView
 
@@ -589,7 +607,7 @@ function init()
             Hardware.setVFO(newCenter)
          end
          if _G.river and _G.river.shiftFrequency then
-            _G.river.shiftFrequency(deltaHz, _G.sampleRate or 384e3)
+            _G.river.shiftFrequency(deltaHz, _G.sampleRate or 96e3)
          end
          if _G.bands and _G.bands._getBandForFreq then
             local bName = _G.bands._getBandForFreq(newCenter)
@@ -600,8 +618,8 @@ function init()
             end
          end
 
-         local hwMin = newCenter - 150e3
-         local hwMax = newCenter + 150e3
+         local hwMin = newCenter - halfBand
+         local hwMax = newCenter + halfBand
          if riverView.freqMax > hwMax or riverView.freqMin < hwMin then
             local curSpan = riverView.freqMax - riverView.freqMin
             local fMin = math.max(hwMin, math.min(hwMax - curSpan, riverView.freqMin))
@@ -676,8 +694,8 @@ function init()
          local bUpper = b.upperEdge or b.endHz
          local bandSpan = bUpper - bLower
          local centerFreq
-         if bandSpan > 300e3 then
-            centerFreq = bLower + 150e3
+         if bandSpan > usableSpan then
+            centerFreq = bLower + halfBand
          else
             centerFreq = (bLower + bUpper) * 0.5
          end
@@ -686,13 +704,13 @@ function init()
          Model.rx.selectedBand:set(bandName)
          isUpdatingBandFromFreq = false
          Model.spectrumCenterFreq:set(centerFreq)
-         updateFrequencyRange(centerFreq - 150e3, centerFreq + 150e3, true)
+         updateFrequencyRange(centerFreq - halfBand, centerFreq + halfBand, true)
          riverView:tuneActiveSignalBox(centerFreq)
       end
    end
 
    freqRuler.onSetCenterFrequency = function(self, targetFreq)
-      local f = math.max(1.8e6 + 150e3, math.min(30.0e6 - 150e3, targetFreq))
+      local f = math.max(1.8e6 + halfBand, math.min(30.0e6 - halfBand, targetFreq))
       if _G.bands and _G.bands._getBandForFreq then
          local bName = _G.bands._getBandForFreq(f)
          if bName and bName ~= "OOB" then
@@ -702,16 +720,16 @@ function init()
          end
       end
       Model.spectrumCenterFreq:set(f)
-      updateFrequencyRange(f - 150e3, f + 150e3, true)
+      updateFrequencyRange(f - halfBand, f + halfBand, true)
       riverView:tuneActiveSignalBox(f)
    end
    freqRuler.onManualTune = freqRuler.onSetCenterFrequency
 
    freqRuler.onZoomPreset = function(self, presetHz)
       local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
-      local hwMin = curCenter - 150e3
-      local hwMax = curCenter + 150e3
-      local span = math.max(10e3, math.min(300e3, presetHz))
+      local hwMin = curCenter - halfBand
+      local hwMax = curCenter + halfBand
+      local span = math.max(5e3, math.min(usableSpan, presetHz))
       local curVisCenter = (riverView.freqMin + riverView.freqMax) * 0.5
       local fMin = curVisCenter - span * 0.5
       local fMax = curVisCenter + span * 0.5
@@ -731,14 +749,14 @@ function init()
       local vfoFreq = activeBox and activeBox.carrierFreq or Model.get("rx.VFO.activeValue")
       if vfoFreq then
          Model.spectrumCenterFreq:set(vfoFreq)
-         updateFrequencyRange(vfoFreq - 150e3, vfoFreq + 150e3, true)
+         updateFrequencyRange(vfoFreq - halfBand, vfoFreq + halfBand, true)
       end
    end
 
    gutterLeft.onCenterFrequency = function(self, targetFreq)
       local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
-      local hwMin = curCenter - 150e3
-      local hwMax = curCenter + 150e3
+      local hwMin = curCenter - halfBand
+      local hwMax = curCenter + halfBand
       local span = riverView.freqMax - riverView.freqMin
       local newMin = math.max(hwMin, math.min(hwMax - span, targetFreq - span * 0.5))
       local newMax = newMin + span
@@ -760,7 +778,7 @@ function init()
          self:onCenterFrequency(targetFreq)
       else
          local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
-         local hwMax = curCenter + 150e3
+         local hwMax = curCenter + halfBand
          local span = riverView.freqMax - riverView.freqMin
          local newMax = math.min(hwMax, riverView.freqMax + span * 0.5)
          local newMin = newMax - span
@@ -783,7 +801,7 @@ function init()
          self:onCenterFrequency(targetFreq)
       else
          local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
-         local hwMin = curCenter - 150e3
+         local hwMin = curCenter - halfBand
          local span = riverView.freqMax - riverView.freqMin
          local newMin = math.max(hwMin, riverView.freqMin - span * 0.5)
          local newMax = newMin + span
@@ -858,14 +876,14 @@ function init()
             end
             local bandSpan = bUpper - bLower
             local centerFreq
-            if bandSpan > 300e3 then
-               centerFreq = bLower + 150e3
+            if bandSpan > usableSpan then
+               centerFreq = bLower + halfBand
             else
                centerFreq = (bLower + bUpper) * 0.5
             end
             if Model.spectrumCenterFreq:peek() ~= centerFreq then
                Model.spectrumCenterFreq:set(centerFreq)
-               updateFrequencyRange(centerFreq - 150e3, centerFreq + 150e3, true)
+               updateFrequencyRange(centerFreq - halfBand, centerFreq + halfBand, true)
                riverView:tuneActiveSignalBox(centerFreq)
             end
          end
@@ -886,7 +904,7 @@ function init()
       set = function(_, val)
          local f = math.max(100.0e3, math.min(30.0e6, val or 14.2e6))
          local curSpan = (riverView and riverView.freqMax and riverView.freqMin)
-            and (riverView.freqMax - riverView.freqMin) or 300e3
+            and (riverView.freqMax - riverView.freqMin) or usableSpan
          Model.spectrumCenterFreq:set(f)
          updateFrequencyRange(f - curSpan * 0.5, f + curSpan * 0.5, true)
       end
@@ -1149,7 +1167,7 @@ function update(dt)
 
          -- Inject simulated spectral peaks matching decoder tracks and active VFO
          local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or (riverViewRef and riverViewRef.hwCenterFreq) or 14.2e6
-         local hwBw = _G.sampleRate or (riverViewRef and riverViewRef.hwBandwidth) or 384e3
+         local hwBw = _G.sampleRate or (riverViewRef and riverViewRef.hwBandwidth) or 96e3
          local hwMin = hwCenter - hwBw / 2
 
          local function addPeak(freq, strengthDb, widthBins)

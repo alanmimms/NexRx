@@ -17,7 +17,27 @@ DSPEngine::DSPEngine() {
   audioBuffer.configure(nexrx::BufferConfig{32768});
   demod.setSampleRate(48000.0f);
   passbandHistoryRing.assign(passbandHistoryCapacity, {0.0f, 0.0f});
-  
+
+  // Design 25-tap Hamming-windowed sinc anti-aliasing LPF for active decimation ratio
+  constexpr int center = (decimTaps - 1) / 2;
+  constexpr double fcNorm = (0.42 * outputAudioRate) / inputSampleRate;
+  double gainSum = 0.0;
+  for (int i = 0; i < decimTaps; ++i) {
+    int k = i - center;
+    double sinc = (k == 0)
+                    ? (2.0 * fcNorm)
+                    : (std::sin(2.0 * M_PI * fcNorm * static_cast<double>(k)) /
+                       (M_PI * static_cast<double>(k)));
+    double win = 0.54 - 0.46 * std::cos((2.0 * M_PI * static_cast<double>(i)) /
+                                        static_cast<double>(decimTaps - 1));
+    double coeff = sinc * win;
+    decimCoeffs[i] = static_cast<float>(coeff);
+    gainSum += coeff;
+  }
+  for (int i = 0; i < decimTaps; ++i) {
+    decimCoeffs[i] = static_cast<float>(static_cast<double>(decimCoeffs[i]) / gainSum);
+  }
+
   // Default alignment for Dual-OSD
   staticCal[0].alignR = 1.0f; staticCal[0].alignI = 0.0f;
   staticCal[1].alignR = 1.0f; staticCal[1].alignI = 0.0f;
@@ -100,15 +120,6 @@ std::vector<float> DSPEngine::getSpectrumData() {
 
 using Complex = std::complex<float>;
 
-// 25-tap anti-aliasing FIR filter coefficients for 8:1 decimation (384ksps -> 48ksps, fc = 18 kHz)
-static constexpr float decimCoeffs[25] = {
-  -0.00090794f, -0.00030340f,  0.00098332f,  0.00400265f,  0.00975136f,
-   0.01887400f,  0.03141413f,  0.04668369f,  0.06329286f,  0.07934581f,
-   0.09276679f,  0.10168846f,  0.10481654f,  0.10168846f,  0.09276679f,
-   0.07934581f,  0.06329286f,  0.04668369f,  0.03141413f,  0.01887400f,
-   0.00975136f,  0.00400265f,  0.00098332f, -0.00030340f, -0.00090794f
-};
-
 void DSPEngine::processIQFrame(const nexrx::IQFrame& frame) {
   float iF, qF;
   frame.toFloat(iF, qF);
@@ -150,8 +161,7 @@ void DSPEngine::processIQFrame(const nexrx::IQFrame& frame) {
 
   // 5. Digital Tuning Shift (to bring selected frequency to DC for demod)
   if (std::abs(tuningOffsetHz - lastTune_hz) > 0.1) {
-    constexpr double sampleRate = 384000.0;
-    double phaseInc = -2.0 * M_PI * tuningOffsetHz / sampleRate;
+    double phaseInc = -2.0 * M_PI * tuningOffsetHz / inputSampleRate;
     tuneCos_d = std::cos(phaseInc);
     tuneSin_d = std::sin(phaseInc);
     lastTune_hz = tuningOffsetHz;

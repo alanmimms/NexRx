@@ -12,6 +12,11 @@ local Model = require("Model")
 
 local FrequencyRuler = Widget.mkType("FrequencyRuler", Widget)
 
+local function getUsablePassband()
+  local span = (_G.sampleRate or 384e3) * (300.0 / 384.0)
+  return span, span * 0.5
+end
+
 setbox.rule {
   id = "frequency-ruler-defaults",
   tags = { "widget.FrequencyRuler" },
@@ -40,13 +45,23 @@ function FrequencyRuler:init(def)
   self.tuneInputText = ""
   self.tuneInputActive = false
   self.bandList = { "160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m" }
-  self.zoomPresets = {
-    { label = "300k", span = 300e3 },
-    { label = "100k", span = 100e3 },
-    { label = "50k", span = 50e3 },
-    { label = "25k", span = 25e3 },
-    { label = "10k", span = 10e3 }
-  }
+  if (_G.sampleRate or 384e3) <= 100e3 then
+    self.zoomPresets = {
+      { label = "75k", span = 75e3 },
+      { label = "50k", span = 50e3 },
+      { label = "25k", span = 25e3 },
+      { label = "10k", span = 10e3 },
+      { label = "5k", span = 5e3 }
+    }
+  else
+    self.zoomPresets = {
+      { label = "300k", span = 300e3 },
+      { label = "100k", span = 100e3 },
+      { label = "50k", span = 50e3 },
+      { label = "25k", span = 25e3 },
+      { label = "10k", span = 10e3 }
+    }
+  end
 end
 
 function FrequencyRuler:calcMetrics()
@@ -124,8 +139,9 @@ end
 function FrequencyRuler:commitDirectTune()
   local f = self:parseFrequency(self.tuneInputText)
   if f then
+    local _, halfBand = getUsablePassband()
     -- Limit passband center so bottom edge >= 1.8 MHz and top edge <= 30.0 MHz
-    f = math.max(1.8e6 + 150e3, math.min(30.0e6 - 150e3, f))
+    f = math.max(1.8e6 + halfBand, math.min(30.0e6 - halfBand, f))
     if self.onSetCenterFrequency then
       self:onSetCenterFrequency(f)
     elseif self.onManualTune then
@@ -516,7 +532,8 @@ function FrequencyRuler:onEvent(event)
 
     local span = self.props.freqMax - self.props.freqMin
     local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or ((self.props.freqMin + self.props.freqMax) / 2)
-    local STEP_HZ = 150e3
+    local usableSpan, halfBand = getUsablePassband()
+    local STEP_HZ = halfBand
     local MIN_FREQ = 1.8e6
     local MAX_FREQ = 30.0e6
 
@@ -536,14 +553,14 @@ function FrequencyRuler:onEvent(event)
       end
     end
 
-    newHwCenter = math.max(MIN_FREQ + 150e3, math.min(MAX_FREQ - 150e3, newHwCenter))
+    newHwCenter = math.max(MIN_FREQ + halfBand, math.min(MAX_FREQ - halfBand, newHwCenter))
     local shift = newHwCenter - hwCenter
     if math.abs(shift) > 0.5 then
       if Model.spectrumCenterFreq then
         Model.spectrumCenterFreq:set(newHwCenter)
       end
-      local bandMin = newHwCenter - 150e3
-      local bandMax = newHwCenter + 150e3
+      local bandMin = newHwCenter - halfBand
+      local bandMax = newHwCenter + halfBand
       local fMin = math.max(bandMin, math.min(bandMax - span, self.props.freqMin + shift))
       local fMax = fMin + span
       if fMin < MIN_FREQ then
@@ -566,14 +583,15 @@ function FrequencyRuler:onEvent(event)
     if river and river.handleWheelZoom then
       return river:handleWheelZoom(event)
     end
+    local usableSpan, halfBand = getUsablePassband()
     local factor = (event.delta > 0) and 0.85 or 1.15
     local center = (self.props.freqMin + self.props.freqMax) / 2
     local curSpan = self.props.freqMax - self.props.freqMin
-    local newSpan = math.max(10e3, math.min(300e3, curSpan * factor))
+    local newSpan = math.max(10e3, math.min(usableSpan, curSpan * factor))
 
     local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.2e6
-    local bandMin = hwCenter - 150e3
-    local bandMax = hwCenter + 150e3
+    local bandMin = hwCenter - halfBand
+    local bandMax = hwCenter + halfBand
 
     local fMin = center - newSpan / 2
     local fMax = center + newSpan / 2

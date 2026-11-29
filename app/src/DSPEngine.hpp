@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <array>
 #include <vector>
 #include <atomic>
 #include <mutex>
@@ -35,6 +36,8 @@ struct DSPDiagnostics {
 class DSPEngine {
 public:
   static constexpr int FFT_SIZE = 1024;
+  static constexpr double inputSampleRate = 96000.0;
+  static constexpr double outputAudioRate = 48000.0;
 
   DSPEngine();
 
@@ -126,14 +129,13 @@ private:
   float dc0_i = 0.0f, dc0_q = 0.0f;
   float dc1_i = 0.0f, dc1_q = 0.0f;
 
-  static constexpr double inputSampleRate = 384000.0;
-  static constexpr double outputAudioRate = 48000.0;
   static constexpr int audioDecimationFactor = static_cast<int>(inputSampleRate / outputAudioRate);
 
   static constexpr int decimTaps = 25;
   static constexpr int decimBufSize = 32;
   static constexpr int decimBufMask = decimBufSize - 1;
 
+  std::array<float, decimTaps> decimCoeffs{};
   float decimHistoryI[decimBufSize] = {};
   float decimHistoryQ[decimBufSize] = {};
   int decimRingPos = 0;
