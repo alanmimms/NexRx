@@ -216,7 +216,7 @@ module top (
               .NEG_TRIGGER(1'b0)
               ) uPhIo (
                           .PACKAGE_PIN(nPh[i]),
-                          .OUTPUT_CLK(osdClk),
+                          .OUTPUT_CLK(clkOSD),
                           .CLOCK_ENABLE(1'b1),
                           .D_OUT_0(dOut0)
                           );
