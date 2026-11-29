@@ -91,6 +91,7 @@ constexpr uint32_t pfdMinHz = 10000000u;
 constexpr uint32_t pfdMaxHz = 40000000u;
 constexpr uint32_t pllMinHz = 600000000u;
 constexpr uint32_t pllMaxHz = 900000000u;
+constexpr uint32_t pllMidHz = (pllMinHz + pllMaxHz) / 2u;
 constexpr uint32_t pllMultMin = 15u;
 constexpr uint32_t pllMultMax = 90u;
 constexpr uint32_t pllFracDenomMax = (1u << 20) - 1u;
@@ -101,11 +102,14 @@ constexpr uint32_t synthP1Offset = 512u;
 constexpr uint32_t msDivBy4 = 4u;
 constexpr uint32_t ms0To5MinEvenDiv = 6u;
 constexpr uint32_t ms0To5MaxEvenDiv = 2048u;
+constexpr uint32_t ms0To5FracMinDiv = 8u;
+constexpr uint32_t ms0To5FracMaxDiv = 900u;
 constexpr uint32_t ms6To7MinEvenDiv = 6u;
 constexpr uint32_t ms6To7MaxEvenDiv = 254u;
 constexpr uint32_t msDivBy4ThresholdHz = pllMaxHz / ms0To5MinEvenDiv; // 150 MHz
 constexpr uint32_t msMaxOutputHz = 200000000u;
 constexpr uint32_t msMinDirectOutHz = (pllMinHz + ms0To5MaxEvenDiv - 1u) / ms0To5MaxEvenDiv;
+constexpr uint32_t msFracMinDirectOutHz = (pllMinHz + ms0To5FracMaxDiv - 1u) / ms0To5FracMaxDiv;
 
 // Timing parameters
 constexpr uint32_t sysInitTimeoutMs = 50u;
@@ -125,6 +129,7 @@ struct MsChannelState {
   uint32_t div = 0u;
   uint8_t rDivExp = 0u;
   bool configured = false;
+  bool fractional = false;
 };
 
 // Runtime driver state
@@ -143,6 +148,7 @@ bool activeIsFourPhase = false;
 
 bool testGenEnabled = false;
 uint32_t testTargetFreqHz = 0u;
+uint32_t testActualFreqHz = 0u;
 
 constexpr int toIndex(Si5351Driver::Pll pll) {
   return static_cast<int>(pll);
@@ -251,6 +257,109 @@ int solveMs0To5(uint32_t outFreqHz,
   msDivOut = div;
   rDivExpOut = rExp;
   return 0;
+}
+
+int solveFracSynthParams(uint64_t num,
+                         uint64_t den,
+                         uint32_t multMin,
+                         uint32_t multMax,
+                         uint32_t& p1Out,
+                         uint32_t& p2Out,
+                         uint32_t& p3Out) {
+  if (den == 0uLL) {
+    return -EINVAL;
+  }
+
+  uint32_t a = static_cast<uint32_t>(num / den);
+  uint64_t remainder = num % den;
+  uint32_t c = pllFracDenomMax;
+  uint64_t bRounded = (remainder * c + (den / 2uLL)) / den;
+
+  uint32_t b = 0u;
+  if (bRounded >= c) {
+    ++a;
+    b = 0u;
+    c = 1u;
+  } else {
+    b = static_cast<uint32_t>(bRounded);
+    if (b == 0u) {
+      c = 1u;
+    } else {
+      uint32_t divGcd = gcd(b, c);
+      if (divGcd > 1u) {
+        b /= divGcd;
+        c /= divGcd;
+      }
+    }
+  }
+
+  if (a < multMin || a > multMax || (a == multMax && b != 0u)) {
+    LOG_ERR("Si5351: Fractional ratio %u + %u/%u out of [%u, %u] range",
+            static_cast<unsigned int>(a),
+            static_cast<unsigned int>(b),
+            static_cast<unsigned int>(c),
+            static_cast<unsigned int>(multMin),
+            static_cast<unsigned int>(multMax));
+    return -ERANGE;
+  }
+
+  uint32_t fracTerm = (synthP1Scale * b) / c;
+  p1Out = synthP1Scale * a + fracTerm - synthP1Offset;
+  p2Out = synthP1Scale * b - c * fracTerm;
+  p3Out = c;
+  return 0;
+}
+
+bool solveFractionalTestGen(uint32_t clk3TargetHz,
+                            uint32_t isgTargetHz,
+                            uint32_t& pllBHzOut,
+                            uint32_t& ms7DivOut,
+                            uint8_t& r7DivExpOut,
+                            uint8_t& ms3RDivExpOut) {
+  if (clk3TargetHz == 0u || clk3TargetHz > msMaxOutputHz || isgTargetHz == 0u) {
+    return false;
+  }
+
+  uint8_t ms3RDivExp = 0u;
+  uint64_t ms3TargetHz = clk3TargetHz;
+  while (ms3TargetHz < msFracMinDirectOutHz && ms3RDivExp < rDivMaxExp) {
+    ++ms3RDivExp;
+    ms3TargetHz = static_cast<uint64_t>(clk3TargetHz) << ms3RDivExp;
+  }
+  if (ms3TargetHz < msFracMinDirectOutHz) {
+    return false;
+  }
+
+  uint64_t minPllHz = std::max<uint64_t>(
+    pllMinHz,
+    static_cast<uint64_t>(ms0To5FracMinDiv) * ms3TargetHz + 1uLL
+  );
+  if (minPllHz > pllMaxHz) {
+    return false;
+  }
+
+  bool found = false;
+  uint32_t bestDist = static_cast<uint32_t>(~0u);
+  for (int r7Exp = 0; r7Exp <= static_cast<int>(rDivMaxExp); ++r7Exp) {
+    for (uint32_t ms7 = ms6To7MinEvenDiv; ms7 <= ms6To7MaxEvenDiv; ms7 += 2u) {
+      uint64_t totalDiv = static_cast<uint64_t>(ms7) << r7Exp;
+      uint64_t pllCand = static_cast<uint64_t>(isgTargetHz) * totalDiv;
+      if (pllCand >= minPllHz && pllCand <= pllMaxHz) {
+        uint32_t pll32 = static_cast<uint32_t>(pllCand);
+        uint32_t dist = (pll32 >= pllMidHz) ? (pll32 - pllMidHz) : (pllMidHz - pll32);
+        if (!found || dist < bestDist) {
+          found = true;
+          bestDist = dist;
+          pllBHzOut = pll32;
+          ms7DivOut = ms7;
+          r7DivExpOut = static_cast<uint8_t>(r7Exp);
+          ms3RDivExpOut = ms3RDivExp;
+        }
+      }
+    }
+  }
+
+  return found;
 }
 
 void logDeviceStatus(const char* context, uint8_t status) {
@@ -429,6 +538,7 @@ int Si5351Driver::init(uint32_t initialFreqHz, uint32_t initialOffsetHz, bool is
   vfoConfigured = false;
   testGenEnabled = false;
   testTargetFreqHz = 0u;
+  testActualFreqHz = 0u;
 
   // Disable all outputs during setup
   err = writeRegister(regOutputEnable, allOutputsDisabledMask);
@@ -468,7 +578,7 @@ int Si5351Driver::init(uint32_t initialFreqHz, uint32_t initialOffsetHz, bool is
 
   // Prepare CLK7 cache (powered down by default; bit 6 MUST stay 0 because it is FBB_INT)
   clkControlCache[toIndex(testGenChannel)] =
-    buildClkControl(Pll::pllA, defaultDriveStrength, false, true);
+    buildClkControl(Pll::pllA, testGenDriveStrength, false, true);
   err = writeRegister(clkControlReg(testGenChannel), clkControlCache[toIndex(testGenChannel)]);
   if (err != 0) {
     return err;
@@ -506,48 +616,37 @@ int Si5351Driver::configurePll(Pll pll, uint32_t pllFreqHz) {
 
   uint64_t pfdMilliHz = refClockMilliHz / clkinDivFactor;
   uint64_t pllMilliHz = static_cast<uint64_t>(pllFreqHz) * milliHzPerHz;
-
-  uint32_t a = static_cast<uint32_t>(pllMilliHz / pfdMilliHz);
-  uint64_t remainderMilliHz = pllMilliHz % pfdMilliHz;
-  uint32_t c = pllFracDenomMax;
-  uint64_t bRounded = (remainderMilliHz * c + (pfdMilliHz / 2uLL)) / pfdMilliHz;
-
-  uint32_t b = 0u;
-  if (bRounded >= c) {
-    ++a;
-    b = 0u;
-    c = 1u;
-  } else {
-    b = static_cast<uint32_t>(bRounded);
-    if (b == 0u) {
-      c = 1u;
-    } else {
-      uint32_t divGcd = gcd(b, c);
-      if (divGcd > 1u) {
-        b /= divGcd;
-        c /= divGcd;
-      }
-    }
+  uint32_t p1 = 0u;
+  uint32_t p2 = 0u;
+  uint32_t p3 = 1u;
+  int err = solveFracSynthParams(pllMilliHz, pfdMilliHz, pllMultMin, pllMultMax, p1, p2, p3);
+  if (err != 0) {
+    return err;
   }
-
-  if (a < pllMultMin || a > pllMultMax || (a == pllMultMax && b != 0u)) {
-    LOG_ERR("Si5351: PLL feedback multiplier %u + %u/%u out of [%u, %u] range",
-            static_cast<unsigned int>(a),
-            static_cast<unsigned int>(b),
-            static_cast<unsigned int>(c),
-            static_cast<unsigned int>(pllMultMin),
-            static_cast<unsigned int>(pllMultMax));
-    return -ERANGE;
-  }
-
-  uint32_t fracTerm = (synthP1Scale * b) / c;
-  uint32_t p1 = synthP1Scale * a + fracTerm - synthP1Offset;
-  uint32_t p2 = synthP1Scale * b - c * fracTerm;
-  uint32_t p3 = c;
 
   uint8_t regData[synthParamBytes];
   packSynthParams(p1, p2, p3, 0u, regData);
   return writeRegisters(pllParamReg(pll), regData, sizeof(regData));
+}
+
+int Si5351Driver::setChannelIntegerMsMode(ClockChannel channel, bool integerMode) {
+  int chIdx = toIndex(channel);
+  if (chIdx < 0 || chIdx >= ms0To5Count) {
+    return -EINVAL;
+  }
+
+  uint8_t nextCtrl = static_cast<uint8_t>(
+    (clkControlCache[chIdx] & static_cast<uint8_t>(~clkCtrlMsIntModeMask)) |
+    (integerMode ? clkCtrlMsIntModeMask : 0u)
+  );
+  if (nextCtrl != clkControlCache[chIdx]) {
+    int err = writeRegister(clkControlReg(channel), nextCtrl);
+    if (err != 0) {
+      return err;
+    }
+    clkControlCache[chIdx] = nextCtrl;
+  }
+  return 0;
 }
 
 int Si5351Driver::configureMultisynth0To5(ClockChannel channel, uint32_t msDiv, uint8_t rDivExp) {
@@ -573,6 +672,40 @@ int Si5351Driver::configureMultisynth0To5(ClockChannel channel, uint32_t msDiv, 
     ((msDiv == msDivBy4) ? msByte2DivBy4Enable : 0u)
   );
 
+  uint8_t regData[synthParamBytes];
+  packSynthParams(p1, p2, p3, byte2Flags, regData);
+  return writeRegisters(ms0To5ParamReg(channel), regData, sizeof(regData));
+}
+
+int Si5351Driver::configureMultisynth0To5Frac(ClockChannel channel,
+                                              uint32_t pllFreqHz,
+                                              uint32_t msTargetHz,
+                                              uint8_t rDivExp) {
+  int chIdx = toIndex(channel);
+  if (chIdx < 0 || chIdx >= ms0To5Count || rDivExp > rDivMaxExp || msTargetHz == 0u) {
+    return -EINVAL;
+  }
+
+  uint32_t p1 = 0u;
+  uint32_t p2 = 0u;
+  uint32_t p3 = 1u;
+  int err = solveFracSynthParams(pllFreqHz,
+                                 msTargetHz,
+                                 ms0To5FracMinDiv,
+                                 ms0To5FracMaxDiv,
+                                 p1,
+                                 p2,
+                                 p3);
+  if (err != 0) {
+    return err;
+  }
+
+  err = setChannelIntegerMsMode(channel, false);
+  if (err != 0) {
+    return err;
+  }
+
+  uint8_t byte2Flags = static_cast<uint8_t>((rDivExp & rDivFieldMask) << msByte2RDivShift);
   uint8_t regData[synthParamBytes];
   packSynthParams(p1, p2, p3, byte2Flags, regData);
   return writeRegisters(ms0To5ParamReg(channel), regData, sizeof(regData));
@@ -609,6 +742,29 @@ int Si5351Driver::configureMultisynth6Or7(ClockChannel channel, uint32_t msDiv, 
   return 0;
 }
 
+int Si5351Driver::configureTestGenClock(Pll pll, uint32_t msDiv, uint8_t rDivExp) {
+  int err = configureMultisynth6Or7(testGenChannel, msDiv, rDivExp);
+  if (err != 0) {
+    return err;
+  }
+
+  // Update CLK7 PLL selection while preserving drive strength, power state, and FBB_INT = 0.
+  int chIdx = toIndex(testGenChannel);
+  uint8_t nextCtrl = static_cast<uint8_t>(
+    (clkControlCache[chIdx] & static_cast<uint8_t>(~(clkCtrlSrcPllBMask | clkCtrlMsIntModeMask))) |
+    ((pll == Pll::pllB) ? clkCtrlSrcPllBMask : 0u) |
+    clkCtrlSrcOwnMs
+  );
+  if (nextCtrl != clkControlCache[chIdx]) {
+    err = writeRegister(clkControlReg(testGenChannel), nextCtrl);
+    if (err != 0) {
+      return err;
+    }
+    clkControlCache[chIdx] = nextCtrl;
+  }
+  return 0;
+}
+
 int Si5351Driver::updateVfoChannel(ClockChannel channel,
                                    Pll pll,
                                    uint32_t outFreqHz,
@@ -631,13 +787,16 @@ int Si5351Driver::updateVfoChannel(ClockChannel channel,
   }
 
   bool msChanged = !msState.configured ||
+                   msState.fractional ||
                    (msState.div != targetDiv) ||
                    (msState.rDivExp != targetRDivExp);
-  uint32_t oldTotalDiv = msState.configured ? (msState.div << msState.rDivExp) : 0u;
+  uint32_t oldTotalDiv = (msState.configured && !msState.fractional)
+                           ? (msState.div << msState.rDivExp)
+                           : 0u;
   uint32_t newTotalDiv = targetDiv << targetRDivExp;
 
   // Order MS vs PLL writes so divider transitions never momentarily overshoot outFreqHz.
-  if (msChanged && (!msState.configured || newTotalDiv >= oldTotalDiv)) {
+  if (msChanged && (!msState.configured || msState.fractional || newTotalDiv >= oldTotalDiv)) {
     err = configureMultisynth0To5(channel, targetDiv, targetRDivExp);
     if (err != 0) {
       return err;
@@ -649,8 +808,15 @@ int Si5351Driver::updateVfoChannel(ClockChannel channel,
     return err;
   }
 
-  if (msChanged && msState.configured && newTotalDiv < oldTotalDiv) {
+  if (msChanged && msState.configured && !msState.fractional && newTotalDiv < oldTotalDiv) {
     err = configureMultisynth0To5(channel, targetDiv, targetRDivExp);
+    if (err != 0) {
+      return err;
+    }
+  }
+
+  if (msChanged) {
+    err = setChannelIntegerMsMode(channel, true);
     if (err != 0) {
       return err;
     }
@@ -663,7 +829,104 @@ int Si5351Driver::updateVfoChannel(ClockChannel channel,
   msState.div = targetDiv;
   msState.rDivExp = targetRDivExp;
   msState.configured = true;
+  msState.fractional = false;
   return 0;
+}
+
+int Si5351Driver::applyFractionalTestGen(uint32_t clk3TargetHz,
+                                         uint32_t isgTargetHz,
+                                         uint32_t* actualFreqHzOut) {
+  uint32_t pllBHz = 0u;
+  uint32_t ms7Div = 0u;
+  uint8_t r7DivExp = 0u;
+  uint8_t ms3RDivExp = 0u;
+  if (!solveFractionalTestGen(clk3TargetHz, isgTargetHz, pllBHz, ms7Div, r7DivExp, ms3RDivExp)) {
+    return -ERANGE;
+  }
+
+  uint32_t ms3TargetHz = clk3TargetHz << ms3RDivExp;
+  int err = configurePll(osd1Pll, pllBHz);
+  if (err != 0) {
+    return err;
+  }
+
+  err = configureMultisynth0To5Frac(osd1Channel, pllBHz, ms3TargetHz, ms3RDivExp);
+  if (err != 0) {
+    return err;
+  }
+
+  err = configureTestGenClock(osd1Pll, ms7Div, r7DivExp);
+  if (err != 0) {
+    return err;
+  }
+
+  PllState& pllBState = pllStates[toIndex(osd1Pll)];
+  if (!pllBState.initialized || pllBState.divBy4Active) {
+    err = resetPlls(pllResetBit(osd1Pll), pllLolBit(osd1Pll));
+  } else {
+    err = ensurePllsLocked(pllLolBit(osd1Pll), pllResetBit(osd1Pll));
+  }
+  if (err != 0) {
+    return err;
+  }
+
+  pllBState.freqHz = pllBHz;
+  pllBState.initialized = true;
+  pllBState.divBy4Active = false;
+
+  MsChannelState& ms3State = msStates[toIndex(osd1Channel)];
+  ms3State.div = 0u;
+  ms3State.rDivExp = ms3RDivExp;
+  ms3State.configured = true;
+  ms3State.fractional = true;
+
+  uint64_t totalDiv = static_cast<uint64_t>(ms7Div) << r7DivExp;
+  uint32_t actualHz = static_cast<uint32_t>((pllBHz + (totalDiv / 2uLL)) / totalDiv);
+  testActualFreqHz = actualHz;
+  if (actualFreqHzOut != nullptr) {
+    *actualFreqHzOut = actualHz;
+  }
+
+  LOG_INF("Si5351 CLK%d TestGen (Frac-MS3): target=%u Hz, actual=%u Hz (PLLB=%u Hz, MS7=%u, R7=/%u, CLK3=%u Hz)",
+          toIndex(testGenChannel),
+          static_cast<unsigned int>(isgTargetHz),
+          static_cast<unsigned int>(actualHz),
+          static_cast<unsigned int>(pllBHz),
+          static_cast<unsigned int>(ms7Div),
+          static_cast<unsigned int>(1u << r7DivExp),
+          static_cast<unsigned int>(clk3TargetHz));
+  return 0;
+}
+
+bool Si5351Driver::canSynthesizeExactTestFreq(uint32_t vfoFreqHz,
+                                              uint32_t vfoOffsetHz,
+                                              uint32_t targetIsgHz,
+                                              bool isFourPhase) {
+  if (vfoFreqHz <= vfoOffsetHz || targetIsgHz == 0u) {
+    return false;
+  }
+  uint32_t phaseMult = isFourPhase ? 4u : 8u;
+  uint64_t clk3WideHz = static_cast<uint64_t>(vfoFreqHz + vfoOffsetHz) * phaseMult;
+  if (clk3WideHz > msMaxOutputHz) {
+    return false;
+  }
+  uint32_t pllBHz = 0u;
+  uint32_t ms7Div = 0u;
+  uint8_t r7DivExp = 0u;
+  uint8_t ms3RDivExp = 0u;
+  return solveFractionalTestGen(static_cast<uint32_t>(clk3WideHz),
+                                targetIsgHz,
+                                pllBHz,
+                                ms7Div,
+                                r7DivExp,
+                                ms3RDivExp);
+}
+
+bool Si5351Driver::needsFourPhaseForExactTestFreq(uint32_t vfoFreqHz,
+                                                  uint32_t vfoOffsetHz,
+                                                  uint32_t targetIsgHz) {
+  return !canSynthesizeExactTestFreq(vfoFreqHz, vfoOffsetHz, targetIsgHz, false) &&
+         canSynthesizeExactTestFreq(vfoFreqHz, vfoOffsetHz, targetIsgHz, true);
 }
 
 int Si5351Driver::setVFOFrequency(uint32_t freqHz, uint32_t offsetHz, bool isFourPhase) {
@@ -687,18 +950,32 @@ int Si5351Driver::setVFOFrequency(uint32_t freqHz, uint32_t offsetHz, bool isFou
     return err;
   }
 
-  err = updateVfoChannel(osd1Channel, osd1Pll, clk3TargetHz, forcedResetMask);
-  if (err != 0) {
-    return err;
+  bool fracTestGenApplied = false;
+  if (testGenEnabled && testTargetFreqHz > 0u) {
+    if (applyFractionalTestGen(clk3TargetHz, testTargetFreqHz, nullptr) == 0) {
+      fracTestGenApplied = true;
+    }
   }
 
-  uint8_t bothLolMask = static_cast<uint8_t>(pllLolBit(osd0Pll) | pllLolBit(osd1Pll));
-  uint8_t bothResetMask = static_cast<uint8_t>(pllResetBit(osd0Pll) | pllResetBit(osd1Pll));
+  if (!fracTestGenApplied) {
+    err = updateVfoChannel(osd1Channel, osd1Pll, clk3TargetHz, forcedResetMask);
+    if (err != 0) {
+      return err;
+    }
+  }
 
-  if (forcedResetMask != 0u) {
-    err = resetPlls(forcedResetMask, bothLolMask);
+  uint8_t lockLolMask = fracTestGenApplied
+                          ? pllLolBit(osd0Pll)
+                          : static_cast<uint8_t>(pllLolBit(osd0Pll) | pllLolBit(osd1Pll));
+  uint8_t lockResetMask = fracTestGenApplied
+                            ? pllResetBit(osd0Pll)
+                            : static_cast<uint8_t>(pllResetBit(osd0Pll) | pllResetBit(osd1Pll));
+  uint8_t activeForcedReset = static_cast<uint8_t>(forcedResetMask & lockResetMask);
+
+  if (activeForcedReset != 0u) {
+    err = resetPlls(activeForcedReset, lockLolMask);
   } else {
-    err = ensurePllsLocked(bothLolMask, bothResetMask);
+    err = ensurePllsLocked(lockLolMask, lockResetMask);
   }
   if (err != 0) {
     return err;
@@ -709,7 +986,7 @@ int Si5351Driver::setVFOFrequency(uint32_t freqHz, uint32_t offsetHz, bool isFou
   activeVfoOffsetHz = offsetHz;
   activeIsFourPhase = isFourPhase;
 
-  LOG_INF("Si5351 Tune: Center=%u Hz (%s %ux) | CLK%d=%u Hz (PLLA=%u Hz, div=%u/%u), CLK%d=%u Hz (PLLB=%u Hz, div=%u/%u)",
+  LOG_INF("Si5351 Tune: Center=%u Hz (%s %ux) | CLK%d=%u Hz (PLLA=%u Hz, div=%u/%u), CLK%d=%u Hz (PLLB=%u Hz, %s div=%u/%u)",
           static_cast<unsigned int>(freqHz),
           isFourPhase ? "4-Phase" : "8-Phase",
           static_cast<unsigned int>(phaseMult),
@@ -721,11 +998,12 @@ int Si5351Driver::setVFOFrequency(uint32_t freqHz, uint32_t offsetHz, bool isFou
           toIndex(osd1Channel),
           static_cast<unsigned int>(clk3TargetHz),
           static_cast<unsigned int>(pllStates[toIndex(osd1Pll)].freqHz),
+          msStates[toIndex(osd1Channel)].fractional ? "frac" : "int",
           static_cast<unsigned int>(msStates[toIndex(osd1Channel)].div),
           static_cast<unsigned int>(1u << msStates[toIndex(osd1Channel)].rDivExp));
 
-  // If CLK7 test generator is active, keep it as close as possible to its target on the updated PLLs.
-  if (testGenEnabled && testTargetFreqHz > 0u) {
+  // If CLK7 test generator is active and fractional-MS3 could not fit, fall back to integer-PLL search.
+  if (testGenEnabled && testTargetFreqHz > 0u && !fracTestGenApplied) {
     err = updateTestGenerator(nullptr);
     if (err != 0) {
       LOG_WRN("Si5351: Failed to track CLK7 test frequency after retune (%d)", err);
@@ -739,6 +1017,15 @@ int Si5351Driver::setVFOFrequency(uint32_t freqHz, uint32_t offsetHz, bool isFou
 int Si5351Driver::updateTestGenerator(uint32_t* actualFreqHzOut) {
   if (testTargetFreqHz == 0u) {
     return -EINVAL;
+  }
+
+  if (vfoConfigured && activeVfoFreqHz > activeVfoOffsetHz) {
+    uint32_t phaseMult = activeIsFourPhase ? 4u : 8u;
+    uint64_t clk3WideHz = static_cast<uint64_t>(activeVfoFreqHz + activeVfoOffsetHz) * phaseMult;
+    if (clk3WideHz <= msMaxOutputHz &&
+        applyFractionalTestGen(static_cast<uint32_t>(clk3WideHz), testTargetFreqHz, actualFreqHzOut) == 0) {
+      return 0;
+    }
   }
 
   bool found = false;
@@ -795,32 +1082,18 @@ int Si5351Driver::updateTestGenerator(uint32_t* actualFreqHzOut) {
     return -EAGAIN;
   }
 
-  int err = configureMultisynth6Or7(testGenChannel, bestMsDiv, bestRDivExp);
+  int err = configureTestGenClock(bestPll, bestMsDiv, bestRDivExp);
   if (err != 0) {
     return err;
   }
 
-  // Update CLK7 PLL selection while preserving drive strength, power state, and FBB_INT = 0.
-  int chIdx = toIndex(testGenChannel);
-  uint8_t nextCtrl = static_cast<uint8_t>(
-    (clkControlCache[chIdx] & static_cast<uint8_t>(~(clkCtrlSrcPllBMask | clkCtrlMsIntModeMask))) |
-    ((bestPll == Pll::pllB) ? clkCtrlSrcPllBMask : 0u) |
-    clkCtrlSrcOwnMs
-  );
-  if (nextCtrl != clkControlCache[chIdx]) {
-    err = writeRegister(clkControlReg(testGenChannel), nextCtrl);
-    if (err != 0) {
-      return err;
-    }
-    clkControlCache[chIdx] = nextCtrl;
-  }
-
+  testActualFreqHz = bestActualHz;
   if (actualFreqHzOut != nullptr) {
     *actualFreqHzOut = bestActualHz;
   }
 
-  LOG_INF("Si5351 CLK%d TestGen: target=%u Hz, actual=%u Hz (err=%u Hz, %s, MS7=%u, R7=/%u)",
-          chIdx,
+  LOG_INF("Si5351 CLK%d TestGen (Int): target=%u Hz, actual=%u Hz (err=%u Hz, %s, MS7=%u, R7=/%u)",
+          toIndex(testGenChannel),
           static_cast<unsigned int>(testTargetFreqHz),
           static_cast<unsigned int>(bestActualHz),
           static_cast<unsigned int>(bestErrorHz),
@@ -838,17 +1111,28 @@ int Si5351Driver::setTestFrequency(uint32_t targetFreqHz,
   }
 
   testTargetFreqHz = targetFreqHz;
-  int err = updateTestGenerator(actualFreqHzOut);
-  if (err != 0) {
-    return err;
-  }
-
-  if (enableOutput) {
-    err = setChannelEnabled(testGenChannel, true);
+  if (enableOutput || testGenEnabled) {
+    int err = updateTestGenerator(actualFreqHzOut);
     if (err != 0) {
       return err;
     }
-    testGenEnabled = true;
+
+    if (enableOutput) {
+      err = setChannelEnabled(testGenChannel, true);
+      if (err != 0) {
+        return err;
+      }
+      testGenEnabled = true;
+    }
+    return 0;
+  }
+
+  bool exactAvailable = vfoConfigured &&
+    (canSynthesizeExactTestFreq(activeVfoFreqHz, activeVfoOffsetHz, targetFreqHz, activeIsFourPhase) ||
+     (!activeIsFourPhase && needsFourPhaseForExactTestFreq(activeVfoFreqHz, activeVfoOffsetHz, targetFreqHz)));
+  testActualFreqHz = exactAvailable ? targetFreqHz : 0u;
+  if (actualFreqHzOut != nullptr) {
+    *actualFreqHzOut = testActualFreqHz;
   }
   return 0;
 }
@@ -871,7 +1155,15 @@ int Si5351Driver::setTestGeneratorEnabled(bool enable) {
   }
 
   testGenEnabled = false;
-  return setChannelEnabled(testGenChannel, false);
+  int err = setChannelEnabled(testGenChannel, false);
+  if (err != 0) {
+    return err;
+  }
+
+  if (vfoConfigured && msStates[toIndex(osd1Channel)].fractional) {
+    return setVFOFrequency(activeVfoFreqHz, activeVfoOffsetHz, activeIsFourPhase);
+  }
+  return 0;
 }
 
 int Si5351Driver::setDriveStrength(ClockChannel channel, DriveStrength strength) {
@@ -996,6 +1288,10 @@ uint32_t Si5351Driver::getRefClockHz() {
 
 uint64_t Si5351Driver::getRefClockMilliHz() {
   return refClockMilliHz;
+}
+
+uint32_t Si5351Driver::getActualTestFrequencyHz() {
+  return testActualFreqHz;
 }
 
 bool Si5351Driver::isOutputEnabled() {

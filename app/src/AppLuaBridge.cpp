@@ -146,6 +146,8 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
     res["audioVol"] = engine->getAudio().getVolume();
     res["audioMuted"] = engine->getAudio().isMuted();
     res["audioDevice"] = engine->getAudio().getDeviceName();
+    res["audioAGCEnabled"] = engine->getDSP().getDemod().isAGCEnabled();
+    res["audioAGCGainDB"] = engine->getDSP().getDemod().getAGCGainDB();
     res["fwValid"] = v.valid;
     res["fwMajor"] = v.major;
     res["fwMinor"] = v.minor;
@@ -178,6 +180,7 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
   hwTable["setISGEnable"] = [engine](bool en) { engine->postTwinCommand("ISG_EN", [engine, en]() { engine->getTwinConn().setISGEnable(en); }); };
   hwTable["setHpfBypass"] = [engine](bool bypass) { engine->postTwinCommand("HPF_BYPASS", [engine, bypass]() { engine->getTwinConn().setHpfBypass(bypass); }); };
   hwTable["setBpfIndex"] = [engine](int idx) { engine->postTwinCommand("BPF_SELECT", [engine, idx]() { engine->getTwinConn().setBpfIndex(idx); }); };
+  hwTable["setOSDSelect"] = [engine](int sel) { engine->postTwinCommand("OSD_SEL", [engine, sel]() { engine->getTwinConn().setOSDSelect(sel); }); };
 
   hwTable["setRFGain"] = [engine](double db) {
     engine->postTwinCommand("RF_GAIN", [engine, db]() {
@@ -222,6 +225,9 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
     engine->getDSP().getFilter().recompute();
   };
   rxTable["setTuningOffset"] = [engine](double hz) { engine->getDSP().setTuningOffset(hz); };
+  rxTable["setAudioAGCEnabled"] = [engine](bool en) { engine->getDSP().getDemod().setAGCEnabled(en); };
+  rxTable["isAudioAGCEnabled"] = [engine]() { return engine->getDSP().getDemod().isAGCEnabled(); };
+  rxTable["getAudioAGCGainDB"] = [engine]() { return engine->getDSP().getDemod().getAGCGainDB(); };
   rxTable["setMute"] = [engine](bool en) { engine->getAudio().setMuted(en); };
   rxTable["setVFO"] = [engine](double f) {
     engine->setLastVFOHz(f);

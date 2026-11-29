@@ -32,6 +32,12 @@ public:
   static constexpr uint32_t CMD_GBYE            = makeControlId("GBYE");
   static constexpr uint32_t CMD_GET_VERSION     = makeControlId("GVER");
   static constexpr uint32_t CMD_LOAD_CPLD       = makeControlId("LCPL");
+  static constexpr uint32_t CMD_SET_OSD_SELECT  = makeControlId("SOSD");
+
+  /* OSD Capture Selector Values */
+  static constexpr uint8_t OSD_SELECT_BOTH = 0u;
+  static constexpr uint8_t OSD_SELECT_OSD0 = 1u;
+  static constexpr uint8_t OSD_SELECT_OSD1 = 2u;
 
   /* Firmware and Protocol Version Constants */
   static constexpr uint16_t FW_VERSION_MAJOR    = 1;

@@ -170,10 +170,9 @@ void RiverRenderer::renderRiver(float x, float y, float w, float h,
   float tEnd = (1.0f - offset) * (float)historyDepth;
   float tStart = tEnd - span * (float)historyDepth;
 
-  // Frequency in texture coordinates:
-  // Y = 0 is fMax = 1.0, Y = freqBins is fMin = 0.0
-  float yStart = (1.0f - vMax) * (float)freqBins;
-  float yEnd = (1.0f - vMin) * (float)freqBins;
+  // Frequency in texture coordinates (texel centers at f + 0.5 map to bin = freqBins - 1 - f -> (count - bin) - 0.5)
+  float yStart = (1.0f - vMax) * static_cast<float>(freqBins) - 0.5f;
+  float yEnd = (1.0f - vMin) * static_cast<float>(freqBins) - 0.5f;
 
   Rectangle source = { tStart, yStart, tEnd - tStart, yEnd - yStart };
 
@@ -205,10 +204,10 @@ void RiverRenderer::renderLiveTrace(const float* data, int count,
     return;
   }
 
-  int startBin = (int)(vMin * (float)(count - 1));
-  int endBin = (int)(vMax * (float)(count - 1));
+  int startBin = std::clamp(static_cast<int>(std::floor(vMin * static_cast<float>(count))), 0, count - 1);
+  int endBin = std::clamp(static_cast<int>(std::ceil(vMax * static_cast<float>(count))), 0, count - 1);
   if (endBin <= startBin) {
-    endBin = startBin + 1;
+    endBin = std::min(count - 1, startBin + 1);
   }
 
   int numPoints = endBin - startBin + 1;
@@ -222,7 +221,7 @@ void RiverRenderer::renderLiveTrace(const float* data, int count,
 
   for (int i = 0; i < numPoints; ++i) {
     int bin = startBin + i;
-    float binNorm = (float)bin / (float)(count - 1);
+    float binNorm = static_cast<float>(bin) / static_cast<float>(count);
     float normCanvas = (binNorm - freqMinNorm) / normSpan;
     // Vertical position: frequency increases upwards
     float py = y + h - (normCanvas * h);

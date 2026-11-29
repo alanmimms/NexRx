@@ -14,17 +14,32 @@ float AGCManager::targetHeadroomDB = -15.0f;
 int32_t AGCManager::currentPGACode = 0;
 int32_t AGCManager::currentAttenDB = 0;
 
+namespace {
+
+constexpr float minNetGainDB = -45.0f;
+constexpr float maxNetGainDB = 42.0f;
+constexpr float attenStepDB = 3.0f;
+constexpr float minGainUpdateStepDB = 1.0f;
+
 /* Internal Gain State (in dB) */
-static float virtualGainDB = 0.0f;
-static float lastPeakDB = -100.0f;
+float virtualGainDB = 0.0f;
+float lastPeakDB = -100.0f;
+
+} // namespace
 
 void AGCManager::init() {
   currentMode = Mode::MANUAL;
-  virtualGainDB = 20.0f; /* Start with baseline gain */
-  applyHardwareGain();
+  currentPGACode = 0;
+  currentAttenDB = 0;
+  virtualGainDB = 0.0f;
 }
 
 void AGCManager::setMode(Mode mode) {
+  if (currentMode == Mode::MANUAL && mode != Mode::MANUAL) {
+    virtualGainDB = static_cast<float>(TLV320ADC5140::getPGAGain()) -
+                    static_cast<float>(FrontEndDriver::getAttenuation());
+    virtualGainDB = std::clamp(virtualGainDB, minNetGainDB, maxNetGainDB);
+  }
   currentMode = mode;
   LOG_INF("AGC: Mode set to %d", static_cast<int>(mode));
 }
@@ -44,7 +59,7 @@ void AGCManager::processReflex(int32_t peakValue) {
   /* 3. Apply Attack/Decay Timing */
   if (error > 0) {
     /* ATTACK: Drop gain fast */
-    virtualGainDB -= error * 0.5f; 
+    virtualGainDB -= error * 0.5f;
   } else {
     /* DECAY: Increase gain slowly based on mode */
     float decayFactor = 0.001f;
@@ -57,33 +72,48 @@ void AGCManager::processReflex(int32_t peakValue) {
     virtualGainDB -= error * decayFactor;
   }
 
-  /* 4. Clamp to hardware limits */
-  virtualGainDB = std::clamp(virtualGainDB, 0.0f, 60.0f);
+  /* 4. Clamp to hardware limits ([-45 dB atten .. +42 dB PGA]) */
+  virtualGainDB = std::clamp(virtualGainDB, minNetGainDB, maxNetGainDB);
 
-  /* 5. Update Hardware if change is significant (> 0.5 dB) */
-  static float lastAppliedGain = -1.0f;
-  if (std::abs(virtualGainDB - lastAppliedGain) > 0.5f) {
+  /* 5. Update Hardware if gain diverges from live hardware by >= 1.0 dB */
+  float hwNetGainDB = static_cast<float>(TLV320ADC5140::getPGAGain()) -
+                      static_cast<float>(FrontEndDriver::getAttenuation());
+  if (std::abs(virtualGainDB - hwNetGainDB) >= minGainUpdateStepDB) {
     setTotalGain(virtualGainDB);
-    lastAppliedGain = virtualGainDB;
   }
 }
 
 void AGCManager::setTotalGain(float totalGainDB) {
-  int32_t newAtten = static_cast<int32_t>(std::floor(totalGainDB / 3.0f) * 3.0f);
-  newAtten = std::clamp(newAtten, 0, 45);
+  float clampedGain = std::clamp(totalGainDB, minNetGainDB, maxNetGainDB);
+  int32_t newAtten = 0;
+  int32_t newPGA = 0;
 
-  int32_t newPGA = static_cast<int32_t>(totalGainDB - newAtten);
-  newPGA = std::clamp(newPGA, 0, 42);
+  if (clampedGain >= 0.0f) {
+    newAtten = 0;
+    newPGA = std::clamp(static_cast<int32_t>(std::lround(clampedGain)),
+                        0,
+                        static_cast<int32_t>(TLV320ADC5140::MAX_GAIN_DB));
+  } else {
+    int32_t steps = static_cast<int32_t>(std::ceil((-clampedGain) / attenStepDB));
+    newAtten = std::clamp(steps * static_cast<int32_t>(attenStepDB), 0, 45);
+    newPGA = std::clamp(static_cast<int32_t>(std::lround(clampedGain + static_cast<float>(newAtten))),
+                        0,
+                        static_cast<int32_t>(TLV320ADC5140::MAX_GAIN_DB));
+  }
 
   currentAttenDB = newAtten;
   currentPGACode = newPGA;
-  
+
   applyHardwareGain();
 }
 
 void AGCManager::applyHardwareGain() {
-  FrontEndDriver::setAttenuation(currentAttenDB);
-  TLV320ADC5140::setPGAGain(static_cast<uint8_t>(currentPGACode));
+  if (currentAttenDB != FrontEndDriver::getAttenuation()) {
+    FrontEndDriver::setAttenuation(currentAttenDB);
+  }
+  if (currentPGACode != static_cast<int32_t>(TLV320ADC5140::getPGAGain())) {
+    TLV320ADC5140::setPGAGain(static_cast<uint8_t>(currentPGACode));
+  }
 }
 
 } // namespace nexrx

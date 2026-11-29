@@ -8,3 +8,6 @@ CONFIG_UART_CONSOLE=y
 
 # GPIO Controller
 CONFIG_GPIO=y
+
+# Memory Protection Unit (required for non-cacheable DMA regions when DCACHE=y)
+CONFIG_ARM_MPU=y

@@ -44,6 +44,7 @@ public:
   static constexpr Pll osd0Pll = Pll::pllA;
   static constexpr Pll osd1Pll = Pll::pllB;
   static constexpr DriveStrength defaultDriveStrength = DriveStrength::drive2mA;
+  static constexpr DriveStrength testGenDriveStrength = DriveStrength::drive8mA;
 
   /**
    * @brief Initializes the Si5351C, routes CLKIN (/2) to both PLLs, sets the
@@ -76,6 +77,24 @@ public:
   static int setTestFrequency(uint32_t targetFreqHz,
                               uint32_t* actualFreqHzOut = nullptr,
                               bool enableOutput = true);
+
+  /**
+   * @brief Returns true if CLK7 can synthesize @p targetIsgHz with exact
+   *        fractional MS3 precision for the given VFO settings and clock mode.
+   */
+  static bool canSynthesizeExactTestFreq(uint32_t vfoFreqHz,
+                                         uint32_t vfoOffsetHz,
+                                         uint32_t targetIsgHz,
+                                         bool isFourPhase);
+
+  /**
+   * @brief Returns true when 4-phase QSD mode is required (and sufficient) to
+   *        synthesize @p targetIsgHz via fractional MS3 (e.g., 14.2 MHz 8-phase
+   *        CLK3 > 112.5 MHz limit).
+   */
+  static bool needsFourPhaseForExactTestFreq(uint32_t vfoFreqHz,
+                                             uint32_t vfoOffsetHz,
+                                             uint32_t targetIsgHz);
 
   /**
    * @brief Enables or disables the CLK7 test generator output independently.
@@ -121,6 +140,7 @@ public:
 
   static uint32_t getRefClockHz();
   static uint64_t getRefClockMilliHz();
+  static uint32_t getActualTestFrequencyHz();
 
   static bool isOutputEnabled();
   static uint8_t getChannelEnabledMask();
@@ -138,12 +158,21 @@ private:
   static int resetPlls(uint8_t resetMask, uint8_t lolMask);
   static int ensurePllsLocked(uint8_t lolMask, uint8_t resetMask);
   static int configurePll(Pll pll, uint32_t pllFreqHz);
+  static int setChannelIntegerMsMode(ClockChannel channel, bool integerMode);
   static int configureMultisynth0To5(ClockChannel channel, uint32_t msDiv, uint8_t rDivExp);
+  static int configureMultisynth0To5Frac(ClockChannel channel,
+                                         uint32_t pllFreqHz,
+                                         uint32_t msTargetHz,
+                                         uint8_t rDivExp);
   static int configureMultisynth6Or7(ClockChannel channel, uint32_t msDiv, uint8_t rDivExp);
   static int updateVfoChannel(ClockChannel channel,
                               Pll pll,
                               uint32_t outFreqHz,
                               uint8_t& forcedResetMask);
+  static int applyFractionalTestGen(uint32_t clk3TargetHz,
+                                    uint32_t isgTargetHz,
+                                    uint32_t* actualFreqHzOut);
+  static int configureTestGenClock(Pll pll, uint32_t msDiv, uint8_t rDivExp);
   static int updateTestGenerator(uint32_t* actualFreqHzOut);
 };
 

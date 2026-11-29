@@ -26,6 +26,7 @@ static constexpr double freqBoundary15MHz = 15000000.0;
 /* Active receiver & waterfall state */
 static double currentViewportMinHz = 14000000.0;
 static double currentViewportMaxHz = 14350000.0;
+static bool bandFourPhaseMode = false;
 static bool currentFourPhaseMode = false;
 static uint32_t currentVFOFreqHz = 14200000u;
 static uint32_t currentVFOOffsetHz = 12000u;
@@ -44,23 +45,33 @@ static void updateClockModeHysteresis(double minHz, double maxHz) {
   currentViewportMaxHz = maxHz;
 
   if (currentViewportMinHz > freqBoundary15MHz) {
-    if (!currentFourPhaseMode) {
-      currentFourPhaseMode = true;
-      CPLDDriver::setClockMode(true); /* Switch to 4-phase QSD mode */
-      OSDCapture::setFourPhaseMode(true);
-      LOG_INF("Waterfall strictly above 15MHz: Switched CPLD & DSP to 4-phase QSD mode.");
-    }
+    bandFourPhaseMode = true;
   } else if (currentViewportMaxHz < freqBoundary15MHz) {
-    if (currentFourPhaseMode) {
-      currentFourPhaseMode = false;
-      CPLDDriver::setClockMode(false); /* Switch to 8-phase OSD mode */
-      OSDCapture::setFourPhaseMode(false);
-      LOG_INF("Waterfall strictly below 15MHz: Switched CPLD & DSP to 8-phase OSD mode.");
-    }
-  } else {
-    LOG_INF("Waterfall spans 15MHz boundary: Preserved active mode (%s).",
-            currentFourPhaseMode ? "4-phase" : "8-phase");
+    bandFourPhaseMode = false;
   }
+}
+
+static int applyActiveClockModeAndTune() {
+  bool wantFourPhase = bandFourPhaseMode;
+  if (currentISGEnabled && currentISGFreqHz > 0.0) {
+    uint32_t isgHz = static_cast<uint32_t>(std::lround(currentISGFreqHz));
+    if (!wantFourPhase &&
+        Si5351Driver::needsFourPhaseForExactTestFreq(currentVFOFreqHz, currentVFOOffsetHz, isgHz)) {
+      wantFourPhase = true;
+    }
+  }
+
+  if (wantFourPhase != currentFourPhaseMode) {
+    currentFourPhaseMode = wantFourPhase;
+    CPLDDriver::setClockMode(currentFourPhaseMode);
+    OSDCapture::setFourPhaseMode(currentFourPhaseMode);
+    LOG_INF("Control: Active clock mode switched to %s (band4ph=%d, isgEn=%d)",
+            currentFourPhaseMode ? "4-phase" : "8-phase",
+            bandFourPhaseMode ? 1 : 0,
+            currentISGEnabled ? 1 : 0);
+  }
+
+  return Si5351Driver::setVFOFrequency(currentVFOFreqHz, currentVFOOffsetHz, currentFourPhaseMode);
 }
 
 static void sendControlResponse(const ControlPacketHeader& reqHdr,
@@ -132,7 +143,7 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
   TLV320ADC5140::readStatus(1, &asiSts1);
   uint32_t adcAsiSts = (static_cast<uint32_t>(asiSts1) << 8) | asiSts0;
 
-  constexpr size_t stateFieldCount = 25u;
+  constexpr size_t stateFieldCount = 26u;
   zcbor_list_start_encode(encState, 2);
   zcbor_int32_put(encState, 0); // Status OK
   zcbor_map_start_encode(encState, stateFieldCount);
@@ -149,8 +160,10 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
   zcbor_tstr_put_lit(encState, "agc");
   zcbor_int32_put(encState, currentAGCMode);
 
+  uint32_t actualISGHz = Si5351Driver::getActualTestFrequencyHz();
+  double reportedISGHz = (actualISGHz > 0u) ? static_cast<double>(actualISGHz) : currentISGFreqHz;
   zcbor_tstr_put_lit(encState, "isgFreq");
-  zcbor_float64_put(encState, currentISGFreqHz);
+  zcbor_float64_put(encState, reportedISGHz);
 
   zcbor_tstr_put_lit(encState, "isgEn");
   zcbor_bool_put(encState, currentISGEnabled);
@@ -211,6 +224,9 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
 
   zcbor_tstr_put_lit(encState, "adcAsiSts");
   zcbor_uint32_put(encState, adcAsiSts);
+
+  zcbor_tstr_put_lit(encState, "osdSel");
+  zcbor_uint32_put(encState, static_cast<uint32_t>(capStats.osdSelect));
 
   zcbor_map_end_encode(encState, stateFieldCount);
   zcbor_list_end_encode(encState, 2);
@@ -280,6 +296,7 @@ void ControlHandler::process() {
                 static_cast<unsigned int>(bitstreamPayload.len));
         bool ok = CPLDDriver::programBitstream(bitstreamPayload.value, bitstreamPayload.len);
         if (ok) {
+          CPLDDriver::setClockMode(currentFourPhaseMode);
           DisplayManager::showStatus("READY");
           respStatus = 0;
         } else {
@@ -322,7 +339,7 @@ void ControlHandler::process() {
 
         FrontEndDriver::selectFilterBand(currentVFOFreqHz);
         OSDCapture::setVFOOffsetHz(currentVFOOffsetHz);
-        respStatus = Si5351Driver::setVFOFrequency(currentVFOFreqHz, currentVFOOffsetHz, currentFourPhaseMode);
+        respStatus = applyActiveClockModeAndTune();
       }
       break;
     }
@@ -391,9 +408,15 @@ void ControlHandler::process() {
       double freq = 0.0;
       if (decodeDoubleArg(state, freq) && freq > 0.0) {
         currentISGFreqHz = freq;
-        respStatus = Si5351Driver::setTestFrequency(static_cast<uint32_t>(std::lround(freq)),
-                                                    nullptr,
-                                                    currentISGEnabled);
+        uint32_t isgHz = static_cast<uint32_t>(std::lround(freq));
+        if (currentISGEnabled) {
+          respStatus = applyActiveClockModeAndTune();
+          if (respStatus == 0) {
+            respStatus = Si5351Driver::setTestFrequency(isgHz, nullptr, true);
+          }
+        } else {
+          respStatus = Si5351Driver::setTestFrequency(isgHz, nullptr, false);
+        }
       }
       break;
     }
@@ -402,7 +425,23 @@ void ControlHandler::process() {
       bool enabled = false;
       if (zcbor_bool_decode(state, &enabled)) {
         currentISGEnabled = enabled;
-        respStatus = Si5351Driver::setTestGeneratorEnabled(enabled);
+        if (enabled) {
+          respStatus = applyActiveClockModeAndTune();
+          if (respStatus == 0) {
+            if (currentISGFreqHz > 0.0) {
+              uint32_t isgHz = static_cast<uint32_t>(std::lround(currentISGFreqHz));
+              respStatus = Si5351Driver::setTestFrequency(isgHz, nullptr, true);
+            } else {
+              respStatus = Si5351Driver::setTestGeneratorEnabled(true);
+            }
+          }
+        } else {
+          respStatus = Si5351Driver::setTestGeneratorEnabled(false);
+          int tuneErr = applyActiveClockModeAndTune();
+          if (respStatus == 0) {
+            respStatus = tuneErr;
+          }
+        }
       }
       break;
     }
@@ -423,6 +462,19 @@ void ControlHandler::process() {
     case Control::CMD_GBYE: {
       OSDCapture::stop();
       respStatus = 0;
+      break;
+    }
+
+    case Control::CMD_SET_OSD_SELECT: {
+      int32_t sel = 0;
+      if (zcbor_int32_decode(state, &sel) &&
+          sel >= static_cast<int32_t>(Control::OSD_SELECT_BOTH) &&
+          sel <= static_cast<int32_t>(Control::OSD_SELECT_OSD1)) {
+        OSDCapture::setOSDSelect(static_cast<OSDCapture::OSDSelect>(sel));
+        respStatus = 0;
+      } else {
+        respStatus = -EINVAL;
+      }
       break;
     }
 

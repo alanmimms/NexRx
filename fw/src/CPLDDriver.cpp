@@ -96,7 +96,9 @@ void CPLDDriver::init() {
   }
 
   LOG_INF("Programming default embedded bitstream...");
-  programDefaultBitstream();
+  if (programDefaultBitstream()) {
+    setClockMode(false); // Default to 8-phase OSD mode matching ControlHandler/OSDCapture
+  }
 }
 
 bool CPLDDriver::isConfigured() {
@@ -207,9 +209,18 @@ bool CPLDDriver::readBothSignatures() {
 }
 
 void CPLDDriver::setClockMode(bool isFourPhase) {
-  uint32_t ctrl = isFourPhase ? 0x01 : 0x00;
-  LOG_INF("Setting CPLD Clock Mode: %s", isFourPhase ? "4-Phase QSD" : "8-Phase OSD");
-  writeRegister(regControl, ctrl, BOTH_CPLDS); // Broadcast to both CPLDs
+  CPLDControl ctrl{};
+  uint32_t currentVal = 0u;
+  if (readRegister(regControl, currentVal, 0) == 0) {
+    ctrl.u = currentVal;
+  } else {
+    ctrl.counterState = CPLDControl::counterStateFrozen;
+  }
+  ctrl.octMode = isFourPhase ? 0u : 1u;
+  LOG_INF("Setting CPLD Clock Mode: %s (ctrl=0x%08X)",
+          isFourPhase ? "4-Phase QSD" : "8-Phase OSD",
+          static_cast<unsigned int>(ctrl.u));
+  writeRegister(regControl, ctrl.u, BOTH_CPLDS); // Broadcast to both CPLDs
 }
 
 uint32_t CPLDDriver::getTCXOCounter(int cpldIndex) {

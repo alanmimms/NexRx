@@ -243,6 +243,7 @@ function AppController.init()
     AppController.registerHandlers()
     -- Watch selected signal box frequency and sync to hardware
     local updatingBandFromVfo = false
+    local updatingRFFromFw = false
     R.watch(function()
         local box = Model.getSelectedSignalBox()
         if not box then return end
@@ -282,11 +283,21 @@ function AppController.init()
         dirty.AGC = true
     end)
 
+    -- Watch host Audio Hang-AGC enable state
+    R.watch(function()
+        local en = Model.rx.AGC.audioEnabled:get()
+        if rx and rx.setAudioAGCEnabled and en ~= nil then
+            rx.setAudioAGCEnabled(en)
+        end
+    end)
+
     -- Watch RF changes
     R.watch(function()
         Model.rx.RF.gainDB:get()
         Model.rx.RF.attenuationDB:get()
-        dirty.RF = true
+        if not updatingRFFromFw then
+            dirty.RF = true
+        end
     end)
     
     -- Watch selected mode
@@ -405,16 +416,20 @@ function AppController.pollState()
     local state = Hardware.getState()
     if not state then return end
 
-    -- Update AGC/RF from hardware IF they changed elsewhere (e.g. twin auto-agc)
-    if state.agcEnabled ~= nil then
-        if state.agcEnabled ~= Model.rx.AGC.enabled:peek() then
-            Model.rx.AGC.enabled:set(state.agcEnabled)
+    -- Sync RF sliders from firmware only while firmware RF AGC is active (agc != 3 MANUAL)
+    if state.agc ~= nil and math.floor(state.agc + 0.5) ~= 3 then
+        updatingRFFromFw = true
+        if state.pga ~= nil and math.abs(state.pga - Model.rx.RF.gainDB:peek()) > 0.5 then
+            Model.rx.RF.gainDB:set(math.floor(state.pga + 0.5))
         end
-    end
-    if state.rfGainDB ~= nil then
-        if math.abs(state.rfGainDB - Model.rx.RF.gainDB:peek()) > 0.5 then
-            Model.rx.RF.gainDB:set(state.rfGainDB)
+        if state.atten ~= nil and math.abs(state.atten - Model.rx.RF.attenuationDB:peek()) > 0.5 then
+            local a = math.floor((math.max(0, math.min(45, state.atten)) + 1.5) / 3) * 3
+            Model.rx.RF.attenuationDB:set(a)
         end
+        if Hardware.recordLastSentRF then
+            Hardware.recordLastSentRF(Model.rx.RF.gainDB:peek(), Model.rx.RF.attenuationDB:peek())
+        end
+        updatingRFFromFw = false
     end
 
     -- Update Filter status from hardware (not usually needed but for consistency)

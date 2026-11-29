@@ -27,7 +27,7 @@ setbox.rule {
 
 function LiveTrace:init(def)
   def = def or {}
-  self.smeter = SMeter({ id = (def.id or "livetrace") .. "-smeter", prefH = 34 })
+  self.smeter = SMeter({ id = (def.id or "livetrace") .. "-smeter", prefH = 22 })
   def.kids = { self.smeter }
   Widget.Container.init(self, def)
 end
@@ -40,9 +40,9 @@ end
 
 function LiveTrace:layout(x, y, w, h)
   self.props.x, self.props.y, self.props.w, self.props.h = x, y, w, h
-  local meterH = 36
+  local rulerH = self.props.rulerH or 22
   if self.smeter then
-    self.smeter:layout(0, 0, w, meterH)
+    self.smeter:layout(0, 0, w, rulerH)
   end
 end
 
@@ -51,8 +51,8 @@ function LiveTrace:drawSelf()
   local h = self.props.h or 0
   if w <= 0 or h <= 0 then return end
 
-  local meterH = 36
-  local traceY = meterH
+  local rulerH = self.props.rulerH or 22
+  local traceY = rulerH
   local traceH = math.max(10, h - traceY)
 
   -- Background
@@ -62,9 +62,6 @@ function LiveTrace:drawSelf()
   -- Green vertical NOW line on left edge
   local nowColor = self.props.nowLineColor or { 0.15, 0.95, 0.35, 0.9 }
   System.drawLine(0, 0, 0, h, 2.0, nowColor)
-
-  -- Tiny 'NOW' tag at the top
-  System.drawText("NOW", 4, 2, 10, nowColor)
 
   -- Grid lines across trace area
   local gridColor = self.props.gridColor or { 0.15, 0.25, 0.35, 0.4 }

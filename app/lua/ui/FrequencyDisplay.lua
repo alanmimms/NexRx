@@ -236,17 +236,18 @@ function FrequencyDisplay:drawSelf()
         text = formatFreq(frequency, self.props)
     end
 
-    local tw = System.measureText(text, 20)
+    local fs = self.props.fontSize or 20
+    local tw = System.measureText(text, fs)
     local tx = (w - tw) / 2
-    local ty = (h - 20) / 2
-    System.drawText(text, tx, ty, 20, {fgR, fgG, fgB, (fgA or 1.0) * alpha})
+    local ty = (h - fs) / 2
+    System.drawText(text, tx, ty, fs, {fgR, fgG, fgB, (fgA or 1.0) * alpha})
 
     if isEditing then
         local blink = (os.clock() % 1.0) < 0.5
         if blink then
-            local cursorOffset = System.measureText(text:sub(1, self.cursor), 20)
+            local cursorOffset = System.measureText(text:sub(1, self.cursor), fs)
             local cursorX = tx + cursorOffset
-            System.drawRect(cursorX, ty, 2, 20, {fgR, fgG, fgB, (fgA or 1.0) * alpha})
+            System.drawRect(cursorX, ty, 2, fs, {fgR, fgG, fgB, (fgA or 1.0) * alpha})
         end
     end
 end

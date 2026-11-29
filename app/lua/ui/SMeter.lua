@@ -133,12 +133,14 @@ function SMeter:drawSelf(reading)
     local strongR, strongG, strongB = state.hexToRgb(self.props.colorStrong or "#ef4444")
     local offR, offG, offB = state.hexToRgb(self.props.colorOff or "#1e293b")
     local alpha = self.props.opacity or 1.0
-    local pad = self.props.padding or 2
+    local h = self.props.h or 34
+    local compact = (h <= 24)
+    local pad = compact and 1 or (self.props.padding or 2)
     local barCount = self.props.barCount or 15
     local barGap = self.props.barGap or 2
 
-    local barActualH = 14
-    local barY = 2
+    local barActualH = compact and 8 or 14
+    local barY = compact and 1 or 2
     System.drawRoundedRect(0, barY, w, barActualH, 2, {bgR, bgG, bgB, alpha * 0.7})
 
     local barW = (w - pad * 2 - barGap * (barCount - 1)) / barCount
@@ -164,12 +166,13 @@ function SMeter:drawSelf(reading)
         end
     end
 
-    local ty = barY + barActualH + 3
+    local fontSize = compact and 10 or 13
+    local ty = barY + barActualH + (compact and 1 or 3)
     local sText = reading.sText or "S0"
     local dbmText = reading.dBmText or "-120 dBm"
-    System.drawText(sText, 2, ty, 13, {0.9, 0.9, 0.95, alpha})
-    local dbmW = System.measureText(dbmText, 13) or (#dbmText * 8)
-    System.drawText(dbmText, w - dbmW - 2, ty, 13, {0.55, 0.55, 0.6, alpha})
+    System.drawText(sText, 2, ty, fontSize, {0.9, 0.9, 0.95, alpha})
+    local dbmW = System.measureText(dbmText, fontSize) or (#dbmText * (compact and 6 or 8))
+    System.drawText(dbmText, w - dbmW - 2, ty, fontSize, {0.55, 0.55, 0.6, alpha})
 end
 
 return SMeter

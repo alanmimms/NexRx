@@ -4743,8 +4743,8 @@
         "pattern": "+5V"
       },
       {
-        "netclass": "Rail-low-power",
-        "pattern": "+3.3VA"
+        "netclass": "Power",
+        "pattern": "+3.3VOSD"
       },
       {
         "netclass": "diff100",

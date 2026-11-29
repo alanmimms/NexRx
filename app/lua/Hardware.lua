@@ -35,6 +35,11 @@ function Hardware.invalidateState()
     lastSent = {}
 end
 
+function Hardware.recordLastSentRF(gainDB, attenDB)
+    if gainDB ~= nil then lastSent["rf.gain"] = gainDB end
+    if attenDB ~= nil then lastSent["rf.atten"] = attenDB end
+end
+
 function Hardware.init()
     -- Subsystems initialization
 end
@@ -83,9 +88,11 @@ function Hardware.sync(commands)
     -- AGC Synchronization
     if commands.AGC then
         local a = commands.AGC
-        if hw then
-            if a.enabled ~= nil and shouldSend("agc.en", a.enabled) and hw.setAGCEnabled then hw.setAGCEnabled(a.enabled) end
-            if a.mode ~= nil and shouldSend("agc.mode", a.mode) and hw.setAGCMode then hw.setAGCMode(a.mode) end
+        if hw and hw.setAGCMode then
+            local effectiveMode = (a.enabled == false) and 3 or (a.mode or 3)
+            if shouldSend("agc.mode", effectiveMode) then
+                hw.setAGCMode(effectiveMode)
+            end
         end
     end
     

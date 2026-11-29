@@ -398,6 +398,18 @@ bool TwinConn::setBpfIndex(int index) {
   return !sendCBORRequest(Control::CMD_SET_BPF_SELECT, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
+bool TwinConn::setOSDSelect(int sel) {
+  uint8_t buf[64];
+  CborEncoder enc, arr;
+  cbor_encoder_init(&enc, buf, sizeof(buf), 0);
+  cbor_encoder_create_array(&enc, &arr, 2);
+  cbor_encode_uint(&arr, Control::CMD_SET_OSD_SELECT);
+  cbor_encode_int(&arr, sel);
+  cbor_encoder_close_container(&enc, &arr);
+  const char* detail = (sel == Control::OSD_SELECT_OSD0) ? "osd0" : ((sel == Control::OSD_SELECT_OSD1) ? "osd1" : "both");
+  return !sendCBORRequest(Control::CMD_SET_OSD_SELECT, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
+}
+
 bool TwinConn::setTrMode(int mode) {
   uint8_t buf[128];
   CborEncoder enc, arr;

@@ -1,4 +1,5 @@
 #include "OSDCapture.hpp"
+#include <zephyr/cache.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/dma.h>
@@ -92,14 +93,15 @@ void configureGpioAf(GPIO_TypeDef* port, uint32_t pinMask, uint32_t pinPos, uint
 
 } // namespace
 
-uint8_t OSDCapture::usbBufferA[OSDCapture::packetSize];
-uint8_t OSDCapture::usbBufferB[OSDCapture::packetSize];
+alignas(32) uint8_t OSDCapture::usbBufferA[OSDCapture::packetSize];
+alignas(32) uint8_t OSDCapture::usbBufferB[OSDCapture::packetSize];
 
 uint32_t OSDCapture::currentSequence = 0u;
 uint32_t OSDCapture::totalOverruns = 0u;
 bool OSDCapture::streamingActive = false;
 bool OSDCapture::fourPhaseMode = false;
 uint32_t OSDCapture::currentOffsetHz = 12000u;
+OSDCapture::OSDSelect OSDCapture::currentOSDSelect = OSDCapture::OSDSelect::both;
 
 namespace {
 volatile uint32_t dmaHalfCount = 0u;
@@ -301,6 +303,7 @@ void OSDCapture::init() {
   totalOverruns = 0u;
   streamingActive = false;
   fourPhaseMode = false;
+  currentOSDSelect = OSDSelect::both;
   setVFOOffsetHz(12000u);
 
   configurePll3AndSai2Clocks();
@@ -345,6 +348,16 @@ void OSDCapture::setVFOOffsetHz(uint32_t offsetHz) {
   deltaSin = std::sin(rotStepRad);
 }
 
+void OSDCapture::setOSDSelect(OSDSelect sel) {
+  currentOSDSelect = sel;
+  const char* label = (sel == OSDSelect::osd0) ? "osd0" : ((sel == OSDSelect::osd1) ? "osd1" : "both");
+  LOG_INF("OSD DSP: Capture selector set to %s", label);
+}
+
+OSDCapture::OSDSelect OSDCapture::getOSDSelect() {
+  return currentOSDSelect;
+}
+
 void OSDCapture::onDMABufferComplete(uint8_t halfIndex) {
   ++dmaHalfCount;
   lastRawWord0 = osd0DmaBuf[halfIndex][0];
@@ -384,11 +397,16 @@ void OSDCapture::processHalf(uint8_t halfIndex) {
   const uint32_t* osd0Ptr = osd0DmaBuf[halfIndex];
   const uint32_t* osd1Ptr = osd1DmaBuf[halfIndex];
 
+  // Ensure CPU reads fresh DMA-written samples even if D-Cache is enabled
+  sys_cache_data_invd_range(osd0DmaBuf[halfIndex], sizeof(osd0DmaBuf[halfIndex]));
+  sys_cache_data_invd_range(osd1DmaBuf[halfIndex], sizeof(osd1DmaBuf[halfIndex]));
+
   int32_t maxPeak = 0;
   float locCos = rotCos;
   float locSin = rotSin;
   const float locDeltaCos = deltaCos;
   const float locDeltaSin = deltaSin;
+  const OSDSelect activeOSDSelect = currentOSDSelect;
 
   for (int i = 0; i < static_cast<int>(samplesPerHalf); ++i) {
     const int base = i * static_cast<int>(tdmSlotsPerSample);
@@ -410,16 +428,18 @@ void OSDCapture::processHalf(uint8_t halfIndex) {
     float i1 = 0.0f;
     float q1 = 0.0f;
 
+    // Ascending phase sampling (0, 45, 90, 135 deg) produces cos(dPhi + theta_k),
+    // so IN2 (90 deg) = -sin(dPhi); negate Q so I + jQ = e^{+j * dPhi} (+df = above LO).
     if (fourPhaseMode) {
       i0 = c0_0;
-      q0 = c0_1;
+      q0 = -c0_1;
       i1 = c1_0;
-      q1 = c1_1;
+      q1 = -c1_1;
     } else {
       i0 = c0_0 + invSqrt2F * (c0_2 - c0_3);
-      q0 = c0_1 + invSqrt2F * (c0_2 + c0_3);
+      q0 = -(c0_1 + invSqrt2F * (c0_2 + c0_3));
       i1 = c1_0 + invSqrt2F * (c1_2 - c1_3);
-      q1 = c1_1 + invSqrt2F * (c1_2 + c1_3);
+      q1 = -(c1_1 + invSqrt2F * (c1_2 + c1_3));
     }
 
     // Shift OSD0 DOWN by offsetHz: (I + jQ) * (cos - j*sin)
@@ -441,8 +461,18 @@ void OSDCapture::processHalf(uint8_t halfIndex) {
       locSin *= invMag;
     }
 
-    float combI = (s0_i + s1_i) * 0.5f;
-    float combQ = (s0_q + s1_q) * 0.5f;
+    float combI = 0.0f;
+    float combQ = 0.0f;
+    if (activeOSDSelect == OSDSelect::osd0) {
+      combI = s0_i;
+      combQ = s0_q;
+    } else if (activeOSDSelect == OSDSelect::osd1) {
+      combI = s1_i;
+      combQ = s1_q;
+    } else {
+      combI = (s0_i + s1_i) * 0.5f;
+      combQ = (s0_q + s1_q) * 0.5f;
+    }
 
     if (fourPhaseMode) {
       combI *= fourPhaseGainNormF;
@@ -507,6 +537,7 @@ OSDCapture::CaptureStats OSDCapture::getStats() {
   stats.sai2ACr1 = SAI2_Block_A->CR1;
   stats.sai2ASr = SAI2_Block_A->SR;
   stats.streaming = streamingActive;
+  stats.osdSelect = static_cast<uint8_t>(currentOSDSelect);
   return stats;
 }
 

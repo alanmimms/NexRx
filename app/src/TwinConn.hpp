@@ -70,6 +70,7 @@ public:
   bool setISGEnable(bool enabled);
   bool setHpfBypass(bool bypass);
   bool setBpfIndex(int index);
+  bool setOSDSelect(int sel);
   bool setTrMode(int mode);
   bool setOSDOffsetKHz(double khz);
   bool setQsdOffsetKHz(double khz);

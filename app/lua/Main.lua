@@ -58,6 +58,8 @@ local spectrumTimer = 0.0
 local spectrumInterval = 1.0 / 30.0 -- 30 Hz spectrum slice rate (33.333 ms)
 local diagOpen = false
 local testToneOn = false
+local osdSelectMode = 0
+local lastSyncedFwOsdSel = nil
 local lastDiagSnapshot = nil
 local lastFwStateSnapshot = nil
 local lastCmdLogSnapshot = nil
@@ -149,8 +151,12 @@ local function drawOverlays(width, height)
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
 
-    System.drawText(string.format("Out: MaxAudio=%.4f  Vol=%.2f  Muted=%s  Tone(F11)=%s  Dev=%s",
-      diag.maxAudio or 0, diag.audioVol or 0, tostring(diag.audioMuted), tostring(testToneOn), tostring(diag.audioDevice or "?")),
+    local afAgcStr = string.format("%s(%+.1fdB)",
+      (diag.audioAGCEnabled ~= false) and "On" or "Off",
+      diag.audioAGCGainDB or 0)
+    System.drawText(string.format("Out: MaxAudio=%.4f  Vol=%.2f  Muted=%s  AF_AGC=%s  Tone(F11)=%s  Dev=%s",
+      diag.maxAudio or 0, diag.audioVol or 0, tostring(diag.audioMuted), afAgcStr,
+      tostring(testToneOn), tostring(diag.audioDevice or "?")),
       x0, y, 10, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
 
@@ -175,14 +181,18 @@ local function drawOverlays(width, height)
       x0, y, 11, oeCol)
     y = y + lineH
 
+    local agcVal = (st.agc ~= nil) and math.floor(st.agc + 0.5) or 3
+    local agcLabel = (agcVal == 0 and "Fast(0)") or (agcVal == 1 and "Med(1)")
+                     or (agcVal == 2 and "Slow(2)") or ("Off(" .. tostring(agcVal) .. ")")
     System.drawText(string.format("ADC5140: Ready=%s  ASI=%s  PGA=%sdB  Att=%sdB  AGC=%s  Peak=%s",
       fmtHex(st.adcReady, 2), fmtHex(st.adcAsiSts, 4), tostring(st.pga), tostring(st.atten),
-      tostring(st.agc), tostring(st.adcPeak)),
+      agcLabel, tostring(st.adcPeak)),
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
 
-    System.drawText(string.format("Capture: Stream=%s  DMAHalves=%s  USB_TX=%s/%s  Ovr=%s",
-      tostring(st.streaming), tostring(st.dmaHalves),
+    local osdSelLabel = (st.osdSel == 1) and "OSD0" or ((st.osdSel == 2) and "OSD1" or "Both")
+    System.drawText(string.format("Capture: Stream=%s  Sel=%s  DMAHalves=%s  USB_TX=%s/%s  Ovr=%s",
+      tostring(st.streaming), osdSelLabel, tostring(st.dmaHalves),
       tostring(st.usbTxOk), tostring(st.usbTxErr), tostring(st.overruns)),
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
@@ -193,8 +203,9 @@ local function drawOverlays(width, height)
       x0, y, 11, {0.75, 0.85, 0.95, 0.9})
     y = y + lineH
 
-    System.drawText(string.format("Tuners: VFO=%s Hz  ISG=%s (%s Hz)",
-      tostring(st.vfo), tostring(st.isgEn), tostring(st.isgFreq)),
+    local phaseLabel = (st.fourPhase == true) and "4ph" or "8ph"
+    System.drawText(string.format("Tuners: VFO=%s Hz  Phase=%s  ISG=%s (%s Hz)",
+      tostring(st.vfo), phaseLabel, tostring(st.isgEn), tostring(st.isgFreq)),
       x0, y, 11, {0.75, 0.85, 0.95, 0.9})
     y = y + lineH + 4
   else
@@ -929,9 +940,9 @@ function init()
    local topBarConnBtn = Button{
       id = "id-conn-status",
       text = "OFFLINE",
-      fontSize = 12,
+      fontSize = 11,
       borderRadius = 4,
-      metrics = { stick = Stick.L, prefW = 104, prefH = 24, margin = { left = 8, right = 4, top = 8 } },
+      metrics = { stick = Stick.L, prefW = 72, prefH = 24, margin = { left = 4, right = 3, top = 8 } },
       onClick = function()
          local ok = hw and hw.reconnect and hw.reconnect() or false
          if ok then
@@ -949,8 +960,8 @@ function init()
    local topBarModeButtons = {}
    local topBarKids = {
       topBarConnBtn,
-      Widget.Label{ text = "Ctr:", fontSize = 14, metrics = {stick = Stick.L, prefW = 28, margin = {left = 4, right = 2, top = 12}} },
-      FrequencyDisplay{ id = "id-center-freq", valueObs = topBarCenterObs, metrics = {stick = Stick.L, prefW = 138, prefH = 26, margin = {right = 6, top = 7}} },
+      Widget.Label{ text = "Ctr:", fontSize = 12, metrics = {stick = Stick.L, prefW = 24, margin = {left = 2, right = 2, top = 13}} },
+      FrequencyDisplay{ id = "id-center-freq", fontSize = 15, valueObs = topBarCenterObs, metrics = {stick = Stick.L, prefW = 112, prefH = 26, margin = {right = 4, top = 7}} },
    }
 
    for _, m in ipairs({"USB", "LSB", "CW", "AM", "NFM"}) do
@@ -958,9 +969,9 @@ function init()
       local btn = Button{
          id = "id-topbar-mode-" .. modeName,
          text = modeName,
-         fontSize = 13,
+         fontSize = 12,
          borderRadius = 4,
-         metrics = { stick = Stick.L, prefW = 36, prefH = 24, margin = { right = 3, top = 8 } },
+         metrics = { stick = Stick.L, prefW = 32, prefH = 24, margin = { right = 2, top = 8 } },
          onClick = function()
             local curIdx = Model.selectedSignalBoxIndex:peek() or 1
             local activeBox = riverView and riverView.signalBoxes and riverView.signalBoxes[curIdx]
@@ -976,24 +987,69 @@ function init()
       table.insert(topBarKids, btn)
    end
 
+   local topBarRfAgcBtn = Button{
+      id = "id-rf-agc",
+      text = "RF AGC:Off",
+      fontSize = 11,
+      borderRadius = 4,
+      metrics = { stick = Stick.L, prefW = 70, prefH = 24, margin = { left = 2, right = 2, top = 8 } },
+      onClick = function()
+         local curEn = Model.rx.AGC and Model.rx.AGC.enabled and Model.rx.AGC.enabled:peek() or false
+         local curMode = curEn and math.floor((Model.rx.AGC.mode:peek() or 3) + 0.5) or 3
+         local nextMode = (curMode + 3) % 4
+         Model.set("rx.AGC.mode", nextMode)
+         Model.set("rx.AGC.enabled", nextMode ~= 3)
+         if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+      end
+   }
+
+   local topBarAfAgcBtn = Button{
+      id = "id-af-agc",
+      text = "AF AGC:On",
+      fontSize = 11,
+      borderRadius = 4,
+      metrics = { stick = Stick.L, prefW = 64, prefH = 24, margin = { right = 4, top = 8 } },
+      onClick = function()
+         local cur = Model.rx.AGC and Model.rx.AGC.audioEnabled and Model.rx.AGC.audioEnabled:peek()
+         if cur == nil then cur = true end
+         Model.set("rx.AGC.audioEnabled", not cur)
+         if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+      end
+   }
+
    local topBarIsgBtn = Button{
       id = "id-isg-toggle",
       text = "ISG",
-      fontSize = 13,
+      fontSize = 12,
       borderRadius = 4,
-      metrics = { stick = Stick.L, prefW = 38, prefH = 24, margin = { left = 6, right = 3, top = 8 } },
+      metrics = { stick = Stick.L, prefW = 32, prefH = 24, margin = { left = 2, right = 2, top = 8 } },
       onClick = function()
          local cur = Model.ISG and Model.ISG.enabled:peek() or false
          Model.set("ISG.enabled", not cur)
       end
    }
 
+   local topBarOsdBtn = Button{
+      id = "id-osd-select",
+      text = "OSD:Both",
+      fontSize = 11,
+      borderRadius = 4,
+      metrics = { stick = Stick.R, prefW = 60, prefH = 24, margin = { right = 4, top = 8 } },
+      onClick = function()
+         osdSelectMode = (osdSelectMode + 1) % 3
+         if Hardware.isHardwareEnabled() and hw and hw.setOSDSelect then
+            hw.setOSDSelect(osdSelectMode)
+         end
+         if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+      end
+   }
+
    local topBarDiagBtn = Button{
       id = "id-diag-toggle",
       text = "Diag",
-      fontSize = 12,
+      fontSize = 11,
       borderRadius = 4,
-      metrics = { stick = Stick.R, prefW = 44, prefH = 24, margin = { right = 6, top = 8 } },
+      metrics = { stick = Stick.R, prefW = 38, prefH = 24, margin = { right = 4, top = 8 } },
       onClick = function()
          diagOpen = not diagOpen
          refreshDiagSnapshots(true)
@@ -1001,22 +1057,25 @@ function init()
       end
    }
 
-   table.insert(topBarKids, Widget.Label{ text = "PGA:", fontSize = 13, metrics = {stick = Stick.L, prefW = 34, margin = {left = 4, right = 2, top = 12}} })
-   table.insert(topBarKids, Slider{ id = "id-rx-gain", valueObs = topBarPgaObs, minVal = 0, maxVal = 42, metrics = { stick = Stick.L, prefW = 68, prefH = 20, margin = {right = 3, top = 10}} })
-   table.insert(topBarKids, Label{ id = "id-pga-val", fontSize = 13, metrics = {stick = Stick.L, prefW = 34, margin = {right = 4, top = 12}}, getText = function() return string.format("%ddB", math.floor((Model.rx.RF.gainDB:get() or 0) + 0.5)) end })
+   table.insert(topBarKids, Widget.Label{ text = "PGA:", fontSize = 12, metrics = {stick = Stick.L, prefW = 28, margin = {left = 2, right = 1, top = 13}} })
+   table.insert(topBarKids, Slider{ id = "id-rx-gain", valueObs = topBarPgaObs, minVal = 0, maxVal = 42, metrics = { stick = Stick.L, prefW = 54, prefH = 20, margin = {right = 2, top = 10}} })
+   table.insert(topBarKids, Label{ id = "id-pga-val", fontSize = 12, metrics = {stick = Stick.L, prefW = 30, margin = {right = 3, top = 13}}, getText = function() return string.format("%ddB", math.floor((Model.rx.RF.gainDB:get() or 0) + 0.5)) end })
 
-   table.insert(topBarKids, Widget.Label{ text = "Att:", fontSize = 13, metrics = {stick = Stick.L, prefW = 28, margin = {right = 2, top = 12}} })
-   table.insert(topBarKids, Slider{ id = "id-rx-atten", valueObs = topBarAttenObs, minVal = 0, maxVal = 45, metrics = { stick = Stick.L, prefW = 68, prefH = 20, margin = {right = 3, top = 10}} })
-   table.insert(topBarKids, Label{ id = "id-atten-val", fontSize = 13, metrics = {stick = Stick.L, prefW = 34, margin = {right = 4, top = 12}}, getText = function() return string.format("%ddB", math.floor((Model.rx.RF.attenuationDB:get() or 0) + 0.5)) end })
+   table.insert(topBarKids, Widget.Label{ text = "Att:", fontSize = 12, metrics = {stick = Stick.L, prefW = 24, margin = {right = 1, top = 13}} })
+   table.insert(topBarKids, Slider{ id = "id-rx-atten", valueObs = topBarAttenObs, minVal = 0, maxVal = 45, metrics = { stick = Stick.L, prefW = 54, prefH = 20, margin = {right = 2, top = 10}} })
+   table.insert(topBarKids, Label{ id = "id-atten-val", fontSize = 12, metrics = {stick = Stick.L, prefW = 30, margin = {right = 3, top = 13}}, getText = function() return string.format("%ddB", math.floor((Model.rx.RF.attenuationDB:get() or 0) + 0.5)) end })
 
+   table.insert(topBarKids, topBarRfAgcBtn)
+   table.insert(topBarKids, topBarAfAgcBtn)
    table.insert(topBarKids, topBarIsgBtn)
-   table.insert(topBarKids, FrequencyDisplay{ id = "id-isg-freq", valueObs = Model.ISG.frequencyHz, metrics = {stick = Stick.L, prefW = 138, prefH = 26, margin = {right = 4, top = 7}} })
+   table.insert(topBarKids, FrequencyDisplay{ id = "id-isg-freq", fontSize = 15, valueObs = Model.ISG.frequencyHz, metrics = {stick = Stick.L, prefW = 112, prefH = 26, margin = {right = 4, top = 7}} })
 
    table.insert(topBarKids, Widget.Spacer{ name = "top-bar-spacer", metrics = { stick = Stick.L, flexW = 1 } })
+   table.insert(topBarKids, topBarOsdBtn)
    table.insert(topBarKids, topBarDiagBtn)
-   table.insert(topBarKids, Widget.Label{ text = "Vol:", fontSize = 13, metrics = {stick = Stick.R, prefW = 28, margin = {right = 3, top = 12}} })
-   table.insert(topBarKids, Slider{ id = "id-rx-vol", valueObs = Model.rx.volume.DB, minVal = -60, maxVal = 0, metrics = { stick = Stick.R, prefW = 62, prefH = 20, margin = {right = 6, top = 10}} })
-   table.insert(topBarKids, Widget.Label{ id = "fpsLabel", text = "0 FPS", fontSize = 13, metrics = {stick = Stick.R, prefW = 50, margin = {right = 6, top = 12}} })
+   table.insert(topBarKids, Widget.Label{ text = "Vol:", fontSize = 12, metrics = {stick = Stick.R, prefW = 24, margin = {right = 2, top = 13}} })
+   table.insert(topBarKids, Slider{ id = "id-rx-vol", valueObs = Model.rx.volume.DB, minVal = -60, maxVal = 0, metrics = { stick = Stick.R, prefW = 52, prefH = 20, margin = {right = 4, top = 10}} })
+   table.insert(topBarKids, Widget.Label{ id = "fpsLabel", text = "0 FPS", fontSize = 12, metrics = {stick = Stick.R, prefW = 44, margin = {right = 4, top = 13}} })
 
    rxTree = Widget.Window{
       name = "id-root-window",
@@ -1095,11 +1154,74 @@ function init()
       end
       topBarConnBtn.props.foreground = "#ffffff"
 
+      local st = lastFwStateSnapshot
+      if st and st.osdSel ~= nil then
+         local fwSel = math.floor(st.osdSel)
+         if fwSel ~= lastSyncedFwOsdSel then
+            lastSyncedFwOsdSel = fwSel
+            osdSelectMode = fwSel
+         end
+      end
+      if osdSelectMode == 1 then
+         topBarOsdBtn.props.text = "OSD:0"
+         topBarOsdBtn.props.background = "#0f766e"
+         topBarOsdBtn.props.border = "#2dd4bf"
+      elseif osdSelectMode == 2 then
+         topBarOsdBtn.props.text = "OSD:1"
+         topBarOsdBtn.props.background = "#b45309"
+         topBarOsdBtn.props.border = "#fbbf24"
+      else
+         topBarOsdBtn.props.text = "OSD:Both"
+         topBarOsdBtn.props.background = "#1e293b"
+         topBarOsdBtn.props.border = "#334155"
+      end
+      topBarOsdBtn.props.foreground = "#ffffff"
+
       topBarDiagBtn.props.selected = diagOpen
       topBarDiagBtn.props.background = diagOpen and "#d97706" or "#1e293b"
       topBarDiagBtn.props.border = diagOpen and "#fbbf24" or "#334155"
       topBarDiagBtn.props.foreground = "#ffffff"
+
+      local rfAgcEn = Model.rx.AGC and Model.rx.AGC.enabled and Model.rx.AGC.enabled:peek() or false
+      local rfAgcMode = rfAgcEn and math.floor((Model.rx.AGC.mode:peek() or 3) + 0.5) or 3
+      if rfAgcMode == 0 then
+         topBarRfAgcBtn.props.text = "RF AGC:Fast"
+         topBarRfAgcBtn.props.background = "#b45309"
+         topBarRfAgcBtn.props.border = "#fbbf24"
+         topBarRfAgcBtn.props.selected = true
+      elseif rfAgcMode == 1 then
+         topBarRfAgcBtn.props.text = "RF AGC:Med"
+         topBarRfAgcBtn.props.background = "#1d4ed8"
+         topBarRfAgcBtn.props.border = "#60a5fa"
+         topBarRfAgcBtn.props.selected = true
+      elseif rfAgcMode == 2 then
+         topBarRfAgcBtn.props.text = "RF AGC:Slow"
+         topBarRfAgcBtn.props.background = "#0f766e"
+         topBarRfAgcBtn.props.border = "#2dd4bf"
+         topBarRfAgcBtn.props.selected = true
+      else
+         topBarRfAgcBtn.props.text = "RF AGC:Off"
+         topBarRfAgcBtn.props.background = "#1e293b"
+         topBarRfAgcBtn.props.border = "#334155"
+         topBarRfAgcBtn.props.selected = false
+      end
+      topBarRfAgcBtn.props.foreground = "#ffffff"
+
+      local afAgcOn = Model.rx.AGC and Model.rx.AGC.audioEnabled and Model.rx.AGC.audioEnabled:peek()
+      if afAgcOn == nil then afAgcOn = true end
+      topBarAfAgcBtn.props.selected = afAgcOn
+      topBarAfAgcBtn.props.text = afAgcOn and "AF AGC:On" or "AF AGC:Off"
+      topBarAfAgcBtn.props.background = afAgcOn and "#15803d" or "#1e293b"
+      topBarAfAgcBtn.props.border = afAgcOn and "#4ade80" or "#334155"
+      topBarAfAgcBtn.props.foreground = "#ffffff"
    end
+
+   R.watch(function()
+      Model.rx.AGC.mode:get()
+      Model.rx.AGC.enabled:get()
+      Model.rx.AGC.audioEnabled:get()
+      if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+   end)
    _G._updateTopBarIndicators()
    
    local sw, sh = 1280, 720

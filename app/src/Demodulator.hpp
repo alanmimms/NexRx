@@ -21,8 +21,10 @@ public:
     hilbertHistoryI.resize(hilbertTaps, 0.0f);
     hilbertHistoryQ.resize(hilbertTaps, 0.0f);
     hilbertCoeffs.resize(hilbertTaps, 0.0f);
+    manualAudioGain = std::pow(10.0f, manualAudioGainDB / 20.0f);
     computeFilterCoeffs();
     computeHilbertCoeffs();
+    computeAgcCoeffs();
   }
 
   void reset() {
@@ -35,6 +37,9 @@ public:
     nfmDeemphState = 0.0f;
     nfmDcPrevX = 0.0f;
     nfmDcPrevY = 0.0f;
+    agcEnv = 0.0f;
+    agcGain = 1.0f;
+    agcHangCounter = 0;
     for (auto& s : hpState) { s = {0.0f, 0.0f}; }
     for (auto& s : lpState) { s = {0.0f, 0.0f}; }
   }
@@ -47,6 +52,9 @@ public:
       nfmDeemphState = 0.0f;
       nfmDcPrevX = 0.0f;
       nfmDcPrevY = 0.0f;
+      agcEnv = 0.0f;
+      agcGain = 1.0f;
+      agcHangCounter = 0;
     }
   }
   Mode getMode() const { return mode; }
@@ -57,9 +65,24 @@ public:
   void setSampleRate(float rate) {
     sampleRate = rate;
     computeFilterCoeffs();
+    computeAgcCoeffs();
   }
 
   void setFilterEnabled(bool enabled) { filterEnabled = enabled; }
+
+  void setAGCEnabled(bool enabled) {
+    bool prev = audioAGCEnabled.exchange(enabled, std::memory_order_relaxed);
+    if (!prev && enabled) {
+      agcEnv = 0.0f;
+      agcGain = 1.0f;
+      agcHangCounter = 0;
+    }
+    if (!enabled) {
+      currentAGCGainDB.store(manualAudioGainDB, std::memory_order_relaxed);
+    }
+  }
+  bool isAGCEnabled() const { return audioAGCEnabled.load(std::memory_order_relaxed); }
+  float getAGCGainDB() const { return currentAGCGainDB.load(std::memory_order_relaxed); }
 
   float getSignalLevelRMS() {
     return signalLevelRMS.load(std::memory_order_relaxed);
@@ -75,6 +98,11 @@ public:
     static constexpr int rmsWindowSamples = static_cast<int>(48000.0 * 0.010);
     if (sampleAccum >= rmsWindowSamples) {
       signalLevelRMS.store(std::sqrt(rmsAccum / sampleAccum), std::memory_order_relaxed);
+      currentAGCGainDB.store(
+        audioAGCEnabled.load(std::memory_order_relaxed)
+          ? (20.0f * std::log10(std::max(agcGain, 1.0e-6f)))
+          : manualAudioGainDB,
+        std::memory_order_relaxed);
       rmsAccum = 0;
       sampleAccum = 0;
     }
@@ -102,14 +130,12 @@ public:
         
         // Remove carrier to get audio
         audio = rawEnv - amDcOffset;
-        audio *= 4.0f; 
         break;
       }
       case Mode::CW: {
         float bfoPhaseInc = 2.0f * 3.14159265f * bfoOffset / sampleRate;
         audio = i * std::cos(bfoPhase) + q * std::sin(bfoPhase);
         bfoPhase = std::fmod(bfoPhase + bfoPhaseInc, 2.0f * 3.14159265f);
-        audio *= 16.0f;
         break;
       }
       case Mode::USB:
@@ -129,7 +155,6 @@ public:
         float iDelayed = hilbertHistoryI[delayedIdx];
         
         audio = (mode == Mode::USB) ? (iDelayed - hQ) : (iDelayed + hQ);
-        audio *= 16.0f; // High-fidelity boost for simulated RF chain
         break;
       }
       case Mode::NFM: {
@@ -174,6 +199,16 @@ public:
       audio = applyBandpassFilter(audio);
     }
 
+    if (mode == Mode::USB || mode == Mode::LSB || mode == Mode::AM || mode == Mode::CW) {
+      if (audioAGCEnabled.load(std::memory_order_relaxed)) {
+        audio = applyAudioAgc(audio);
+      } else {
+        audio = std::clamp(audio * manualAudioGain, -0.98f, 0.98f);
+      }
+    } else if (mode == Mode::NFM) {
+      audio = std::clamp(audio, -0.98f, 0.98f);
+    }
+
     return audio;
   }
 
@@ -191,6 +226,54 @@ private:
   float nfmDcPrevX = 0.0f;
   float nfmDcPrevY = 0.0f;
   bool filterEnabled = true;
+
+  // Post-filter audio Hang-AGC for linear demodulation modes (+70 dB max gain: 10^(70/20) ~= 3162.27766)
+  static constexpr float agcTargetLevel = 0.35f;
+  static constexpr float agcMaxGain = 3162.27766f;
+  static constexpr float agcMinGain = 0.1f;
+  static constexpr float agcAttackSec = 0.003f;
+  static constexpr float agcDecaySec = 0.250f;
+  static constexpr float agcHangSec = 0.150f;
+  static constexpr float agcNoiseFloor = 1.0e-7f;
+  static constexpr float manualAudioGainDB = 40.0f;
+
+  float manualAudioGain = 100.0f;
+  std::atomic<bool> audioAGCEnabled{true};
+  std::atomic<float> currentAGCGainDB{0.0f};
+
+  float agcEnv = 0.0f;
+  float agcGain = 1.0f;
+  int agcHangCounter = 0;
+  float agcAttackAlpha = 0.0f;
+  float agcDecayAlpha = 0.0f;
+  int agcHangSamples = 0;
+
+  void computeAgcCoeffs() {
+    agcAttackAlpha = 1.0f - std::exp(-1.0f / (agcAttackSec * sampleRate));
+    agcDecayAlpha = 1.0f - std::exp(-1.0f / (agcDecaySec * sampleRate));
+    agcHangSamples = static_cast<int>(agcHangSec * sampleRate);
+  }
+
+  float applyAudioAgc(float x) {
+    float absX = std::abs(x);
+    if (absX > agcEnv) {
+      agcEnv += agcAttackAlpha * (absX - agcEnv);
+      agcHangCounter = agcHangSamples;
+    } else if (agcHangCounter > 0) {
+      --agcHangCounter;
+    } else {
+      agcEnv += agcDecayAlpha * (absX - agcEnv);
+    }
+
+    float denom = std::max(agcEnv, agcNoiseFloor);
+    float desiredGain = std::clamp(agcTargetLevel / denom, agcMinGain, agcMaxGain);
+    if (desiredGain < agcGain) {
+      agcGain += agcAttackAlpha * (desiredGain - agcGain);
+    } else {
+      agcGain += agcDecayAlpha * (desiredGain - agcGain);
+    }
+    return std::clamp(x * agcGain, -0.98f, 0.98f);
+  }
 
   std::atomic<float> signalLevelRMS{0.0f};
   double rmsAccum = 0;

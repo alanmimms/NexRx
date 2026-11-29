@@ -55,10 +55,10 @@ function AGC:init(def)
     })
 
     local modes = {
-        { id = "off",  prop = "labelOff",  default = "Off",  val = 0 },
-        { id = "slow", prop = "labelSlow", default = "Slow", val = 3 },
-        { id = "med",  prop = "labelMed",  default = "Med",  val = 2 },
-        { id = "fast", prop = "labelFast", default = "Fast", val = 1 },
+        { id = "off",  prop = "labelOff",  default = "Off",  val = 3 },
+        { id = "slow", prop = "labelSlow", default = "Slow", val = 2 },
+        { id = "med",  prop = "labelMed",  default = "Med",  val = 1 },
+        { id = "fast", prop = "labelFast", default = "Fast", val = 0 },
     }
 
     self.modeButtons = {}
@@ -71,7 +71,10 @@ function AGC:init(def)
             stick = "TLRB",
             margin = 2,
             getText = function() return self.props[m.prop] or m.default end,
-            onClick = function() Model.set("rx.AGC.mode", m.val) end,
+            onClick = function()
+                Model.set("rx.AGC.mode", m.val)
+                Model.set("rx.AGC.enabled", m.val ~= 3)
+            end,
         })
         self.modeButtons[m.id] = { widget = btn, val = m.val }
         table.insert(btnRowKids, btn)

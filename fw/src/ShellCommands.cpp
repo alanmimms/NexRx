@@ -355,12 +355,37 @@ int cmdOSDStatus(const struct shell* sh, size_t argc, char** argv) {
   ARG_UNUSED(argc);
   ARG_UNUSED(argv);
   OSDCapture::CaptureStats s = OSDCapture::getStats();
-  shell_print(sh, "OSD Capture: streaming=%s seq=%u dmaHalves=%u overruns=%u",
-              s.streaming ? "YES" : "NO", s.sequence, s.dmaHalfCount, s.overruns);
+  const char* selStr = (s.osdSelect == 1u) ? "osd0" : ((s.osdSelect == 2u) ? "osd1" : "both");
+  shell_print(sh, "OSD Capture: streaming=%s sel=%s seq=%u dmaHalves=%u overruns=%u",
+              s.streaming ? "YES" : "NO", selStr, s.sequence, s.dmaHalfCount, s.overruns);
   shell_print(sh, "  USB TX: ok=%u err=%u | Peak=%d | Raw0=0x%08X Raw1=0x%08X",
               s.usbTxOk, s.usbTxErr, s.lastPeak, s.rawWord0, s.rawWord1);
   shell_print(sh, "  SAI2_B: CR1=0x%08X SR=0x%08X | SAI2_A: CR1=0x%08X SR=0x%08X",
               s.sai2BCr1, s.sai2BSr, s.sai2ACr1, s.sai2ASr);
+  return 0;
+}
+
+int cmdOSDSelect(const struct shell* sh, size_t argc, char** argv) {
+  if (argc < 2) {
+    shell_error(sh, "Usage: osd select <both|0|1>");
+    return -EINVAL;
+  }
+  const char* arg = argv[1];
+  OSDCapture::OSDSelect sel = OSDCapture::OSDSelect::both;
+  if (strcmp(arg, "both") == 0) {
+    sel = OSDCapture::OSDSelect::both;
+  } else if (strcmp(arg, "0") == 0 || strcmp(arg, "osd0") == 0) {
+    sel = OSDCapture::OSDSelect::osd0;
+  } else if (strcmp(arg, "1") == 0 || strcmp(arg, "osd1") == 0) {
+    sel = OSDCapture::OSDSelect::osd1;
+  } else {
+    shell_error(sh, "Invalid OSD selector '%s' (expected both, 0, or 1)", arg);
+    return -EINVAL;
+  }
+  OSDCapture::setOSDSelect(sel);
+  shell_print(sh, "OSD selector set to %s",
+              (sel == OSDCapture::OSDSelect::osd0) ? "osd0" :
+              ((sel == OSDCapture::OSDSelect::osd1) ? "osd1" : "both"));
   return 0;
 }
 
@@ -384,6 +409,7 @@ SHELL_STATIC_SUBCMD_SET_CREATE(osdSubCmds,
   SHELL_CMD_ARG(status, NULL, "Show SAI2/DMA/DSP capture stats", cmdOSDStatus, 1, 0),
   SHELL_CMD_ARG(start,  NULL, "Start OSD capture stream", cmdOSDStart, 1, 0),
   SHELL_CMD_ARG(stop,   NULL, "Stop OSD capture stream", cmdOSDStop, 1, 0),
+  SHELL_CMD_ARG(select, NULL, "Select OSD source: osd select <both|0|1>", cmdOSDSelect, 2, 0),
   SHELL_SUBCMD_SET_END
 );
 SHELL_CMD_REGISTER(osd, &osdSubCmds, "OSD SAI2/DMA Capture Commands", NULL);

@@ -8,6 +8,12 @@ namespace nexrx {
 
 class OSDCapture {
 public:
+  enum class OSDSelect : uint8_t {
+    both = 0u,
+    osd0 = 1u,
+    osd1 = 2u
+  };
+
   static constexpr uint32_t sampleRateHz = 96000u;
   static constexpr size_t samplesPerHalf = 192; /* 2.0 ms at 96 ksps -> 500 pkt/s, 1568 B/pkt */
   static constexpr size_t tdmSlotsPerSample = 4; /* 4 differential channels per OSD */
@@ -19,6 +25,8 @@ public:
   static void stop();
   static void setFourPhaseMode(bool fourPhase);
   static void setVFOOffsetHz(uint32_t offsetHz);
+  static void setOSDSelect(OSDSelect sel);
+  static OSDSelect getOSDSelect();
 
   static void onDMABufferComplete(uint8_t halfIndex);
 
@@ -36,6 +44,7 @@ public:
     uint32_t sai2ACr1;
     uint32_t sai2ASr;
     bool streaming;
+    uint8_t osdSelect;
   };
 
   static uint32_t getOverrunCount();
@@ -52,14 +61,17 @@ private:
   static void pumpThread(void*, void*, void*);
   static void processHalf(uint8_t halfIndex);
 
-  static uint8_t usbBufferA[packetSize];
-  static uint8_t usbBufferB[packetSize];
+  static_assert(sizeof(IQPacketHeader) % alignof(int32_t) == 0u,
+                "IQPacketHeader size must preserve int32_t payload alignment");
+  alignas(32) static uint8_t usbBufferA[packetSize];
+  alignas(32) static uint8_t usbBufferB[packetSize];
 
   static uint32_t currentSequence;
   static uint32_t totalOverruns;
   static bool streamingActive;
   static bool fourPhaseMode;
   static uint32_t currentOffsetHz;
+  static OSDSelect currentOSDSelect;
 
   // Phasor rotation state for +/- offset frequency shift
   static float rotCos;

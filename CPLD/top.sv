@@ -204,7 +204,7 @@ module top (
       logic dOut0;
 
       assign phActive = control.octMode ? (phCnt      == 3'(i))
-                                        : (phCnt[2:1] == 2'(i >> 1));
+                                        : (phCnt[1:0] == 2'(i >> 1));
       assign dOut0 = ~phActive;
 
 `ifdef VERILATOR

@@ -14173,8 +14173,8 @@
 		)
 	)
 	(sheet
-		(at 196.85 27.94)
-		(size 12.7 12.7)
+		(at 187.96 27.94)
+		(size 21.59 12.7)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -14189,7 +14189,7 @@
 		)
 		(uuid "cbf7569b-90aa-4e1a-84a7-d4153f6242b6")
 		(property "Sheetname" "Power"
-			(at 196.85 27.2284 0)
+			(at 187.96 27.2284 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14198,7 +14198,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 196.85 41.2246 0)
+			(at 187.96 41.2246 0)
 			(effects
 				(font
 					(size 1.27 1.27)

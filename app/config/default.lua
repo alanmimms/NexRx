@@ -22,6 +22,7 @@ rule {
         ["rx.testToneEnabled"] = false,
         ["rx.AGC.enabled"] = false,
         ["rx.AGC.mode"] = 3,
+        ["rx.AGC.audioEnabled"] = true,
         ["rx.RF.gainDB"] = 12,
         ["rx.RF.attenuationDB"] = 0,
         ["rx.OSD.offsetK"] = 12,

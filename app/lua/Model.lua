@@ -164,7 +164,8 @@ Model.rx = {
     },
     AGC = {
         enabled = projection("rx.AGC.enabled", Types.Bool, false),
-        mode = projection("rx.AGC.mode", Types.Number, 3)
+        mode = projection("rx.AGC.mode", Types.Number, 3),
+        audioEnabled = projection("rx.AGC.audioEnabled", Types.Bool, true)
     },
     RF = {
         gainDB = projection("rx.RF.gainDB", Types.Number, 12),
