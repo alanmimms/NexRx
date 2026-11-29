@@ -59,7 +59,7 @@ function ISG:init(def)
         prefH = 36,
         stick = "LR",
         margin = { left = 8, right = 8, top = 2, bottom = 4 },
-        tags = { "IsgControl" },
+        tags = { "ISGControl" },
         valueObs = self.ISG and self.ISG.frequencyHz,
     })
 

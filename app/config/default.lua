@@ -20,11 +20,15 @@ rule {
         ["rx.volume.DB"] = -20,
         ["rx.volume.muted"] = false,
         ["rx.testToneEnabled"] = false,
-        ["rx.AGC.mode"] = 0,
-        ["rx.RF.gainDB"] = 30,
+        ["rx.AGC.enabled"] = false,
+        ["rx.AGC.mode"] = 3,
+        ["rx.RF.gainDB"] = 12,
         ["rx.RF.attenuationDB"] = 0,
+        ["rx.OSD.offsetK"] = 12,
         ["filters.hpfBypass"] = false,
-        ["filters.bpfIndex"] = 0,
+        ["filters.bpfIndex"] = 3,
+        ["ISG.enabled"] = false,
+        ["ISG.frequencyHz"] = 14.210e6,
         
         windowWidth = 1900,
         windowHeight = 850,
@@ -124,6 +128,7 @@ rule { id = "track-usb", tags = {"widget.DecoderTrack", "mode.USB"}, apply = { r
 rule { id = "track-lsb", tags = {"widget.DecoderTrack", "mode.LSB"}, apply = { ribbonColor = "#06b6d4", textColor = "#cffafe" } }
 rule { id = "track-am", tags = {"widget.DecoderTrack", "mode.AM"}, apply = { ribbonColor = "#ec4899", textColor = "#fbcfe8" } }
 rule { id = "track-fm", tags = {"widget.DecoderTrack", "mode.FM"}, apply = { ribbonColor = "#84cc16", textColor = "#d9f99d" } }
+rule { id = "track-nfm", tags = {"widget.DecoderTrack", "mode.NFM"}, apply = { ribbonColor = "#84cc16", textColor = "#d9f99d" } }
 
 -- =============================================================================
 -- SignalBox Mode Styling (Tag-Driven Customization)
@@ -137,6 +142,7 @@ rule { id = "sigbox-usb", tags = {"widget.SignalBox", "mode.USB"}, apply = { bac
 rule { id = "sigbox-lsb", tags = {"widget.SignalBox", "mode.LSB"}, apply = { background = "#06b6d4", border = "#22d3ee" } }
 rule { id = "sigbox-am", tags = {"widget.SignalBox", "mode.AM"}, apply = { background = "#ec4899", border = "#f472b6" } }
 rule { id = "sigbox-fm", tags = {"widget.SignalBox", "mode.FM"}, apply = { background = "#84cc16", border = "#a3e635" } }
+rule { id = "sigbox-nfm", tags = {"widget.SignalBox", "mode.NFM"}, apply = { background = "#84cc16", border = "#a3e635" } }
 
 -- =============================================================================
 -- Award Matcher Visual Rules (Tag-Driven Customization)

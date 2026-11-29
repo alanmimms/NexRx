@@ -114,6 +114,12 @@ public:
   // Buffer management
   [[nodiscard]] virtual size_t capacity() const = 0;
   virtual void clear() = 0;
+
+  // Stream telemetry statistics
+  [[nodiscard]] virtual uint64_t packetsReceived() const { return 0; }
+  [[nodiscard]] virtual uint64_t framesReceived() const { return 0; }
+  [[nodiscard]] virtual uint64_t framesDropped() const { return 0; }
+  [[nodiscard]] virtual uint64_t bufferOverruns() const { return 0; }
 };
 
 //======================================================================

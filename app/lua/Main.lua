@@ -54,6 +54,168 @@ local riverViewRef = nil
 local freqRulerRef = nil
 local spectrumTimer = 0.0
 local spectrumInterval = 1.0 / 30.0 -- 30 Hz spectrum slice rate (33.333 ms)
+local diagOpen = false
+local lastDiagSnapshot = nil
+local lastFwStateSnapshot = nil
+local lastCmdLogSnapshot = nil
+
+local function refreshDiagSnapshots(forceState)
+  if not hw then return end
+  if hw.getDiagnostics then
+    lastDiagSnapshot = hw.getDiagnostics()
+  end
+  if hw.getCommandLog then
+    lastCmdLogSnapshot = hw.getCommandLog()
+  end
+  if (diagOpen or forceState) and Hardware.isHardwareEnabled() and hw.getState then
+    lastFwStateSnapshot = hw.getState()
+  elseif not Hardware.isHardwareEnabled() then
+    lastFwStateSnapshot = nil
+  end
+end
+
+local function fmtHex(val, width)
+  if val == nil then return "nil" end
+  return string.format("0x%0" .. tostring(width or 2) .. "X", math.floor(val))
+end
+
+local function drawOverlays(width, height)
+  local diag = lastDiagSnapshot or (hw and hw.getDiagnostics and hw.getDiagnostics()) or nil
+  local isConn = Hardware.isHardwareEnabled() and diag and diag.connected
+
+  if not isConn and not _G.demoMode then
+    local bx = 72
+    local by = 48
+    local bw = math.min(width - 210, 760)
+    local bh = 44
+    if bw > 240 then
+      System.drawRect(bx, by, bw, bh, {0.22, 0.05, 0.05, 0.88})
+      System.drawRectLines(bx, by, bw, bh, 1.0, {0.92, 0.32, 0.32, 0.95})
+      local errMsg = (diag and diag.lastError and #diag.lastError > 0) and diag.lastError or "No USB or Twin device connected"
+      System.drawText("OFFLINE: " .. errMsg, bx + 10, by + 6, 13, {1.0, 0.85, 0.85, 1.0})
+      System.drawText("Click OFFLINE (top-left) to reconnect | F12 or Diag for telemetry | --demo for synthetic signals", bx + 10, by + 24, 11, {0.9, 0.72, 0.72, 0.92})
+    end
+  end
+
+  if not diagOpen then return end
+
+  local pw = math.min(560, math.max(320, width - 80))
+  local ph = math.min(height - 64, 620)
+  local px = math.max(12, width - pw - 16)
+  local py = 48
+
+  System.drawRect(px, py, pw, ph, {0.04, 0.07, 0.13, 0.94})
+  System.drawRectLines(px, py, pw, ph, 1.5, {0.28, 0.48, 0.75, 0.95})
+
+  local x0 = px + 12
+  local y = py + 10
+  local lineH = 15
+
+  System.drawText("Hardware & Link Diagnostics (F12 / Diag to close)", x0, y, 13, {0.65, 0.85, 1.0, 1.0})
+  y = y + 20
+
+  -- Link & Host Stream Section
+  System.drawText("HOST LINK & STREAM", x0, y, 11, {0.98, 0.82, 0.35, 0.98})
+  y = y + lineH
+  if diag then
+    local fwVerStr = diag.fwValid and string.format("v%d.%d.%d state=%s", diag.fwMajor or 0, diag.fwMinor or 0, diag.fwPatch or 0, tostring(diag.fwState)) or "none"
+    System.drawText(string.format("Mode: %s (%s)  Conn: %s  FW: %s",
+      tostring(diag.mode or "?"), tostring(diag.endpoint or "-"), tostring(diag.connected), fwVerStr),
+      x0, y, 11, {0.9, 0.95, 1.0, 0.95})
+    y = y + lineH
+
+    if diag.lastError and #diag.lastError > 0 then
+      System.drawText("Error: " .. tostring(diag.lastError), x0, y, 11, {1.0, 0.55, 0.55, 1.0})
+      y = y + lineH
+    end
+
+    System.drawText(string.format("Stream: %u pkts (%.0f/s)  %u frames (%.1f kSps)  Drop:%u  Ovr:%u",
+      diag.pkts or 0, diag.pktsPerSec or 0, diag.frames or 0, diag.ingestKsps or 0,
+      diag.drops or 0, diag.overruns or 0),
+      x0, y, 11, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH
+
+    System.drawText(string.format("IQ/DSP: NonZero=%u  LastIQ=(%d, %d)  DSP=%.1fkSps  RMS=%.4f  MaxRaw=%.4f",
+      diag.nonZeroFrames or 0, diag.lastI or 0, diag.lastQ or 0,
+      diag.dspKsps or 0, diag.signalRms or 0, diag.maxRaw or 0),
+      x0, y, 11, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH
+
+    System.drawText(string.format("Audio: Gen=%.0fHz  Play=%.0fHz  Fill=%.0f%%  Underruns=%u",
+      diag.audioGenRate or 0, diag.audioPlayRate or 0, diag.audioFillPct or 0, diag.audioUnderruns or 0),
+      x0, y, 11, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH
+
+    System.drawText(string.format("Ctrl RPC: Tx=%u Ok=%u Err=%u  StatePolls=%u/%u",
+      diag.ctrlTx or 0, diag.ctrlOk or 0, diag.ctrlErr or 0, diag.statePollOk or 0, diag.statePolls or 0),
+      x0, y, 11, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH + 4
+  else
+    System.drawText("Host diagnostics unavailable", x0, y, 11, {0.8, 0.6, 0.6, 0.9})
+    y = y + lineH + 4
+  end
+
+  -- Firmware State Section
+  System.drawText("FIRMWARE HARDWARE (GSTA)", x0, y, 11, {0.98, 0.82, 0.35, 0.98})
+  y = y + lineH
+  local st = lastFwStateSnapshot
+  if st then
+    local oeCol = (st.si5351OE == true) and {0.4, 1.0, 0.55, 1.0} or {1.0, 0.55, 0.45, 1.0}
+    System.drawText(string.format("Si5351: OE=%s  Mask=%s  Reg0=%s  Reg3=%s  TCXO=%s",
+      tostring(st.si5351OE), fmtHex(st.si5351Mask, 2), fmtHex(st.si5351Reg0, 2),
+      fmtHex(st.si5351Reg3, 2), tostring(st.tcxoCount)),
+      x0, y, 11, oeCol)
+    y = y + lineH
+
+    System.drawText(string.format("ADC5140: Ready=%s  PGA=%sdB  Atten=%sdB  AGC=%s  Peak=%s",
+      fmtHex(st.adcReady, 2), tostring(st.pga), tostring(st.atten),
+      tostring(st.agc), tostring(st.adcPeak)),
+      x0, y, 11, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH
+
+    System.drawText(string.format("Capture: Stream=%s  DMAHalves=%s  USB_TX=%s/%s  Ovr=%s",
+      tostring(st.streaming), tostring(st.dmaHalves),
+      tostring(st.usbTxOk), tostring(st.usbTxErr), tostring(st.overruns)),
+      x0, y, 11, {0.82, 0.9, 0.98, 0.95})
+    y = y + lineH
+
+    System.drawText(string.format("TDM Raw: W0=%s  W1=%s  BPF=%s  HPF_Byp=%s",
+      fmtHex(st.rawWord0, 8), fmtHex(st.rawWord1, 8),
+      tostring(st.bpfIndex), tostring(st.hpfBypass)),
+      x0, y, 11, {0.75, 0.85, 0.95, 0.9})
+    y = y + lineH
+
+    System.drawText(string.format("Tuners: VFO=%s Hz  ISG=%s (%s Hz)",
+      tostring(st.vfo), tostring(st.isgEn), tostring(st.isgFreq)),
+      x0, y, 11, {0.75, 0.85, 0.95, 0.9})
+    y = y + lineH + 4
+  else
+    System.drawText(isConn and "Waiting for GSTA response (or older fw fields missing)" or "Disconnected — connect USB or Twin to poll GSTA",
+      x0, y, 11, {0.75, 0.78, 0.85, 0.85})
+    y = y + lineH + 4
+  end
+
+  -- Recent RPC Command Log
+  System.drawText("RECENT RPC COMMAND LOG", x0, y, 11, {0.98, 0.82, 0.35, 0.98})
+  y = y + lineH
+  local cmdLog = lastCmdLogSnapshot
+  if cmdLog and #cmdLog > 0 then
+    local maxRows = math.max(1, math.floor((py + ph - y - 10) / lineH))
+    local startIdx = math.max(1, #cmdLog - maxRows + 1)
+    for i = #cmdLog, startIdx, -1 do
+      local entry = cmdLog[i]
+      local col = entry.ok and {0.72, 0.96, 0.78, 0.95} or {1.0, 0.55, 0.55, 0.98}
+      local line = string.format("T+%.1fs %-4s %-3s %4.1fms %s",
+        (entry.timeMs or 0) / 1000.0, tostring(entry.opcode or ""),
+        entry.ok and "OK" or "ERR", entry.rttMs or 0, tostring(entry.detail or ""))
+      if #line > 74 then line = string.sub(line, 1, 71) .. "..." end
+      System.drawText(line, x0, y, 10, col)
+      y = y + lineH
+    end
+  else
+    System.drawText("No RPC commands logged yet", x0, y, 11, {0.65, 0.72, 0.82, 0.8})
+  end
+end
 
 -- Data for widgets
 _G.freqEntryText = ""; _G.freqEntryCursor = 0
@@ -83,6 +245,7 @@ local function renderUI_inner(width, height)
 
   uiState.beginFrame(frameInput)
   rxTree:draw()
+  drawOverlays(width, height)
   uiState.endFrame()
 
   frameInput.mouseClicked = false
@@ -240,6 +403,14 @@ local function onKeyEvent_inner(key, isDown, mods)
     end
   end
 
+  -- F12 toggles Diagnostics overlay
+  if isDown and (keyName == "F12" or key == 301) then
+    diagOpen = not diagOpen
+    refreshDiagSnapshots(true)
+    if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+    return
+  end
+
   -- DEL key deletes focused SignalBox
   if isDown and (keyName == "DELETE" or key == 261) and riverViewRef then
     if riverViewRef:removeFocusedSignalBox() then
@@ -309,10 +480,15 @@ function init()
    _G.bands.init()
    events.init()
    
-   if hw.connect("127.0.0.1", 5000, 5001) then 
+   local hostTarget = _G.connectHost or "auto"
+   if hw.connect(hostTarget, 5000, 5001) then 
       Hardware.enableHardware() 
       Hardware.enableWaterfall()
+      AppController.markAllDirty()
+   else
+      Hardware.disableHardware()
    end
+   refreshDiagSnapshots(true)
    
    if audio.isInitialized() then audio.start() end
    local riverEngine = _G.river or _G.waterfall
@@ -455,6 +631,7 @@ function init()
       elseif mode == "LSB" then modeId = 1
       elseif mode == "AM" then modeId = 2
       elseif mode == "CW" then modeId = 3
+      elseif mode == "NFM" or mode == "FM" then modeId = 4
       end
       if _G.rx and _G.rx.setModeId then
          _G.rx.setModeId(modeId)
@@ -468,7 +645,7 @@ function init()
          center = -bw * 0.5
       elseif mode == "CW" then
          center = (Model.rx and Model.rx.CW and Model.rx.CW.pitch and Model.rx.CW.pitch:peek()) or 700.0
-      elseif mode == "AM" then
+      elseif mode == "AM" or mode == "NFM" or mode == "FM" then
          center = 0.0
       end
       if _G.rx and _G.rx.setBandpassCenter then
@@ -699,6 +876,130 @@ function init()
    updateFrequencyRange(initFMin, initFMax)
    syncDSPToActiveSignalBox()
 
+   -- Keep DSP tuning offset synced whenever baseband center moves
+   Model.spectrumCenterFreq:watch(function()
+      syncDSPToActiveSignalBox()
+   end)
+
+   local topBarCenterObs = {
+      get = function() return Model.spectrumCenterFreq:get() end,
+      set = function(_, val)
+         local f = math.max(100.0e3, math.min(30.0e6, val or 14.2e6))
+         local curSpan = (riverView and riverView.freqMax and riverView.freqMin)
+            and (riverView.freqMax - riverView.freqMin) or 300e3
+         Model.spectrumCenterFreq:set(f)
+         updateFrequencyRange(f - curSpan * 0.5, f + curSpan * 0.5, true)
+      end
+   }
+
+   local topBarPgaObs = {
+      get = function() return Model.rx.RF.gainDB:get() end,
+      set = function(_, val)
+         local g = math.floor(math.max(0, math.min(42, val or 0)) + 0.5)
+         Model.set("rx.RF.gainDB", g)
+      end
+   }
+
+   local topBarAttenObs = {
+      get = function() return Model.rx.RF.attenuationDB:get() end,
+      set = function(_, val)
+         local a = math.floor((math.max(0, math.min(45, val or 0)) + 1.5) / 3) * 3
+         Model.set("rx.RF.attenuationDB", a)
+      end
+   }
+
+   local topBarConnBtn = Button{
+      id = "id-conn-status",
+      text = "OFFLINE",
+      fontSize = 12,
+      borderRadius = 4,
+      metrics = { stick = Stick.L, prefW = 104, prefH = 24, margin = { left = 8, right = 4, top = 8 } },
+      onClick = function()
+         local ok = hw and hw.reconnect and hw.reconnect() or false
+         if ok then
+            Hardware.enableHardware()
+            Hardware.enableWaterfall()
+            AppController.markAllDirty()
+         else
+            Hardware.disableHardware()
+         end
+         refreshDiagSnapshots(true)
+         if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+      end
+   }
+
+   local topBarModeButtons = {}
+   local topBarKids = {
+      topBarConnBtn,
+      Widget.Label{ text = "Ctr:", fontSize = 14, metrics = {stick = Stick.L, prefW = 28, margin = {left = 4, right = 2, top = 12}} },
+      FrequencyDisplay{ id = "id-center-freq", valueObs = topBarCenterObs, metrics = {stick = Stick.L, prefW = 138, prefH = 26, margin = {right = 6, top = 7}} },
+   }
+
+   for _, m in ipairs({"USB", "LSB", "CW", "AM", "NFM"}) do
+      local modeName = m
+      local btn = Button{
+         id = "id-topbar-mode-" .. modeName,
+         text = modeName,
+         fontSize = 13,
+         borderRadius = 4,
+         metrics = { stick = Stick.L, prefW = 36, prefH = 24, margin = { right = 3, top = 8 } },
+         onClick = function()
+            local curIdx = Model.selectedSignalBoxIndex:peek() or 1
+            local activeBox = riverView and riverView.signalBoxes and riverView.signalBoxes[curIdx]
+            if activeBox and activeBox.setMode then
+               activeBox:setMode(modeName)
+            else
+               Model.set("rx.selectedMode", modeName)
+            end
+            syncDSPToActiveSignalBox()
+         end
+      }
+      topBarModeButtons[modeName] = btn
+      table.insert(topBarKids, btn)
+   end
+
+   local topBarIsgBtn = Button{
+      id = "id-isg-toggle",
+      text = "ISG",
+      fontSize = 13,
+      borderRadius = 4,
+      metrics = { stick = Stick.L, prefW = 38, prefH = 24, margin = { left = 6, right = 3, top = 8 } },
+      onClick = function()
+         local cur = Model.ISG and Model.ISG.enabled:peek() or false
+         Model.set("ISG.enabled", not cur)
+      end
+   }
+
+   local topBarDiagBtn = Button{
+      id = "id-diag-toggle",
+      text = "Diag",
+      fontSize = 12,
+      borderRadius = 4,
+      metrics = { stick = Stick.R, prefW = 44, prefH = 24, margin = { right = 6, top = 8 } },
+      onClick = function()
+         diagOpen = not diagOpen
+         refreshDiagSnapshots(true)
+         if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+      end
+   }
+
+   table.insert(topBarKids, Widget.Label{ text = "PGA:", fontSize = 13, metrics = {stick = Stick.L, prefW = 34, margin = {left = 4, right = 2, top = 12}} })
+   table.insert(topBarKids, Slider{ id = "id-rx-gain", valueObs = topBarPgaObs, minVal = 0, maxVal = 42, metrics = { stick = Stick.L, prefW = 68, prefH = 20, margin = {right = 3, top = 10}} })
+   table.insert(topBarKids, Label{ id = "id-pga-val", fontSize = 13, metrics = {stick = Stick.L, prefW = 34, margin = {right = 4, top = 12}}, getText = function() return string.format("%ddB", math.floor((Model.rx.RF.gainDB:get() or 0) + 0.5)) end })
+
+   table.insert(topBarKids, Widget.Label{ text = "Att:", fontSize = 13, metrics = {stick = Stick.L, prefW = 28, margin = {right = 2, top = 12}} })
+   table.insert(topBarKids, Slider{ id = "id-rx-atten", valueObs = topBarAttenObs, minVal = 0, maxVal = 45, metrics = { stick = Stick.L, prefW = 68, prefH = 20, margin = {right = 3, top = 10}} })
+   table.insert(topBarKids, Label{ id = "id-atten-val", fontSize = 13, metrics = {stick = Stick.L, prefW = 34, margin = {right = 4, top = 12}}, getText = function() return string.format("%ddB", math.floor((Model.rx.RF.attenuationDB:get() or 0) + 0.5)) end })
+
+   table.insert(topBarKids, topBarIsgBtn)
+   table.insert(topBarKids, FrequencyDisplay{ id = "id-isg-freq", valueObs = Model.ISG.frequencyHz, metrics = {stick = Stick.L, prefW = 138, prefH = 26, margin = {right = 4, top = 7}} })
+
+   table.insert(topBarKids, Widget.Spacer{ name = "top-bar-spacer", metrics = { stick = Stick.L, flexW = 1 } })
+   table.insert(topBarKids, topBarDiagBtn)
+   table.insert(topBarKids, Widget.Label{ text = "Vol:", fontSize = 13, metrics = {stick = Stick.R, prefW = 28, margin = {right = 3, top = 12}} })
+   table.insert(topBarKids, Slider{ id = "id-rx-vol", valueObs = Model.rx.volume.DB, minVal = -60, maxVal = 0, metrics = { stick = Stick.R, prefW = 62, prefH = 20, margin = {right = 6, top = 10}} })
+   table.insert(topBarKids, Widget.Label{ id = "fpsLabel", text = "0 FPS", fontSize = 13, metrics = {stick = Stick.R, prefW = 50, margin = {right = 6, top = 12}} })
+
    rxTree = Widget.Window{
       name = "id-root-window",
       kids = {
@@ -707,18 +1008,10 @@ function init()
             metrics = { stick = Stick.TLBR, flexW = 1, flexH = 1 },
             kids = {
                Widget.Row{
-                  name = "top-bar", metrics = { stick = Stick.TLR, prefH = 38 },
+                  name = "top-bar", metrics = { stick = Stick.TLR, prefH = 40 },
                   backgroundColor = Color("#0b1220"),
                   interactive = false,
-                  kids = {
-                     Widget.Label{ id = "titleLabel", text = "NexRx SDR | The River", metrics = {stick = Stick.L, prefW = 180, margin = {left = 12, top = 8}} },
-                     Widget.Spacer{ name = "top-bar-spacer", metrics = { stick = Stick.L, flexW = 1 } },
-                     Widget.Label{ text = "Vol:", metrics = {stick = Stick.R, prefW = 32, margin = {right = 4, top = 8}} },
-                     Slider{ id = "id-rx-vol", valueObs = Model.rx.volume.DB, minVal = -60, maxVal = 0, metrics = { stick = Stick.R, prefW = 140, prefH = 20, margin = {right = 16, top = 9}} },
-                     Widget.Label{ text = "RF Gain:", metrics = {stick = Stick.R, prefW = 56, margin = {right = 4, top = 8}} },
-                     Slider{ id = "id-rx-gain", valueObs = Model.rx.RF.gainDB, minVal = -20, maxVal = 60, metrics = { stick = Stick.R, prefW = 140, prefH = 20, margin = {right = 16, top = 9}} },
-                     Widget.Label{ id = "fpsLabel", text = "0 FPS", metrics = {stick = Stick.R, prefW = 60, margin = {right = 10, top = 8}} }
-                  }
+                  kids = topBarKids
                },
                Widget.Row{
                   name = "river-workspace", metrics = { stick = Stick.TLBR, flexW = 1, flexH = 1 },
@@ -733,6 +1026,63 @@ function init()
          }
       }
    }
+
+   _G._updateTopBarIndicators = function()
+      local curIdx = Model.selectedSignalBoxIndex:peek() or 1
+      local activeBox = riverView and riverView.signalBoxes and riverView.signalBoxes[curIdx]
+      local curMode = (activeBox and activeBox.mode) or Model.rx.selectedMode:peek() or "USB"
+      if curMode == "FM" then curMode = "NFM" end
+      for modeName, btn in pairs(topBarModeButtons) do
+         local active = (curMode == modeName)
+         btn.props.selected = active
+         btn.props.background = active and "#facc15" or "#1e293b"
+         btn.props.foreground = active and "#0f172a" or "#cbd5e1"
+         btn.props.border = active and "#fde047" or "#334155"
+      end
+      local isgOn = Model.ISG and Model.ISG.enabled:peek() or false
+      topBarIsgBtn.props.selected = isgOn
+      topBarIsgBtn.props.background = isgOn and "#dc2626" or "#1e293b"
+      topBarIsgBtn.props.border = isgOn and "#f87171" or "#334155"
+      topBarIsgBtn.props.foreground = "#ffffff"
+
+      local diag = lastDiagSnapshot or (hw and hw.getDiagnostics and hw.getDiagnostics()) or nil
+      if diag and diag.connected then
+         if diag.mode == "USB" then
+            if (diag.ingestKsps or 0) > 10.0 then
+               topBarConnBtn.props.text = string.format("USB %.0fk", diag.ingestKsps)
+               topBarConnBtn.props.background = "#15803d"
+               topBarConnBtn.props.border = "#4ade80"
+            else
+               topBarConnBtn.props.text = "USB 0k"
+               topBarConnBtn.props.background = "#b45309"
+               topBarConnBtn.props.border = "#fbbf24"
+            end
+         elseif diag.mode == "TWIN" then
+            topBarConnBtn.props.text = ((diag.ingestKsps or 0) > 10.0) and string.format("TWIN %.0fk", diag.ingestKsps) or "TWIN"
+            topBarConnBtn.props.background = "#1d4ed8"
+            topBarConnBtn.props.border = "#60a5fa"
+         else
+            topBarConnBtn.props.text = tostring(diag.mode or "ONLINE")
+            topBarConnBtn.props.background = "#15803d"
+            topBarConnBtn.props.border = "#4ade80"
+         end
+      elseif _G.demoMode then
+         topBarConnBtn.props.text = "DEMO"
+         topBarConnBtn.props.background = "#6d28d9"
+         topBarConnBtn.props.border = "#a78bfa"
+      else
+         topBarConnBtn.props.text = "OFFLINE"
+         topBarConnBtn.props.background = "#991b1b"
+         topBarConnBtn.props.border = "#f87171"
+      end
+      topBarConnBtn.props.foreground = "#ffffff"
+
+      topBarDiagBtn.props.selected = diagOpen
+      topBarDiagBtn.props.background = diagOpen and "#d97706" or "#1e293b"
+      topBarDiagBtn.props.border = diagOpen and "#fbbf24" or "#334155"
+      topBarDiagBtn.props.foreground = "#ffffff"
+   end
+   _G._updateTopBarIndicators()
    
    local sw, sh = 1280, 720
    if System.getWindowSize then
@@ -755,6 +1105,12 @@ function update(dt)
    end
 
    AppController.sync()
+   if (_G.frameCount % 6) == 0 then
+      refreshDiagSnapshots(false)
+   end
+   if _G._updateTopBarIndicators then
+      _G._updateTopBarIndicators()
+   end
 
    if riverViewRef and riverViewRef.getNormalizedFreqRange then
       local fMinNorm, fMaxNorm = riverViewRef:getNormalizedFreqRange()
@@ -784,7 +1140,7 @@ function update(dt)
                riverEngine.addRow(_G.lastSpectrumData)
             end
          end
-      else
+      elseif _G.demoMode then
          local dummy = {}
          local noiseFloor = -105
          for i = 1, 1024 do
@@ -834,6 +1190,8 @@ function update(dt)
          if riverEngine and riverEngine.addRow then
             riverEngine.addRow(_G.lastSpectrumData)
          end
+      else
+         _G.lastSpectrumData = {}
       end
    end
 end

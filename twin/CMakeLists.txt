@@ -191,7 +191,7 @@ set(TRILINOS_LIBRARIES
 
 set(XYCE_LIBRARY "${XYCE_BUILD_DIR}/src/.libs/libxyce.a")
 
-include_directories(src ${XYCE_INCLUDE_DIRS})
+include_directories(src ../common ${XYCE_INCLUDE_DIRS})
 
 option(BUILD_TWIN_XYCE "Build full Xyce SPICE simulator twin" OFF)
 

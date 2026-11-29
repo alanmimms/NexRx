@@ -122,26 +122,39 @@ std::vector<uint8_t> ControlHandler::handleCborCommand(const std::vector<uint8_t
 
   switch ((uint32_t)cmdID) {
     case Control::CMD_SET_VFO: {
-      double f, k;
+      double f = 0.0;
+      double offsetHz = osdOffsetKHz.load() * 1000.0;
       cbor_value_get_double(&arrayIt, &f);
       cbor_value_advance(&arrayIt);
-      cbor_value_get_double(&arrayIt, &k);
-      
+      if (!cbor_value_at_end(&arrayIt) && cbor_value_is_double(&arrayIt)) {
+        cbor_value_get_double(&arrayIt, &offsetHz);
+      }
+
       vfoHz.store(f);
-      osdOffsetKHz.store(k);
-      
-      osdFreqHz[0].store(f - k * 1000.0);
-      osdFreqHz[1].store(f + k * 1000.0);
+      osdOffsetKHz.store(offsetHz / 1000.0);
+
+      osdFreqHz[0].store(f - offsetHz);
+      osdFreqHz[1].store(f + offsetHz);
       return encodeResponse(0, "OK");
-    } 
+    }
     case Control::CMD_SET_ATTEN: {
-      uint64_t db;
-      cbor_value_get_uint64(&arrayIt, &db);
+      int64_t db = 0;
+      cbor_value_get_int64(&arrayIt, &db);
       if (attenuator) {
-        attenuator->setAtten3dB(db & 0x01);
-        attenuator->setAtten6dB(db & 0x02);
-        attenuator->setAtten12dB(db & 0x04);
-        attenuator->setAtten24dB(db & 0x08);
+        int clamped = (db < 0) ? 0 : ((db > 45) ? 45 : static_cast<int>(db));
+        int rounded = ((clamped + 1) / 3) * 3;
+        int rem = rounded;
+        bool use24 = rem >= 24;
+        if (use24) rem -= 24;
+        bool use12 = rem >= 12;
+        if (use12) rem -= 12;
+        bool use6 = rem >= 6;
+        if (use6) rem -= 6;
+        bool use3 = rem >= 3;
+        attenuator->setAtten24dB(use24);
+        attenuator->setAtten12dB(use12);
+        attenuator->setAtten6dB(use6);
+        attenuator->setAtten3dB(use3);
       }
       return encodeResponse(0, "OK");
     }
@@ -267,6 +280,20 @@ std::vector<uint8_t> ControlHandler::handleCborCommand(const std::vector<uint8_t
     case Control::CMD_GBYE: {
       connected.store(false);
       return encodeResponse(0, "BYE");
+    }
+    case Control::CMD_GET_VERSION: {
+      uint8_t buf[128];
+      CborEncoder enc, array;
+      cbor_encoder_init(&enc, buf, sizeof(buf), 0);
+      cbor_encoder_create_array(&enc, &array, 6);
+      cbor_encode_int(&array, 0);
+      cbor_encode_uint(&array, Control::FW_PROTOCOL_MAGIC);
+      cbor_encode_uint(&array, Control::FW_VERSION_MAJOR);
+      cbor_encode_uint(&array, Control::FW_VERSION_MINOR);
+      cbor_encode_uint(&array, Control::FW_VERSION_PATCH);
+      cbor_encode_uint(&array, streaming.load() ? Control::STATE_STREAMING : Control::STATE_READY);
+      cbor_encoder_close_container(&enc, &array);
+      return {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)};
     }
     default:
       std::printf("[Control] Unknown command: 0x%08X\n", (uint32_t)cmdID);

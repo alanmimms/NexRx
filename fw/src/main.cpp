@@ -11,7 +11,6 @@
 #include "USBManager.hpp"
 #include "OSDCapture.hpp"
 #include "ControlHandler.hpp"
-#include "USBCDCTransport.hpp"
 #include "LEDManager.hpp"
 
 LOG_MODULE_REGISTER(nexrx_main, LOG_LEVEL_INF);
@@ -77,7 +76,7 @@ int main() {
   nexrx::LEDManager::instance().init();
 
   nexrx::USBManager::init();
-  LOG_INF("NexRx MCU Firmware Starting (STM32H743VIT6 / STM32H753VIT6)...");
+  LOG_INF("[NexRx firmware starting]");
 
   nexrx::DisplayManager::init();
   nexrx::DisplayManager::showStatus("BOOTING...");
@@ -96,31 +95,19 @@ int main() {
 
   nexrx::LEDManager::instance().onUSBConfig();
 
-  static nexrx::USBCDCTransport controlTransport;
-  controlTransport.init();
-
   nexrx::LEDManager::instance().onReady();
-  LOG_INF("System Initialization Complete. Automatic power hardware ready.");
+
   if (nexrx::CPLDDriver::isConfigured()) {
     nexrx::DisplayManager::showStatus("READY");
+    LOG_INF("[initialization complete]");
   } else {
     nexrx::DisplayManager::showStatus("WAIT CPLD");
+    LOG_INF("[initialization complete, no CPLD]");
   }
 
   while (true) {
-#if 0
-    // XXX temporarily just keep reading signature so I can look with scope.
-    (void) nexrx::CPLDDriver::readSignature(0);
-    uint32_t sig = 0;
-    (void) nexrx::CPLDDriver::readRegister(CPLDAddr::aCPLDSig, sig, 0);
-    LOG_INF("CPLD0 sig=0x%08X", static_cast<unsigned>(sig));
-    (void) nexrx::CPLDDriver::readRegister(CPLDAddr::aCPLDSig, sig, 1);
-    LOG_INF("CPLD1 sig=0x%08X", static_cast<unsigned>(sig));
-#endif
-
-    /* Process incoming control messages */
-    nexrx::ControlHandler::instance().process(controlTransport);
-    k_sleep(K_MSEC(10000));
+    /* Process incoming control messages over Vendor Bulk endpoint */
+    nexrx::ControlHandler::instance().process();
   }
 
   return 0;

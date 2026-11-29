@@ -17,7 +17,7 @@ local Modes = {}
 
 -- SINGLE SOURCE OF TRUTH: Mode names in ID order (index 1 = ID 0)
 -- Order must match C++ Demodulator::Mode enum
-Modes.names = {"USB", "LSB", "AM", "CW", "BYPASS"}
+Modes.names = {"USB", "LSB", "AM", "CW", "NFM", "BYPASS"}
 
 -- Derive all other tables from names
 Modes.nameToId = {}
@@ -30,6 +30,8 @@ for id, name in ipairs(Modes.names) do
     Modes.idToName[modeId] = name
     Modes[name] = modeId  -- Constants: Modes.USB = 0, etc.
 end
+Modes.nameToId["FM"] = Modes.NFM
+Modes.nameToId["fm"] = Modes.NFM
 
 --- Set demodulator mode by name
 -- @param name Mode name (USB, LSB, AM, CW)

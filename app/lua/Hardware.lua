@@ -110,6 +110,19 @@ function Hardware.sync(commands)
         end
     end
 
+    -- Internal Signal Generator (ISG) Control
+    if commands.ISG then
+        local g = commands.ISG
+        if hw then
+            if g.frequencyHz ~= nil and shouldSend("isg.freq", g.frequencyHz) and hw.setISGFreq then
+                hw.setISGFreq(g.frequencyHz)
+            end
+            if g.enabled ~= nil and shouldSend("isg.enabled", g.enabled) and hw.setISGEnable then
+                hw.setISGEnable(g.enabled)
+            end
+        end
+    end
+
     -- Volume Control
     if commands.volume then
         local v = commands.volume
@@ -186,7 +199,10 @@ end
 -- Lifecycle Management
 -- ============================================================================
 
-function Hardware.enableHardware() hwEnabled = true end
+function Hardware.enableHardware()
+    Hardware.invalidateState()
+    hwEnabled = true
+end
 function Hardware.disableHardware() hwEnabled = false end
 function Hardware.enableWaterfall() waterfallEnabled = true end
 function Hardware.disableWaterfall() waterfallEnabled = false end

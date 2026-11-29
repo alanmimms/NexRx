@@ -64,6 +64,8 @@ bool GUIEngine::init(const std::string& title, bool vsyncEnabled) {
   lua.open_libraries(sol::lib::base, sol::lib::package, sol::lib::table, sol::lib::string, sol::lib::math, sol::lib::os, sol::lib::debug, sol::lib::io);
   lua["appPrefix"] = prefix;
   lua["basePath"] = prefix + "lua/";
+  lua["demoMode"] = demoMode;
+  lua["connectHost"] = connectHost;
   std::string pkgPath = prefix + "lua/?.lua;" + prefix + "lua/?/init.lua;" + prefix + "?.lua;" + prefix + "?/init.lua;lua/?.lua;lua/?/init.lua";
   lua["package"]["path"] = pkgPath;
 
@@ -229,6 +231,17 @@ void GUIEngine::update(float dt) {
     lastStatAudioUnderruns = curAudioUnderruns;
     lastStatAudioStretch = curAudioStretch;
 
+    {
+      std::lock_guard<std::mutex> lock(metricsMutex);
+      latestMetrics.ingestKsps = ingestKsps;
+      latestMetrics.pktsPerSec = pktsPerSec;
+      latestMetrics.dspKsps = dspKsps;
+      latestMetrics.audioGenRate = audioGenRate;
+      latestMetrics.audioPlayRate = audioPlayRate;
+      latestMetrics.audioFillPct = fillPct;
+      latestMetrics.audioUnderruns = curAudioUnderruns;
+    }
+
     if (twinConnected.load()) {
       std::cout << "[App Stats 1s] Stage C Ingest: " << std::fixed << std::setprecision(1) << ingestKsps
                 << " ksps (" << std::setprecision(0) << pktsPerSec << " pkts/s) | Net Lost: "
@@ -346,6 +359,9 @@ void GUIEngine::shutdown() {
 }
 
 bool GUIEngine::connectTwin(const std::string& host, int cp, int sp) {
+  connectHost = host;
+  lastControlPort = cp;
+  lastStreamPort = sp;
   nexrx::TwinConfig c; c.host = host; c.controlPort = cp; c.streamPort = sp;
   if (twinHost.initialize(c)) {
     auto vInfo = twinHost.checkFirmwareVersion();
@@ -385,7 +401,20 @@ bool GUIEngine::connectTwin(const std::string& host, int cp, int sp) {
       return true;
     }
   }
+  twinConnected.store(false);
   return false;
+}
+
+bool GUIEngine::reconnectTwin() {
+  stopCommandThread();
+  if (twinConnected.load()) {
+    twinHost.stopReceiving();
+    twinHost.shutdown();
+    twinConnected.store(false);
+  }
+  bool ok = connectTwin(connectHost, lastControlPort, lastStreamPort);
+  startCommandThread();
+  return ok;
 }
 
 void GUIEngine::disconnectTwin() {
@@ -427,6 +456,7 @@ sol::object GUIEngine::getTwinState(sol::this_state s) {
     } else { cbor_value_advance(&mapIt); continue; }
     if (cbor_value_at_end(&mapIt)) break;
     if (cbor_value_is_double(&mapIt)) { double v; cbor_value_get_double(&mapIt, &v); res[key] = v; }
+    else if (cbor_value_is_unsigned_integer(&mapIt)) { uint64_t v; cbor_value_get_uint64(&mapIt, &v); res[key] = v; }
     else if (cbor_value_is_integer(&mapIt)) { int64_t v; cbor_value_get_int64(&mapIt, &v); res[key] = v; }
     else if (cbor_value_is_boolean(&mapIt)) { bool v; cbor_value_get_boolean(&mapIt, &v); res[key] = v; }
     cbor_value_advance(&mapIt);

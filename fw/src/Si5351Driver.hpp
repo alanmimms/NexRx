@@ -122,6 +122,10 @@ public:
   static uint32_t getRefClockHz();
   static uint64_t getRefClockMilliHz();
 
+  static bool isOutputEnabled();
+  static uint8_t getChannelEnabledMask();
+  static bool isOEPinAsserted();
+
   static int readRegister(uint8_t reg, uint8_t& val);
   static int writeRegister(uint8_t reg, uint8_t val);
   static int writeRegisters(uint8_t startReg, const uint8_t* data, size_t len);

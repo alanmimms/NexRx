@@ -272,7 +272,7 @@ function SignalBox:setMode(newMode)
 end
 
 function SignalBox:cycleMode()
-  local modeList = { "USB", "LSB", "CW", "AM", "FM" }
+  local modeList = { "USB", "LSB", "CW", "AM", "NFM" }
   local curIdx = 1
   for i, m in ipairs(modeList) do
     if m == self.mode then curIdx = i; break end

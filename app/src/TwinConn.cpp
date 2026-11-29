@@ -1,5 +1,6 @@
 #include "TwinConn.hpp"
 #include <cbor.h>
+#include <cstdio>
 #include <iostream>
 #include <cmath>
 
@@ -15,12 +16,56 @@ bool TwinConn::initialize(const TwinConfig& cfg) {
   }
   config = cfg;
   frameBuffer.reserve(cfg.frameBufferSize);
+  startTime = std::chrono::steady_clock::now();
+
+  std::string usbError;
+  bool wantUSB = (cfg.host == "usb" || cfg.host == "auto");
+  if (wantUSB) {
+    usbHandle = USBDeviceHandle::open(USBDeviceHandle::vendorId, USBDeviceHandle::productId, &usbError);
+    if (usbHandle) {
+      auto usbCtrl = std::make_unique<USBControlClient>(usbHandle);
+      auto usbStream = std::make_unique<USBStreamClient>(usbHandle, cfg.receiveBufferSize);
+      if (usbCtrl->connect() && usbStream->connect()) {
+        control = std::move(usbCtrl);
+        stream = std::move(usbStream);
+        connected = true;
+        {
+          std::lock_guard<std::mutex> lock(diagMutex);
+          diagMode = "USB";
+          diagEndpoint = usbHandle->deviceLabel();
+          diagLastError.clear();
+        }
+        std::cout << "[TwinConn] Connected to NexRx Hardware via " << control->name() << std::endl;
+        return true;
+      }
+      usbError = "USB bulk endpoint setup/queue failed";
+      usbStream->disconnect();
+      usbCtrl->disconnect();
+    }
+    usbHandle.reset();
+    if (cfg.host == "usb") {
+      std::lock_guard<std::mutex> lock(diagMutex);
+      diagMode = "OFFLINE";
+      diagEndpoint.clear();
+      diagLastError = usbError.empty() ? "USB device open failed" : usbError;
+      return false;
+    }
+  }
 
   TCPControlClientConfig controlConfig;
-  controlConfig.host = cfg.host;
+  controlConfig.host = (cfg.host == "auto") ? "127.0.0.1" : cfg.host;
   controlConfig.port = cfg.controlPort;
   control = std::make_unique<TCPControlClient>(controlConfig);
   if (!control->connect()) {
+    control.reset();
+    std::lock_guard<std::mutex> lock(diagMutex);
+    diagMode = "OFFLINE";
+    diagEndpoint.clear();
+    if (!usbError.empty()) {
+      diagLastError = usbError + " | Twin TCP " + controlConfig.host + ":" + std::to_string(cfg.controlPort) + " offline";
+    } else {
+      diagLastError = "TCP " + controlConfig.host + ":" + std::to_string(cfg.controlPort) + " connection refused";
+    }
     return false;
   }
 
@@ -29,10 +74,25 @@ bool TwinConn::initialize(const TwinConfig& cfg) {
   streamConfig.receiveBufferSize = cfg.receiveBufferSize;
   stream = std::make_unique<UDPStreamClient>(streamConfig);
   if (!stream->connect()) {
+    control->disconnect();
+    control.reset();
+    stream.reset();
+    std::lock_guard<std::mutex> lock(diagMutex);
+    diagMode = "OFFLINE";
+    diagEndpoint.clear();
+    diagLastError = "UDP stream port bind failed on " + std::to_string(cfg.streamPort);
     return false;
   }
 
   connected = true;
+  {
+    std::lock_guard<std::mutex> lock(diagMutex);
+    diagMode = "TWIN";
+    diagEndpoint = controlConfig.host + ":" + std::to_string(cfg.controlPort);
+    diagLastError.clear();
+  }
+  std::cout << "[TwinConn] Connected to Digital Twin at " << controlConfig.host
+            << ":" << cfg.controlPort << std::endl;
   return true;
 }
 
@@ -45,13 +105,24 @@ void TwinConn::shutdown() {
     cbor_encoder_create_array(&enc, &arr, 1);
     cbor_encode_uint(&arr, Control::CMD_GBYE);
     cbor_encoder_close_container(&enc, &arr);
-    sendCBORRequest(Control::CMD_GBYE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)});
+    sendCBORRequest(Control::CMD_GBYE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, "shutdown");
     control->disconnect();
   }
   if (stream) {
     stream->disconnect();
   }
+  control.reset();
+  stream.reset();
+  if (usbHandle) {
+    usbHandle->close();
+    usbHandle.reset();
+  }
   connected = false;
+  {
+    std::lock_guard<std::mutex> lock(diagMutex);
+    diagMode = "OFFLINE";
+    diagEndpoint.clear();
+  }
 }
 
 bool TwinConn::startReceiving() {
@@ -93,6 +164,11 @@ size_t TwinConn::pollFrames(size_t maxFrames) {
     IQFrame frame = res.value;
     lastSequenceReceived = frame.sequence;
     lastFrameReceived = frame;
+    lastSampleI.store(frame.sample.i, std::memory_order_relaxed);
+    lastSampleQ.store(frame.sample.q, std::memory_order_relaxed);
+    if (frame.sample.i != 0 || frame.sample.q != 0) {
+      ++nonZeroFrameCount;
+    }
     ++framesReceivedCount;
     ++count;
     frameBuffer.push_back(frame);
@@ -127,11 +203,43 @@ void TwinConn::pollStateAsync() {
   cbor_encoder_create_array(&enc, &arr, 1);
   cbor_encode_uint(&arr, Control::CMD_GET_STATE);
   cbor_encoder_close_container(&enc, &arr);
-  
+
+  ++statePollCount;
   auto resp = sendCBORRequest(Control::CMD_GET_STATE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)});
   if (!resp.empty()) {
-      std::lock_guard<std::mutex> lock(stateMutex);
-      cachedStateCBOR = resp;
+    ++statePollOkCount;
+    std::lock_guard<std::mutex> lock(stateMutex);
+    cachedStateCBOR = resp;
+  }
+}
+
+void TwinConn::recordCommandLog(uint32_t cmdId, bool ok, float rttMs, const char* detail) {
+  if (cmdId == Control::CMD_GET_STATE) {
+    return;
+  }
+
+  CommandLogEntry entry{};
+  auto elapsed = std::chrono::steady_clock::now() - startTime;
+  entry.timeMs = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count());
+  entry.opcode[0] = static_cast<char>((cmdId >> 24) & 0xFFu);
+  entry.opcode[1] = static_cast<char>((cmdId >> 16) & 0xFFu);
+  entry.opcode[2] = static_cast<char>((cmdId >> 8) & 0xFFu);
+  entry.opcode[3] = static_cast<char>(cmdId & 0xFFu);
+  entry.opcode[4] = '\0';
+  entry.ok = ok;
+  entry.rttMs = rttMs;
+  if (detail != nullptr) {
+    entry.detail = detail;
+  }
+
+  std::cout << "[RPC] " << entry.opcode << " -> " << (ok ? "OK" : "FAIL")
+            << " (" << rttMs << " ms)"
+            << (entry.detail.empty() ? "" : (" [" + entry.detail + "]")) << std::endl;
+
+  std::lock_guard<std::mutex> lock(diagMutex);
+  commandLog.push_back(std::move(entry));
+  while (commandLog.size() > 40u) {
+    commandLog.pop_front();
   }
 }
 
@@ -146,7 +254,7 @@ std::vector<uint8_t> TwinConn::processResponse(const std::vector<uint8_t>& data,
     return {};
   }
   cbor_value_enter_container(&it, &array);
-  int64_t status;
+  int64_t status = -1;
   cbor_value_get_int64(&array, &status);
   if (status != 0) {
     return {};
@@ -154,13 +262,39 @@ std::vector<uint8_t> TwinConn::processResponse(const std::vector<uint8_t>& data,
   return data;
 }
 
-std::vector<uint8_t> TwinConn::sendCBORRequest(uint32_t cmdId, const std::vector<uint8_t>& request) {
+std::vector<uint8_t> TwinConn::sendCBORRequest(uint32_t cmdId,
+                                               const std::vector<uint8_t>& request,
+                                               const char* detail) {
   std::lock_guard<std::mutex> lock(controlMutex);
-  auto res = control->sendRequest(request, std::chrono::milliseconds(500));
-  if (!res.ok()) {
+  if (!control || !control->isConnected()) {
+    if (cmdId != Control::CMD_GET_STATE) {
+      ++ctrlTxCount;
+      ++ctrlErrCount;
+      recordCommandLog(cmdId, false, 0.0f, "not connected");
+    }
     return {};
   }
-  return processResponse(res.value, cmdId);
+
+  const auto t0 = std::chrono::steady_clock::now();
+  auto res = control->sendRequest(request, std::chrono::milliseconds(500));
+  const float rttMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count();
+
+  std::vector<uint8_t> out;
+  if (res.ok()) {
+    out = processResponse(res.value, cmdId);
+  }
+
+  const bool ok = !out.empty();
+  if (cmdId != Control::CMD_GET_STATE) {
+    ++ctrlTxCount;
+    if (ok) {
+      ++ctrlOkCount;
+    } else {
+      ++ctrlErrCount;
+    }
+    recordCommandLog(cmdId, ok, rttMs, detail);
+  }
+  return out;
 }
 
 bool TwinConn::setVFO(double freqHz, double offsetHz) {
@@ -172,7 +306,9 @@ bool TwinConn::setVFO(double freqHz, double offsetHz) {
   cbor_encode_double(&arr, freqHz);
   cbor_encode_double(&arr, offsetHz);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_VFO, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[64];
+  std::snprintf(detail, sizeof(detail), "f=%.0f off=%.0f", freqHz, offsetHz);
+  return !sendCBORRequest(Control::CMD_SET_VFO, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setAtten(int dbValue) {
@@ -183,7 +319,9 @@ bool TwinConn::setAtten(int dbValue) {
   cbor_encode_uint(&arr, Control::CMD_SET_ATTEN);
   cbor_encode_int(&arr, dbValue);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_ATTEN, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[32];
+  std::snprintf(detail, sizeof(detail), "%ddB", dbValue);
+  return !sendCBORRequest(Control::CMD_SET_ATTEN, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setPGAGain(int code) {
@@ -194,7 +332,9 @@ bool TwinConn::setPGAGain(int code) {
   cbor_encode_uint(&arr, Control::CMD_SET_PGA_GAIN);
   cbor_encode_int(&arr, code);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_PGA_GAIN, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[32];
+  std::snprintf(detail, sizeof(detail), "%ddB", code);
+  return !sendCBORRequest(Control::CMD_SET_PGA_GAIN, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setAGCMode(int mode) {
@@ -205,7 +345,9 @@ bool TwinConn::setAGCMode(int mode) {
   cbor_encode_uint(&arr, Control::CMD_SET_AGC_MODE);
   cbor_encode_int(&arr, mode);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_AGC_MODE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[32];
+  std::snprintf(detail, sizeof(detail), "mode=%d", mode);
+  return !sendCBORRequest(Control::CMD_SET_AGC_MODE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setISGFreq(double freqHz) {
@@ -216,7 +358,9 @@ bool TwinConn::setISGFreq(double freqHz) {
   cbor_encode_uint(&arr, Control::CMD_SET_ISG_FREQ);
   cbor_encode_double(&arr, freqHz);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_ISG_FREQ, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[48];
+  std::snprintf(detail, sizeof(detail), "%.0f Hz", freqHz);
+  return !sendCBORRequest(Control::CMD_SET_ISG_FREQ, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setISGEnable(bool enabled) {
@@ -227,7 +371,7 @@ bool TwinConn::setISGEnable(bool enabled) {
   cbor_encode_uint(&arr, Control::CMD_SET_ISG_ENABLE);
   cbor_encode_boolean(&arr, enabled);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_ISG_ENABLE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  return !sendCBORRequest(Control::CMD_SET_ISG_ENABLE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, enabled ? "ON" : "OFF").empty();
 }
 
 bool TwinConn::setHpfBypass(bool bypass) {
@@ -238,7 +382,7 @@ bool TwinConn::setHpfBypass(bool bypass) {
   cbor_encode_uint(&arr, Control::CMD_SET_HPF_BYPASS);
   cbor_encode_boolean(&arr, bypass);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_HPF_BYPASS, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  return !sendCBORRequest(Control::CMD_SET_HPF_BYPASS, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, bypass ? "BYPASS" : "ACTIVE").empty();
 }
 
 bool TwinConn::setBpfIndex(int index) {
@@ -249,7 +393,9 @@ bool TwinConn::setBpfIndex(int index) {
   cbor_encode_uint(&arr, Control::CMD_SET_BPF_SELECT);
   cbor_encode_uint(&arr, (uint64_t)index);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_BPF_SELECT, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[24];
+  std::snprintf(detail, sizeof(detail), "BPF%d", index);
+  return !sendCBORRequest(Control::CMD_SET_BPF_SELECT, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setTrMode(int mode) {
@@ -260,7 +406,9 @@ bool TwinConn::setTrMode(int mode) {
   cbor_encode_uint(&arr, Control::CMD_SET_TR_MODE);
   cbor_encode_int(&arr, mode);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_SET_TR_MODE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  char detail[24];
+  std::snprintf(detail, sizeof(detail), "tr=%d", mode);
+  return !sendCBORRequest(Control::CMD_SET_TR_MODE, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
 }
 
 bool TwinConn::setOSDOffsetKHz(double khz) {
@@ -291,7 +439,7 @@ bool TwinConn::startStream() {
   cbor_encoder_create_array(&enc, &arr, 1);
   cbor_encode_uint(&arr, Control::CMD_START_STREAM);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_START_STREAM, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  return !sendCBORRequest(Control::CMD_START_STREAM, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, "start").empty();
 }
 
 bool TwinConn::stopStream() {
@@ -301,7 +449,7 @@ bool TwinConn::stopStream() {
   cbor_encoder_create_array(&enc, &arr, 1);
   cbor_encode_uint(&arr, Control::CMD_STOP_STREAM);
   cbor_encoder_close_container(&enc, &arr);
-  return !sendCBORRequest(Control::CMD_STOP_STREAM, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}).empty();
+  return !sendCBORRequest(Control::CMD_STOP_STREAM, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, "stop").empty();
 }
 
 uint64_t TwinConn::getTimestamp() {
@@ -327,7 +475,7 @@ TwinConn::VersionInfo TwinConn::checkFirmwareVersion() {
   cbor_encode_uint(&arr, Control::CMD_GET_VERSION);
   cbor_encoder_close_container(&enc, &arr);
 
-  auto res = sendCBORRequest(Control::CMD_GET_VERSION, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)});
+  auto res = sendCBORRequest(Control::CMD_GET_VERSION, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, "probe");
   if (res.empty()) {
     return info;
   }
@@ -424,6 +572,31 @@ uint64_t TwinConn::getBufferOverruns() const {
 
 uint64_t TwinConn::getFramesDropped() const {
   return stream ? stream->framesDropped() : 0;
+}
+
+TwinConn::Diagnostics TwinConn::getDiagnostics() const {
+  Diagnostics d;
+  {
+    std::lock_guard<std::mutex> lock(diagMutex);
+    d.mode = diagMode;
+    d.endpoint = diagEndpoint;
+    d.lastError = diagLastError;
+  }
+  d.connected = connected;
+  d.ctrlTx = ctrlTxCount.load();
+  d.ctrlOk = ctrlOkCount.load();
+  d.ctrlErr = ctrlErrCount.load();
+  d.statePolls = statePollCount.load();
+  d.statePollOk = statePollOkCount.load();
+  d.nonZeroFrames = nonZeroFrameCount.load();
+  d.lastI = lastSampleI.load(std::memory_order_relaxed);
+  d.lastQ = lastSampleQ.load(std::memory_order_relaxed);
+  return d;
+}
+
+std::vector<TwinConn::CommandLogEntry> TwinConn::getCommandLog() const {
+  std::lock_guard<std::mutex> lock(diagMutex);
+  return {commandLog.begin(), commandLog.end()};
 }
 
 } // namespace nexrx

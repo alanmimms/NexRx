@@ -101,7 +101,7 @@ function GutterLeft:drawSelf()
 
     local lowFreq = (mode == "LSB") and (carrierFreq - bw) or carrierFreq
     local highFreq = (mode == "USB") and (carrierFreq + bw) or ((mode == "LSB") and carrierFreq or (carrierFreq + bw / 2))
-    if mode == "CW" or mode == "AM" or mode == "FM" then
+    if mode == "CW" or mode == "AM" or mode == "FM" or mode == "NFM" then
       lowFreq = carrierFreq - bw / 2
       highFreq = carrierFreq + bw / 2
     end

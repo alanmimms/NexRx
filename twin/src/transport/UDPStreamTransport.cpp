@@ -86,17 +86,21 @@ TransportError UDPStreamTransport::writeBatch(std::span<const IQFrame> frames) {
   IQPacketHeader* header = reinterpret_cast<IQPacketHeader*>(data);
   
   header->magic = IQPacketHeader::MAGIC;
-  header->version = 2;
+  header->version = IQPacketHeader::VERSION;
+  header->streamId = 0u;
+  header->flags = 0u;
   header->sequence = static_cast<uint32_t>(packetsSentCount.load());
   header->timestampNS = frames[0].timestampNS;
   header->frameCount = static_cast<uint32_t>(frames.size());
-  header->overrunCount = 0;
+  header->overrunCount = 0u;
 
   int32_t* samples = reinterpret_cast<int32_t*>(data + sizeof(IQPacketHeader));
-  for (size_t i = 0; i < frames.size(); i++) {
-    samples[i*2 + 0] = frames[i].sample.i;
-    samples[i*2 + 1] = frames[i].sample.q;
+  for (int i = 0; i < static_cast<int>(frames.size()); i++) {
+    samples[i * 2 + 0] = frames[i].sample.i;
+    samples[i * 2 + 1] = frames[i].sample.q;
   }
+
+  header->finalize(samples, false);
 
   std::lock_guard<std::mutex> lock(destMutex);
   if (sendto(socketFD, data, packetSize, 0, 
@@ -125,7 +129,12 @@ void UDPStreamTransport::receiveLoop() {
     }
 
     const IQPacketHeader* header = reinterpret_cast<const IQPacketHeader*>(buffer);
-    if (header->magic != IQPacketHeader::MAGIC || header->version != 2) {
+    if (!header->isHeaderValid()) {
+      continue;
+    }
+
+    size_t expectedBytes = sizeof(IQPacketHeader) + static_cast<size_t>(header->frameCount) * IQPacketHeader::BYTES_PER_FRAME;
+    if (static_cast<size_t>(len) < expectedBytes) {
       continue;
     }
 

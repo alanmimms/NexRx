@@ -231,7 +231,7 @@ function RiverView:getAutoSignalDef(freq)
       if m == "SSB" or m == "PHONE" then
         m = defaultMode
       end
-      local bw = (m == "CW") and 500 or ((m == "AM") and 6000 or 2800)
+      local bw = (m == "CW") and 500 or ((m == "AM") and 6000 or ((m == "NFM" or m == "FM") and 12500 or 2800))
       return m, bw, m, nil, false
     end
   end
@@ -568,7 +568,7 @@ function RiverView:layout(x, y, w, h)
 
     local lowFreq = (box.mode == "LSB") and (cFreq - bw) or cFreq
     local highFreq = (box.mode == "USB") and (cFreq + bw) or ((box.mode == "LSB") and cFreq or (cFreq + bw / 2))
-    if box.mode == "CW" or box.mode == "AM" then
+    if box.mode == "CW" or box.mode == "AM" or box.mode == "NFM" or box.mode == "FM" then
       lowFreq = cFreq - bw / 2
       highFreq = cFreq + bw / 2
     end

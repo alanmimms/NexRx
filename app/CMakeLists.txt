@@ -131,7 +131,7 @@ if(NOT TARGET lua)
   endif()
 endif()
 
-include_directories(src ../twin/src extern)
+include_directories(src ../twin/src ../common extern)
 
 add_executable(nexrx-app
   src/main.cpp
@@ -141,6 +141,9 @@ add_executable(nexrx-app
   src/TwinConn.cpp
   src/TCPControlClient.cpp
   src/UDPStreamClient.cpp
+  src/USBDeviceHandle.cpp
+  src/USBControlClient.cpp
+  src/USBStreamClient.cpp
   src/Socket.cpp
   src/AudioEngine.cpp
   src/BasebandFilter.cpp
@@ -149,10 +152,9 @@ add_executable(nexrx-app
 )
 
 # Find Dependencies
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-  pkg_check_modules(SDL2 sdl2)
-endif()
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL2 sdl2)
+pkg_check_modules(LIBUSB REQUIRED libusb-1.0)
 
 # Fallback for SDL2
 if(NOT SDL2_FOUND)
@@ -166,6 +168,7 @@ find_package(Threads REQUIRED)
 
 target_include_directories(nexrx-app PRIVATE 
   ${SDL2_INCLUDE_DIRS}
+  ${LIBUSB_INCLUDE_DIRS}
   ${OPENGL_INCLUDE_DIR}
 )
 
@@ -175,6 +178,7 @@ target_link_libraries(nexrx-app PRIVATE
   sol2::sol2
   lua
   ${SDL2_LIBRARIES}
+  ${LIBUSB_LIBRARIES}
   ${OPENGL_LIBRARIES}
   Threads::Threads
   pthread

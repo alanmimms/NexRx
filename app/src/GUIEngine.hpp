@@ -30,14 +30,36 @@ public:
   void run();
   void shutdown();
 
+  void setDemoMode(bool enabled) { demoMode = enabled; }
+  void setConnectHost(const std::string& host) { connectHost = host; }
+  bool isDemoMode() const { return demoMode; }
+  const std::string& getConnectHost() const { return connectHost; }
+
   // Getters for Lua Bridge
   DSPEngine& getDSP() { return dsp; }
   AudioEngine& getAudio() { return audio; }
   RiverRenderer& getRiver() { return river; }
   RiverRenderer& getWaterfall() { return river; }
   nexrx::TwinConn& getTwinConn() { return twinHost; }
+
+  struct StreamMetrics {
+    float ingestKsps = 0.0f;
+    float pktsPerSec = 0.0f;
+    float dspKsps = 0.0f;
+    float audioGenRate = 0.0f;
+    float audioPlayRate = 0.0f;
+    float audioFillPct = 0.0f;
+    uint64_t audioUnderruns = 0;
+  };
+
+  StreamMetrics getStreamMetrics() const {
+    std::lock_guard<std::mutex> lock(metricsMutex);
+    return latestMetrics;
+  }
+  const nexrx::TwinConn::VersionInfo& getConnectedVersion() const { return connectedVersion; }
   
   bool connectTwin(const std::string& host, int cp, int sp);
+  bool reconnectTwin();
   void disconnectTwin();
   bool isTwinConnected() const { return twinConnected.load(); }
   sol::object getTwinState(sol::this_state s);
@@ -64,9 +86,16 @@ private:
   
   int windowWidth, windowHeight;
   bool running = false;
+  bool demoMode = false;
+  std::string connectHost = "auto";
+  int lastControlPort = 5000;
+  int lastStreamPort = 5001;
   double lastVFOHz = 14.2e6;
   std::chrono::steady_clock::time_point lastStatePollTime;
   std::atomic<bool> twinConnected{false};
+
+  mutable std::mutex metricsMutex;
+  StreamMetrics latestMetrics{};
 
   bool firmwareIncompatible = false;
   nexrx::TwinConn::VersionInfo connectedVersion;

@@ -1,7 +1,11 @@
 #pragma once
 
 #include "Transport.hpp"
+#include "WireProtocol.hpp"
+#include <atomic>
+#include <deque>
 #include <string>
+#include <utility>
 #include <vector>
 #include <optional>
 
@@ -44,8 +48,13 @@ public:
   std::string peerIP() const;
 
 private:
-  bool sendMessage(int fd, std::span<const uint8_t> data);
-  std::optional<std::vector<uint8_t>> receiveMessage(int fd, std::chrono::milliseconds timeout);
+  bool sendFramedPacket(int fd, const ControlPacketHeader& hdr, std::span<const uint8_t> data);
+  bool sendAll(int fd, const uint8_t* data, size_t len);
+  std::optional<std::vector<uint8_t>> receiveMessage(int fd,
+                                                     std::chrono::milliseconds timeout,
+                                                     uint32_t* seqIdOut,
+                                                     uint32_t* opcodeOut,
+                                                     uint32_t expectedSeqId);
   void cleanup();
   bool setSocketTimeout(int fd, std::chrono::milliseconds timeout);
 
@@ -53,6 +62,11 @@ private:
   int listenFd = -1;
   int connFd = -1;
   std::string peerAddr;
+  ControlFrameAccumulator<32768> rxAccum;
+  std::deque<std::pair<ControlPacketHeader, std::vector<uint8_t>>> rxQueue;
+  std::atomic<uint32_t> txSeqId{1};
+  uint32_t lastReqSeqId{0};
+  uint32_t lastReqOpcode{0};
 };
 
 } // namespace nexrx

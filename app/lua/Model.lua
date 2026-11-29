@@ -163,18 +163,18 @@ Model.rx = {
         muted = projection("rx.volume.muted", Types.Bool, false)
     },
     AGC = {
-        enabled = projection("rx.AGC.enabled", Types.Bool, true),
-        mode = projection("rx.AGC.mode", Types.Number, 0)
+        enabled = projection("rx.AGC.enabled", Types.Bool, false),
+        mode = projection("rx.AGC.mode", Types.Number, 3)
     },
     RF = {
-        gainDB = projection("rx.RF.gainDB", Types.Number, 0),
+        gainDB = projection("rx.RF.gainDB", Types.Number, 12),
         attenuationDB = projection("rx.RF.attenuationDB", Types.Number, 0)
     },
     OSD = {
-        offsetK = projection("rx.OSD.offsetK", Types.Number, 0)
+        offsetK = projection("rx.OSD.offsetK", Types.Number, 12)
     },
     QSD = {
-        offsetK = projection("rx.OSD.offsetK", Types.Number, 0)
+        offsetK = projection("rx.OSD.offsetK", Types.Number, 12)
     },
     DSP = {
         NR = { enabled = projection("rx.NR.enabled", Types.Bool, false) },
@@ -210,8 +210,8 @@ Model.filters = {
 }
 
 Model.ISG = {
-    enabled = projection("isgEnabled", Types.Bool, false),
-    frequencyHz = projection("isgFrequency", Types.Number, 14.0e6)
+    enabled = projection("ISG.enabled", Types.Bool, false),
+    frequencyHz = projection("ISG.frequencyHz", Types.Number, 14.210e6)
 }
 
 Model.waterfall = {

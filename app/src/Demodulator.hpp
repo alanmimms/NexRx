@@ -15,7 +15,7 @@
 
 class Demodulator {
 public:
-  enum class Mode { USB = 0, LSB = 1, AM = 2, CW = 3, BYPASS = 4 };
+  enum class Mode { USB = 0, LSB = 1, AM = 2, CW = 3, NFM = 4, BYPASS = 5 };
 
   Demodulator() {
     hilbertHistoryI.resize(hilbertTaps, 0.0f);
@@ -25,10 +25,28 @@ public:
     computeHilbertCoeffs();
   }
 
+  void reset() {
+    amDcOffset = 0.0f;
+    amDcInitialized = false;
+    bfoPhase = 0.0f;
+    nfmPrevI = 1.0f;
+    nfmPrevQ = 0.0f;
+    nfmInitialized = false;
+    nfmDeemphState = 0.0f;
+    nfmDcPrevX = 0.0f;
+    nfmDcPrevY = 0.0f;
+    for (auto& s : hpState) { s = {0.0f, 0.0f}; }
+    for (auto& s : lpState) { s = {0.0f, 0.0f}; }
+  }
+
   void setMode(Mode m) {
     if (mode != m) {
       mode = m;
       amDcInitialized = false;
+      nfmInitialized = false;
+      nfmDeemphState = 0.0f;
+      nfmDcPrevX = 0.0f;
+      nfmDcPrevY = 0.0f;
     }
   }
   Mode getMode() const { return mode; }
@@ -114,6 +132,40 @@ public:
         audio *= 16.0f; // High-fidelity boost for simulated RF chain
         break;
       }
+      case Mode::NFM: {
+        if (!nfmInitialized) {
+          nfmPrevI = i;
+          nfmPrevQ = q;
+          nfmInitialized = true;
+          audio = 0.0f;
+          break;
+        }
+
+        float dot = (i * nfmPrevI) + (q * nfmPrevQ);
+        float cross = (q * nfmPrevI) - (i * nfmPrevQ);
+        nfmPrevI = i;
+        nfmPrevQ = q;
+
+        float normDev = 0.0f;
+        if (magSq > 1e-12f) {
+          constexpr float maxDeviationHz = 5000.0f;
+          float dPhase = std::atan2(cross, dot);
+          normDev = dPhase * (sampleRate / (2.0f * 3.14159265f * maxDeviationHz));
+        }
+
+        // 1-pole FM de-emphasis (750 us) + DC block
+        constexpr float deemphTauSec = 750.0e-6f;
+        float deemphAlpha = 1.0f / ((sampleRate * deemphTauSec) + 1.0f);
+        nfmDeemphState += deemphAlpha * (normDev - nfmDeemphState);
+
+        constexpr float dcAlpha = 0.996f;
+        float dcRemoved = nfmDeemphState - nfmDcPrevX + (dcAlpha * nfmDcPrevY);
+        nfmDcPrevX = nfmDeemphState;
+        nfmDcPrevY = dcRemoved;
+
+        audio = dcRemoved * 0.5f;
+        break;
+      }
     }
 
     hilbertIndex = (hilbertIndex + 1) % hilbertTaps;
@@ -132,6 +184,12 @@ private:
   float bfoPhase = 0.0f;
   float amDcOffset = 0.0f;
   bool amDcInitialized = false;
+  float nfmPrevI = 1.0f;
+  float nfmPrevQ = 0.0f;
+  bool nfmInitialized = false;
+  float nfmDeemphState = 0.0f;
+  float nfmDcPrevX = 0.0f;
+  float nfmDcPrevY = 0.0f;
   bool filterEnabled = true;
 
   std::atomic<float> signalLevelRMS{0.0f};

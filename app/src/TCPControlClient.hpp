@@ -1,12 +1,16 @@
 #pragma once
 
 #include "Socket.hpp"
+#include "WireProtocol.hpp"
 #include "transport/Transport.hpp"
 
+#include <atomic>
 #include <chrono>
+#include <deque>
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace nexrx {
@@ -42,13 +46,17 @@ public:
   std::string peerAddress() const { return peerAddr; }
 
 private:
-  bool sendMessage(std::span<const uint8_t> data);
-  std::optional<std::vector<uint8_t>> receiveMessage(std::chrono::milliseconds timeout);
+  bool sendFramedPacket(const ControlPacketHeader& hdr, std::span<const uint8_t> data);
+  bool sendAll(const uint8_t* data, size_t len);
+  std::optional<std::vector<uint8_t>> receiveMessage(std::chrono::milliseconds timeout, uint32_t expectedSeqId);
   void cleanup();
 
   TCPControlClientConfig config;
   socket_t socket = SOCKET_INVALID;
   std::string peerAddr;
+  ControlFrameAccumulator<32768> rxAccum;
+  std::deque<std::pair<ControlPacketHeader, std::vector<uint8_t>>> rxQueue;
+  std::atomic<uint32_t> txSeqId{1u};
 };
 
 } // namespace nexrx

@@ -6,6 +6,10 @@
 #include "CPLDDriver.hpp"
 #include "Si5351Driver.hpp"
 #include "LEDManager.hpp"
+#include "TLV320ADC5140.hpp"
+#include "OSDCapture.hpp"
+#include "USBManager.hpp"
+#include "FrontEndDriver.hpp"
 
 namespace nexrx {
 
@@ -155,6 +159,16 @@ int cmdSi5351Status(const struct shell* sh, size_t argc, char** argv) {
   shell_print(sh, "  LOL_A:     %s", lolA     ? "1 (PLLA UNLOCKED)" : "0 (PLLA LOCKED)");
   shell_print(sh, "  CLKIN_LOS: %s", clkinLos ? "1 (LOSS OF SIGNAL)" : "0 (40 MHz TCXO Present)");
   shell_print(sh, "  REV_ID:    %u", revId);
+
+  uint8_t reg3 = 0u;
+  if (Si5351Driver::readRegister(3u, reg3) == 0) {
+    shell_print(sh, "  Reg 3 OEB: 0x%02X (enabled mask ~Reg3 = 0x%02X, swMask = 0x%02X)",
+                reg3, static_cast<unsigned int>(~reg3 & 0xFFu),
+                static_cast<unsigned int>(Si5351Driver::getChannelEnabledMask()));
+  }
+  shell_print(sh, "  OE_SW:     %d | OEB_GPIO: %d",
+              Si5351Driver::isOutputEnabled() ? 1 : 0,
+              Si5351Driver::isOEPinAsserted() ? 1 : 0);
   return 0;
 }
 
@@ -206,14 +220,14 @@ int cmdSi5351Tune(const struct shell* sh, size_t argc, char** argv) {
     isFourPhase = (m == 4);
   }
 
-  bool ok = Si5351Driver::setVFOFrequency(freqHz, offsetHz, isFourPhase);
-  if (ok) {
+  int ret = Si5351Driver::setVFOFrequency(freqHz, offsetHz, isFourPhase);
+  if (ret == 0) {
     shell_print(sh, "Si5351 tuned to %u Hz (IF offset: %u Hz, Mode: %s)",
                 freqHz, offsetHz, isFourPhase ? "4-Phase" : "8-Phase");
   } else {
-    shell_error(sh, "Si5351 tune failed!");
+    shell_error(sh, "Si5351 tune failed (%d)!", ret);
   }
-  return ok ? 0 : -EIO;
+  return ret;
 }
 
 int cmdSi5351OE(const struct shell* sh, size_t argc, char** argv) {
@@ -288,6 +302,125 @@ SHELL_STATIC_SUBCMD_SET_CREATE(ledSubCmds,
 );
 
 SHELL_CMD_REGISTER(led, &ledSubCmds, "NexRx Status LED Breather Commands", NULL);
+
+/* =========================================================================
+ * ADC / OSD / USB / Front-End Diagnostic Commands
+ * ========================================================================= */
+
+int cmdADCStatus(const struct shell* sh, size_t argc, char** argv) {
+  ARG_UNUSED(argc);
+  ARG_UNUSED(argv);
+  shell_print(sh, "ADC Ready Mask: 0x%02X | PGA Gain: %u dB",
+              TLV320ADC5140::getReadyMask(), TLV320ADC5140::getPGAGain());
+  for (int dev = 0; dev < TLV320ADC5140::NUM_DEVICES; ++dev) {
+    uint8_t sleepCfg = 0;
+    uint8_t asiCfg0 = 0;
+    uint8_t pwrCfg = 0;
+    uint8_t asiSts = 0;
+    uint8_t devSts0 = 0;
+    uint8_t devSts1 = 0;
+    bool ok = TLV320ADC5140::verifyCommunication(dev, &sleepCfg, &asiCfg0, &pwrCfg);
+    TLV320ADC5140::readStatus(dev, &asiSts, &devSts0, &devSts1);
+    shell_print(sh,
+                "  ADC[%d]: %s SLEEP_CFG=0x%02X ASI_CFG0=0x%02X PWR_CFG=0x%02X ASI_STS=0x%02X DEV0=0x%02X DEV1=0x%02X",
+                dev, ok ? "OK" : "ERR", sleepCfg, asiCfg0, pwrCfg, asiSts, devSts0, devSts1);
+  }
+  return 0;
+}
+
+int cmdADCRead(const struct shell* sh, size_t argc, char** argv) {
+  if (argc < 3) {
+    shell_error(sh, "Usage: adc read <0|1> <reg>");
+    return -EINVAL;
+  }
+  int dev = atoi(argv[1]);
+  uint8_t reg = static_cast<uint8_t>(strtoul(argv[2], nullptr, 0));
+  uint8_t val = 0;
+  if (!TLV320ADC5140::readRegister(dev, reg, &val)) {
+    shell_error(sh, "ADC[%d] read failed at 0x%02X", dev, reg);
+    return -EIO;
+  }
+  shell_print(sh, "ADC[%d] Reg[0x%02X] = 0x%02X (%u)", dev, reg, val, val);
+  return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(adcSubCmds,
+  SHELL_CMD_ARG(status, NULL, "Read TLV320ADC5140 status registers", cmdADCStatus, 1, 0),
+  SHELL_CMD_ARG(read,   NULL, "Read ADC register: adc read <0|1> <reg>", cmdADCRead, 3, 0),
+  SHELL_SUBCMD_SET_END
+);
+SHELL_CMD_REGISTER(adc, &adcSubCmds, "TLV320ADC5140 Diagnostics", NULL);
+
+int cmdOSDStatus(const struct shell* sh, size_t argc, char** argv) {
+  ARG_UNUSED(argc);
+  ARG_UNUSED(argv);
+  OSDCapture::CaptureStats s = OSDCapture::getStats();
+  shell_print(sh, "OSD Capture: streaming=%s seq=%u dmaHalves=%u overruns=%u",
+              s.streaming ? "YES" : "NO", s.sequence, s.dmaHalfCount, s.overruns);
+  shell_print(sh, "  USB TX: ok=%u err=%u | Peak=%d | Raw0=0x%08X Raw1=0x%08X",
+              s.usbTxOk, s.usbTxErr, s.lastPeak, s.rawWord0, s.rawWord1);
+  shell_print(sh, "  SAI2_B: CR1=0x%08X SR=0x%08X | SAI2_A: CR1=0x%08X SR=0x%08X",
+              s.sai2BCr1, s.sai2BSr, s.sai2ACr1, s.sai2ASr);
+  return 0;
+}
+
+int cmdOSDStart(const struct shell* sh, size_t argc, char** argv) {
+  ARG_UNUSED(argc);
+  ARG_UNUSED(argv);
+  OSDCapture::start();
+  shell_print(sh, "OSD capture stream started");
+  return 0;
+}
+
+int cmdOSDStop(const struct shell* sh, size_t argc, char** argv) {
+  ARG_UNUSED(argc);
+  ARG_UNUSED(argv);
+  OSDCapture::stop();
+  shell_print(sh, "OSD capture stream stopped");
+  return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(osdSubCmds,
+  SHELL_CMD_ARG(status, NULL, "Show SAI2/DMA/DSP capture stats", cmdOSDStatus, 1, 0),
+  SHELL_CMD_ARG(start,  NULL, "Start OSD capture stream", cmdOSDStart, 1, 0),
+  SHELL_CMD_ARG(stop,   NULL, "Stop OSD capture stream", cmdOSDStop, 1, 0),
+  SHELL_SUBCMD_SET_END
+);
+SHELL_CMD_REGISTER(osd, &osdSubCmds, "OSD SAI2/DMA Capture Commands", NULL);
+
+int cmdUSBStatus(const struct shell* sh, size_t argc, char** argv) {
+  ARG_UNUSED(argc);
+  ARG_UNUSED(argv);
+  USBManager::USBStats u = USBManager::getStats();
+  shell_print(sh, "USB Vendor Class: configured=%s IF=%u EPs(StreamIN=0x%02X CtrlOUT=0x%02X CtrlIN=0x%02X)",
+              u.hostConfigured ? "YES" : "NO", u.vendorIf, u.epStreamIn, u.epCtrlOut, u.epCtrlIn);
+  shell_print(sh, "  Stream TX: ok=%u err=%u | Ctrl RX=%u TX=%u err=%u crcErr=%u resync=%u",
+              u.streamTxOk, u.streamTxErr, u.ctrlRxPackets, u.ctrlTxPackets, u.ctrlTxErr,
+              u.ctrlCrcErrors, u.ctrlResyncs);
+  return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(usbSubCmds,
+  SHELL_CMD_ARG(status, NULL, "Show USB Vendor Bulk stats", cmdUSBStatus, 1, 0),
+  SHELL_SUBCMD_SET_END
+);
+SHELL_CMD_REGISTER(usb, &usbSubCmds, "USB Vendor Interface Diagnostics", NULL);
+
+int cmdFEStatus(const struct shell* sh, size_t argc, char** argv) {
+  ARG_UNUSED(argc);
+  ARG_UNUSED(argv);
+  shell_print(sh, "Front-End: Atten=%d dB | BPF=%d | HPF=%s",
+              FrontEndDriver::getAttenuation(),
+              FrontEndDriver::getBpfIndex(),
+              FrontEndDriver::isHpfBypassed() ? "BYPASS" : "ENABLED");
+  return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(feSubCmds,
+  SHELL_CMD_ARG(status, NULL, "Show attenuator, BPF, and HPF state", cmdFEStatus, 1, 0),
+  SHELL_SUBCMD_SET_END
+);
+SHELL_CMD_REGISTER(fe, &feSubCmds, "RF Front-End Diagnostics", NULL);
 
 } // namespace
 

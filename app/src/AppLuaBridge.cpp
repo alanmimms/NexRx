@@ -5,6 +5,7 @@
 #include <vector>
 #include <string>
 #include <iostream>
+#include <cmath>
 #include <cbor.h>
 
 Font AppLuaBridge::currentFont = { 0 };
@@ -105,25 +106,87 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
   hwTable["getState"] = [engine](sol::this_state s) -> sol::object {
     return engine->getTwinState(s);
   };
+  hwTable["reconnect"] = [engine]() {
+    return engine->reconnectTwin();
+  };
+  hwTable["getDiagnostics"] = [engine](sol::this_state s) {
+    sol::state_view lView(s);
+    sol::table res = lView.create_table();
+    const auto d = engine->getTwinConn().getDiagnostics();
+    const auto m = engine->getStreamMetrics();
+    const auto& v = engine->getConnectedVersion();
+
+    res["mode"] = d.mode;
+    res["endpoint"] = d.endpoint;
+    res["lastError"] = d.lastError;
+    res["connected"] = d.connected;
+    res["ctrlTx"] = d.ctrlTx;
+    res["ctrlOk"] = d.ctrlOk;
+    res["ctrlErr"] = d.ctrlErr;
+    res["statePolls"] = d.statePolls;
+    res["statePollOk"] = d.statePollOk;
+    res["nonZeroFrames"] = d.nonZeroFrames;
+    res["lastI"] = d.lastI;
+    res["lastQ"] = d.lastQ;
+
+    res["pkts"] = engine->getTwinConn().getPacketsReceived();
+    res["frames"] = engine->getTwinConn().getFramesReceived();
+    res["drops"] = engine->getTwinConn().getFramesDropped();
+    res["overruns"] = engine->getTwinConn().getBufferOverruns();
+    res["ingestKsps"] = m.ingestKsps;
+    res["pktsPerSec"] = m.pktsPerSec;
+    res["dspKsps"] = m.dspKsps;
+    res["audioGenRate"] = m.audioGenRate;
+    res["audioPlayRate"] = m.audioPlayRate;
+    res["audioFillPct"] = m.audioFillPct;
+    res["audioUnderruns"] = m.audioUnderruns;
+    res["signalRms"] = engine->getDSP().getDiagnostics().signalRms.load();
+    res["maxRaw"] = engine->getDSP().getDiagnostics().maxRaw.load();
+    res["fwValid"] = v.valid;
+    res["fwMajor"] = v.major;
+    res["fwMinor"] = v.minor;
+    res["fwPatch"] = v.patch;
+    res["fwState"] = v.hwState;
+    return res;
+  };
+  hwTable["getCommandLog"] = [engine](sol::this_state s) {
+    sol::state_view lView(s);
+    sol::table list = lView.create_table();
+    const auto log = engine->getTwinConn().getCommandLog();
+    for (int i = 0; i < static_cast<int>(log.size()); ++i) {
+      sol::table row = lView.create_table();
+      row["timeMs"] = log[i].timeMs;
+      row["opcode"] = std::string(log[i].opcode);
+      row["ok"] = log[i].ok;
+      row["rttMs"] = log[i].rttMs;
+      row["detail"] = log[i].detail;
+      list[i + 1] = row;
+    }
+    return list;
+  };
 
   // Setters
   hwTable["setVFO"] = [engine](double f, double k) { engine->postTwinCommand("VFO", [engine, f, k]() { engine->getTwinConn().setVFO(f, k); }); };
   hwTable["setAttenuation"] = [engine](int db) { engine->postTwinCommand("ATTEN", [engine, db]() { engine->getTwinConn().setAtten(db); }); };
   hwTable["setAGCMode"] = [engine](int m) { engine->postTwinCommand("AGC", [engine, m]() { engine->getTwinConn().setAGCMode(m); }); };
-  hwTable["setAGCEnabled"] = [engine](bool en) { engine->postTwinCommand("AGC_EN", [engine, en]() { engine->getTwinConn().setAGCMode(en ? 1 : 0); }); };
-  hwTable["setIsgFreq"] = [engine](double f) { engine->postTwinCommand("ISG_FREQ", [engine, f]() { engine->getTwinConn().setISGFreq(f); }); };
-  hwTable["setIsgEnable"] = [engine](bool en) { engine->postTwinCommand("ISG_EN", [engine, en]() { engine->getTwinConn().setISGEnable(en); }); };
+  hwTable["setAGCEnabled"] = [engine](bool en) { engine->postTwinCommand("AGC", [engine, en]() { engine->getTwinConn().setAGCMode(en ? 1 : 3); }); };
+  hwTable["setISGFreq"] = [engine](double f) { engine->postTwinCommand("ISG_FREQ", [engine, f]() { engine->getTwinConn().setISGFreq(f); }); };
+  hwTable["setISGEnable"] = [engine](bool en) { engine->postTwinCommand("ISG_EN", [engine, en]() { engine->getTwinConn().setISGEnable(en); }); };
   hwTable["setHpfBypass"] = [engine](bool bypass) { engine->postTwinCommand("HPF_BYPASS", [engine, bypass]() { engine->getTwinConn().setHpfBypass(bypass); }); };
   hwTable["setBpfIndex"] = [engine](int idx) { engine->postTwinCommand("BPF_SELECT", [engine, idx]() { engine->getTwinConn().setBpfIndex(idx); }); };
 
   hwTable["setRFGain"] = [engine](double db) {
-    engine->getDSP().setRfGain(static_cast<float>(db));
     engine->postTwinCommand("RF_GAIN", [engine, db]() {
-      int code = static_cast<int>(db / 6.0);
-      if (code < 0) code = 0;
-      engine->getTwinConn().setPGAGain(code);
+      int gainDB = static_cast<int>(std::lround(db));
+      if (gainDB < 0) {
+        gainDB = 0;
+      } else if (gainDB > 42) {
+        gainDB = 42;
+      }
+      engine->getTwinConn().setPGAGain(gainDB);
     });
   };
+  hwTable["setPGAGain"] = hwTable["setRFGain"];
   auto setOSDOffsetFn = [engine](double k) {
     engine->getDSP().setOSDOffset(k);
     engine->postTwinCommand("VFO", [engine, k]() { engine->getTwinConn().setVFO(engine->getLastVFOHz(), k * 1000.0); });

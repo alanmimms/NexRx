@@ -322,7 +322,7 @@ rule {
 -- Base ISG rule
 rule {
     id = "event-isg-wheel",
-    tags = {"event.MouseWheel", "widget.IsgControl"},
+    tags = {"event.MouseWheel", "widget.ISGControl"},
     priority = 100,
     apply = { handler = "vfo_control", property = "isgFrequency" }
 }
@@ -330,42 +330,42 @@ rule {
 -- Default steps for ISG (same as VFO)
 rule {
     id = "isg-step-default",
-    tags = {"widget.IsgControl"},
+    tags = {"widget.ISGControl"},
     priority = 1,
     apply = { step = 100 }
 }
 
 rule {
     id = "isg-step-ctrl",
-    tags = {"widget.IsgControl", "input.CTRL"},
+    tags = {"widget.ISGControl", "input.CTRL"},
     priority = 2,
     apply = { step = 10000 }
 }
 
 rule {
     id = "isg-step-shift",
-    tags = {"widget.IsgControl", "input.SHIFT"},
+    tags = {"widget.ISGControl", "input.SHIFT"},
     priority = 2,
     apply = { step = 100000 }
 }
 
 rule {
     id = "isg-step-ctrl-shift",
-    tags = {"widget.IsgControl", "input.CTRL", "input.SHIFT"},
+    tags = {"widget.ISGControl", "input.CTRL", "input.SHIFT"},
     priority = 3,
     apply = { step = 1000 }
 }
 
 rule {
     id = "isg-step-h",
-    tags = {"widget.IsgControl", "input.H"},
+    tags = {"widget.ISGControl", "input.H"},
     priority = 2,
     apply = { step = 10 }
 }
 
 rule {
     id = "isg-step-shift-h",
-    tags = {"widget.IsgControl", "input.SHIFT", "input.H"},
+    tags = {"widget.ISGControl", "input.SHIFT", "input.H"},
     priority = 3,
     apply = { step = 100 }
 }
@@ -373,14 +373,14 @@ rule {
 -- ISG Arrow keys
 rule {
     id = "event-isg-arrow-right",
-    tags = {"event.KeyDown-RIGHT", "widget.IsgControl"},
+    tags = {"event.KeyDown-RIGHT", "widget.ISGControl"},
     priority = 100,
     apply = { handler = "vfo_control", property = "isgFrequency" }
 }
 
 rule {
     id = "event-isg-arrow-left",
-    tags = {"event.KeyDown-LEFT", "widget.IsgControl"},
+    tags = {"event.KeyDown-LEFT", "widget.ISGControl"},
     priority = 100,
     apply = { handler = "vfo_control", property = "isgFrequency" }
 }
@@ -389,7 +389,7 @@ rule {
 for i=0,9 do
 rule {
     id = "event-isg-digit-" .. i,
-    tags = {"event.KeyDown-" .. i, "widget.IsgControl"},
+    tags = {"event.KeyDown-" .. i, "widget.ISGControl"},
     priority = 150,
     apply = { handler = "freq_entry_start" }
 }
@@ -398,7 +398,7 @@ end
 -- ISG Highlight
 rule {
     id = "isg-highlight-hover",
-    tags = {"widget.FrequencyDisplay", "widget.IsgControl"},
+    tags = {"widget.FrequencyDisplay", "widget.ISGControl"},
     priority = 10,
     apply = { highlighted = true }
 }

@@ -50,6 +50,9 @@ void DSPEngine::setModeId(int id) {
   } else if (mode == Demodulator::Mode::AM) {
     basebandFilter.setBandpassCenter(0.0f);
     basebandFilter.setBandpassWidth(10000.0f);
+  } else if (mode == Demodulator::Mode::NFM) {
+    basebandFilter.setBandpassCenter(0.0f);
+    basebandFilter.setBandpassWidth(12500.0f);
   }
   basebandFilter.recompute();
 }

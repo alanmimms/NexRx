@@ -46,10 +46,10 @@ public:
     size_t capacity() const override;
     void clear() override;
 
-    uint64_t packetsReceived() const { return packetsReceivedCount.load(); }
-    uint64_t framesReceived() const { return framesReceivedCount.load(); }
-    uint64_t framesDropped() const { return framesDroppedCount.load(); }
-    uint64_t bufferOverruns() const { return bufferOverrunsCount.load(); }
+    uint64_t packetsReceived() const override { return packetsReceivedCount.load(); }
+    uint64_t framesReceived() const override { return framesReceivedCount.load(); }
+    uint64_t framesDropped() const override { return framesDroppedCount.load(); }
+    uint64_t bufferOverruns() const override { return bufferOverrunsCount.load(); }
 
 private:
     void receiveLoop();

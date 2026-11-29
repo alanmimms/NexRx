@@ -67,6 +67,8 @@ void TCPControlTransport::closeConnection() {
     close(connFd);
     connFd = -1;
   }
+  rxAccum.reset();
+  rxQueue.clear();
 }
 
 bool TCPControlTransport::isConnected() const {
@@ -110,14 +112,22 @@ Result<std::vector<uint8_t>> TCPControlTransport::sendRequest(
   std::span<const uint8_t> request,
   std::chrono::milliseconds timeout
 ) {
-  if (!sendMessage(connFd, request)) {
+  uint32_t seq = txSeqId.fetch_add(1u);
+  ControlPacketHeader reqHdr{};
+  reqHdr.flags = 0u;
+  reqHdr.seqId = seq;
+  reqHdr.opcode = extractCBOROpcode(request.data(), request.size());
+  reqHdr.status = 0;
+  reqHdr.payloadLen = static_cast<uint32_t>(request.size());
+  reqHdr.finalize(request.data());
+
+  if (!sendFramedPacket(connFd, reqHdr, request)) {
     closeConnection();
     return {{}, TransportError::Closed};
   }
-  auto res = receiveMessage(connFd, timeout);
+  auto res = receiveMessage(connFd, timeout, nullptr, nullptr, seq);
   if (!res) {
-    // Check if it was a timeout or closure
-    if (errno == EAGAIN || errno == EWOULDBLOCK) {
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == ETIMEDOUT) {
       return {{}, TransportError::Timeout};
     }
     closeConnection();
@@ -127,9 +137,9 @@ Result<std::vector<uint8_t>> TCPControlTransport::sendRequest(
 }
 
 Result<std::vector<uint8_t>> TCPControlTransport::receiveRequest(std::chrono::milliseconds timeout) {
-  auto res = receiveMessage(connFd, timeout);
+  auto res = receiveMessage(connFd, timeout, &lastReqSeqId, &lastReqOpcode, 0u);
   if (!res) {
-    if (errno == EAGAIN || errno == EWOULDBLOCK) {
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == ETIMEDOUT) {
       return {{}, TransportError::Timeout};
     }
     closeConnection();
@@ -139,48 +149,122 @@ Result<std::vector<uint8_t>> TCPControlTransport::receiveRequest(std::chrono::mi
 }
 
 TransportError TCPControlTransport::sendResponse(std::span<const uint8_t> response) {
-  if (!sendMessage(connFd, response)) {
+  ControlPacketHeader respHdr{};
+  respHdr.flags = ControlPacketHeader::FLAG_RESPONSE;
+  respHdr.seqId = lastReqSeqId;
+  respHdr.opcode = lastReqOpcode;
+  respHdr.status = 0;
+  respHdr.payloadLen = static_cast<uint32_t>(response.size());
+  respHdr.finalize(response.data());
+
+  if (!sendFramedPacket(connFd, respHdr, response)) {
     closeConnection();
     return TransportError::Closed;
   }
   return TransportError::None;
 }
 
-bool TCPControlTransport::sendMessage(int fd, std::span<const uint8_t> data) {
-  if (fd < 0) return false;
-  uint32_t len = static_cast<uint32_t>(data.size());
-  if (send(fd, &len, 4, MSG_NOSIGNAL) != 4) {
-    return false;
+bool TCPControlTransport::sendAll(int fd, const uint8_t* data, size_t len) {
+  size_t sent = 0;
+  while (sent < len) {
+    ssize_t n = send(fd, data + sent, len - sent, MSG_NOSIGNAL);
+    if (n <= 0) {
+      return false;
+    }
+    sent += static_cast<size_t>(n);
   }
-  return send(fd, data.data(), static_cast<int>(len), MSG_NOSIGNAL) == static_cast<int>(len);
+  return true;
 }
 
-std::optional<std::vector<uint8_t>> TCPControlTransport::receiveMessage(int fd, std::chrono::milliseconds timeout) {
+bool TCPControlTransport::sendFramedPacket(int fd, const ControlPacketHeader& hdr, std::span<const uint8_t> data) {
+  if (fd < 0) {
+    return false;
+  }
+  if (!sendAll(fd, reinterpret_cast<const uint8_t*>(&hdr), sizeof(ControlPacketHeader))) {
+    return false;
+  }
+  if (!data.empty()) {
+    return sendAll(fd, data.data(), data.size());
+  }
+  return true;
+}
+
+std::optional<std::vector<uint8_t>> TCPControlTransport::receiveMessage(int fd,
+                                                                        std::chrono::milliseconds timeout,
+                                                                        uint32_t* seqIdOut,
+                                                                        uint32_t* opcodeOut,
+                                                                        uint32_t expectedSeqId) {
   if (fd < 0) {
     return std::nullopt;
   }
-  
-  setSocketTimeout(fd, timeout);
-  
-  errno = 0;
-  uint32_t len;
-  int r = recv(fd, &len, 4, 0);
-  if (r <= 0) {
-    if (r == 0) {
-      errno = 0;
+
+  auto tryPopMatching = [&]() -> std::optional<std::vector<uint8_t>> {
+    while (!rxQueue.empty()) {
+      auto item = std::move(rxQueue.front());
+      rxQueue.pop_front();
+      if (expectedSeqId != 0u && item.first.seqId != expectedSeqId) {
+        continue;
+      }
+      if (seqIdOut != nullptr) {
+        *seqIdOut = item.first.seqId;
+      }
+      if (opcodeOut != nullptr) {
+        *opcodeOut = item.first.opcode;
+      }
+      return std::move(item.second);
     }
-    return std::nullopt; // Closed or Error
-  }
-  if (r != 4) {
     return std::nullopt;
+  };
+
+  if (auto cached = tryPopMatching()) {
+    return cached;
   }
-  
-  std::vector<uint8_t> buf(len);
-  r = recv(fd, buf.data(), static_cast<int>(len), MSG_WAITALL);
-  if (r != static_cast<int>(len)) {
-    return std::nullopt;
+
+  auto deadline = std::chrono::steady_clock::now() + timeout;
+  uint8_t tmp[4096];
+
+  while (true) {
+    auto remainingMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+      deadline - std::chrono::steady_clock::now());
+    if (remainingMs.count() <= 0) {
+      errno = EAGAIN;
+      return std::nullopt;
+    }
+
+    struct pollfd pfd = { fd, POLLIN, 0 };
+    int pr = poll(&pfd, 1, static_cast<int>(remainingMs.count()));
+    if (pr == 0) {
+      errno = EAGAIN;
+      return std::nullopt;
+    }
+    if (pr < 0) {
+      if (errno == EINTR) {
+        continue;
+      }
+      return std::nullopt;
+    }
+
+    ssize_t r = recv(fd, tmp, sizeof(tmp), 0);
+    if (r <= 0) {
+      if (r == 0) {
+        errno = 0;
+      }
+      return std::nullopt;
+    }
+
+    rxAccum.feed(tmp, static_cast<size_t>(r),
+      [&](const ControlPacketHeader& hdr, const uint8_t* payload, size_t payloadLen) {
+        std::vector<uint8_t> vec;
+        if (payloadLen > 0 && payload != nullptr) {
+          vec.assign(payload, payload + payloadLen);
+        }
+        rxQueue.emplace_back(hdr, std::move(vec));
+      });
+
+    if (auto matched = tryPopMatching()) {
+      return matched;
+    }
   }
-  return buf;
 }
 
 void TCPControlTransport::cleanup() {

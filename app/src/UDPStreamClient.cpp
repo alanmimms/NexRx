@@ -89,7 +89,11 @@ void UDPStreamClient::receiveLoop() {
     }
 
     const IQPacketHeader* header = reinterpret_cast<const IQPacketHeader*>(buffer);
-    if (header->magic != IQPacketHeader::MAGIC || header->version != 2) {
+    if (!header->isHeaderValid()) {
+      continue;
+    }
+    size_t expectedBytes = sizeof(IQPacketHeader) + static_cast<size_t>(header->frameCount) * IQPacketHeader::BYTES_PER_FRAME;
+    if (static_cast<size_t>(len) < expectedBytes) {
       continue;
     }
 

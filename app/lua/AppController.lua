@@ -19,11 +19,12 @@ local AppController = {}
 
 local dirty = {
     VFO = false,
-    preselector = false,
+    filters = false,
     AGC = false,
     RF = false,
     OSD = false,
     QSD = false,
+    ISG = false,
     volume = false
 }
 
@@ -36,19 +37,33 @@ local BpfCal = {
         { start = 1.8e6,  stop = 3.4e6,  index = 1 },
         { start = 3.2e6,  stop = 7.5e6,  index = 2 },
         { start = 7.3e6,  stop = 14.5e6, index = 3 },
-        { start = 14.3e6, stop = 22.0e6, index = 4 },
-        { start = 21.8e6, stop = 30.0e6, index = 5 }
+        { start = 14.3e6, stop = 30.0e6, index = 4 }
     }
 }
+AppController.BpfCal = BpfCal
 
 function BpfCal.calculate(freqHz)
+    if not freqHz or freqHz < 1.8e6 then
+        return 1
+    end
     -- Simple selection with preference for lower index on overlaps
     for _, r in ipairs(BpfCal.ranges) do
         if freqHz >= r.start and freqHz <= r.stop then
             return r.index
         end
     end
-    return 0 -- Bypass/None
+    return 4
+end
+
+function AppController.markAllDirty()
+    dirty.VFO = true
+    dirty.filters = true
+    dirty.AGC = true
+    dirty.RF = true
+    dirty.OSD = true
+    dirty.QSD = true
+    dirty.ISG = true
+    dirty.volume = true
 end
 
 -- =============================================================================
@@ -297,7 +312,7 @@ function AppController.init()
                 center = -bw / 2.0
             elseif mode == "CW" then
                 center = (Model.rx.CW and Model.rx.CW.pitch:peek()) or 700.0
-            elseif mode == "AM" then
+            elseif mode == "AM" or mode == "NFM" or mode == "FM" then
                 center = 0.0
             end
             if rx.setBandpassCenter then rx.setBandpassCenter(center) end
@@ -319,10 +334,26 @@ function AppController.init()
         end
     end)
 
-    -- Watch spectrum center changes
+    -- Watch spectrum center changes: update VFO, BPF branch, and < 1.75 MHz HPF bypass
     R.watch(function()
-        Model.spectrumCenterFreq:get()
+        local centerHz = Model.spectrumCenterFreq:get()
+        local shouldBypass = (centerHz ~= nil and centerHz < 1.75e6)
+        local targetBpf = BpfCal.calculate(centerHz or 14.2e6)
+        if Model.filters.hpfBypass:peek() ~= shouldBypass then
+            Model.set("filters.hpfBypass", shouldBypass)
+        end
+        if Model.filters.bpfIndex:peek() ~= targetBpf then
+            Model.set("filters.bpfIndex", targetBpf)
+        end
         dirty.VFO = true
+        dirty.filters = true
+    end)
+
+    -- Watch ISG changes
+    R.watch(function()
+        Model.ISG.enabled:get()
+        Model.ISG.frequencyHz:get()
+        dirty.ISG = true
     end)
     
     -- Watch OSD changes
@@ -358,6 +389,8 @@ function AppController.init()
             audio.setTestTone(enabled, 440.0)
         end
     end)
+
+    AppController.markAllDirty()
 end
 
 -- =============================================================================
@@ -416,13 +449,10 @@ function AppController.sync()
     end
 
     if dirty.filters then
-        local f = Model.filters
-        local box = Model.getSelectedSignalBox()
-        local freq = box and box.frequency or 14.2e6
-        
+        local centerHz = Model.spectrumCenterFreq:peek() or 14.2e6
         commands.filters = {
-            hpfBypass = f.hpfBypass:peek(),
-            bpfIndex = BpfCal.calculate(freq)
+            hpfBypass = (centerHz < 1.75e6),
+            bpfIndex = BpfCal.calculate(centerHz)
         }
         dirty.filters = false
         anyDirty = true
@@ -472,6 +502,15 @@ function AppController.sync()
         commands.QSD = commands.OSD
         dirty.OSD = false
         dirty.QSD = false
+        anyDirty = true
+    end
+
+    if dirty.ISG then
+        commands.ISG = {
+            enabled = Model.ISG.enabled:peek(),
+            frequencyHz = Model.ISG.frequencyHz:peek()
+        }
+        dirty.ISG = false
         anyDirty = true
     end
 

@@ -85,7 +85,7 @@ private:
   std::vector<float> iqBuffer;
   std::atomic<size_t> iqBufferWritePos{0};
 
-  std::atomic<float> rfGainDB{20.0f};
+  std::atomic<float> rfGainDB{0.0f};
   double osdOffsetKhz = 12.0;
   double tuningOffsetHz = 0.0;
   double lastK_hz = -1.0;

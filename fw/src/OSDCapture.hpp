@@ -8,27 +8,49 @@ namespace nexrx {
 
 class OSDCapture {
 public:
-  static constexpr size_t samplesPerHalf = 384; /* 1.0 ms at 384 ksps */
-  static constexpr size_t channelCount   = 2;   /* Interleaved I/Q */
-  static constexpr size_t packetSize     = sizeof(IQPacketHeader) + (samplesPerHalf * channelCount * sizeof(int32_t));
+  static constexpr uint32_t sampleRateHz = 96000u;
+  static constexpr size_t samplesPerHalf = 192; /* 2.0 ms at 96 ksps -> 500 pkt/s, 1568 B/pkt */
+  static constexpr size_t tdmSlotsPerSample = 4; /* 4 differential channels per OSD */
+  static constexpr size_t channelCount = 2;      /* Interleaved I/Q */
+  static constexpr size_t packetSize = sizeof(IQPacketHeader) + (samplesPerHalf * channelCount * sizeof(int32_t));
 
   static void init();
   static void start();
   static void stop();
   static void setFourPhaseMode(bool fourPhase);
+  static void setVFOOffsetHz(uint32_t offsetHz);
 
   static void onDMABufferComplete(uint8_t halfIndex);
 
+  struct CaptureStats {
+    uint32_t dmaHalfCount;
+    uint32_t usbTxOk;
+    uint32_t usbTxErr;
+    uint32_t overruns;
+    uint32_t sequence;
+    int32_t lastPeak;
+    uint32_t rawWord0;
+    uint32_t rawWord1;
+    uint32_t sai2BCr1;
+    uint32_t sai2BSr;
+    uint32_t sai2ACr1;
+    uint32_t sai2ASr;
+    bool streaming;
+  };
+
   static uint32_t getOverrunCount();
   static uint32_t getSequence();
-  static bool usbBusy;
+  static bool isStreaming() { return streamingActive; }
+  static CaptureStats getStats();
 
 private:
+  static void configurePll3AndSai2Clocks();
+  static void configureSai2Pins();
+  static void configureSai2Peripherals();
+  static void configureDmaStreams();
+
   static void pumpThread(void*, void*, void*);
   static void processHalf(uint8_t halfIndex);
-
-  static uint32_t osd0Lanes[4][samplesPerHalf * 2];
-  static uint32_t osd1Lanes[4][samplesPerHalf * 2];
 
   static uint8_t usbBufferA[packetSize];
   static uint8_t usbBufferB[packetSize];
@@ -37,13 +59,13 @@ private:
   static uint32_t totalOverruns;
   static bool streamingActive;
   static bool fourPhaseMode;
+  static uint32_t currentOffsetHz;
 
-  static struct k_sem dataReadySem;
-  static uint8_t activeHalf;
-
-  // Phasor rotation state for +/- 12 kHz frequency shift
-  static double rotCos;
-  static double rotSin;
+  // Phasor rotation state for +/- offset frequency shift
+  static float rotCos;
+  static float rotSin;
+  static float deltaCos;
+  static float deltaSin;
 };
 
 } // namespace nexrx

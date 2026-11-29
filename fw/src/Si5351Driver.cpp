@@ -113,7 +113,7 @@ constexpr uint32_t lockSettleTimeoutMs = 5u;
 constexpr uint32_t lockAfterResetTimeoutMs = 20u;
 
 // OEB GPIO is marked GPIO_ACTIVE_LOW in DTS (logical 1 pulls pin 9 low -> enabled)
-const struct gpio_dt_spec oeGpio = GPIO_DT_SPEC_GET_OR(DT_NODELABEL(si5351_OEB), oe_gpios, {0});
+const struct gpio_dt_spec oeGpio = GPIO_DT_SPEC_GET(DT_NODELABEL(si5351_oeb), oe_gpios);
 
 struct PllState {
   uint32_t freqHz = 0u;
@@ -996,6 +996,18 @@ uint32_t Si5351Driver::getRefClockHz() {
 
 uint64_t Si5351Driver::getRefClockMilliHz() {
   return refClockMilliHz;
+}
+
+bool Si5351Driver::isOutputEnabled() {
+  return globalOutputEnabled;
+}
+
+uint8_t Si5351Driver::getChannelEnabledMask() {
+  return channelEnabledMask;
+}
+
+bool Si5351Driver::isOEPinAsserted() {
+  return device_is_ready(oeGpio.port) && (gpio_pin_get_dt(&oeGpio) > 0);
 }
 
 } // namespace nexrx

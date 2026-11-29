@@ -2,10 +2,15 @@
 
 #include "TCPControlClient.hpp"
 #include "UDPStreamClient.hpp"
+#include "USBDeviceHandle.hpp"
+#include "USBControlClient.hpp"
+#include "USBStreamClient.hpp"
 #include "transport/IQFrame.hpp"
 #include "Control.hpp"
 
 #include <atomic>
+#include <chrono>
+#include <deque>
 #include <functional>
 #include <memory>
 #include <string>
@@ -88,24 +93,60 @@ public:
   VersionInfo checkFirmwareVersion();
   bool loadCPLDBitstream(const std::vector<uint8_t>& bitstream);
 
-  std::vector<uint8_t> sendCBORRequest(uint32_t cmdId, const std::vector<uint8_t>& argsCBOR);
+  std::vector<uint8_t> sendCBORRequest(uint32_t cmdId,
+                                       const std::vector<uint8_t>& argsCBOR,
+                                       const char* detail = nullptr);
+
+  struct CommandLogEntry {
+    uint64_t timeMs = 0;
+    char opcode[5] = {};
+    bool ok = false;
+    float rttMs = 0.0f;
+    std::string detail;
+  };
+
+  struct Diagnostics {
+    std::string mode = "OFFLINE";
+    std::string endpoint;
+    std::string lastError;
+    bool connected = false;
+    uint64_t ctrlTx = 0;
+    uint64_t ctrlOk = 0;
+    uint64_t ctrlErr = 0;
+    uint64_t statePolls = 0;
+    uint64_t statePollOk = 0;
+    uint64_t nonZeroFrames = 0;
+    int32_t lastI = 0;
+    int32_t lastQ = 0;
+  };
 
   [[nodiscard]] uint64_t getFramesReceived() const { return framesReceivedCount; }
   [[nodiscard]] uint64_t getPacketsReceived() const;
   [[nodiscard]] uint64_t getLastSequence() const { return lastSequenceReceived; }
   [[nodiscard]] uint64_t getBufferOverruns() const;
   [[nodiscard]] uint64_t getFramesDropped() const;
+  [[nodiscard]] Diagnostics getDiagnostics() const;
+  [[nodiscard]] std::vector<CommandLogEntry> getCommandLog() const;
 
 private:
   void receiveLoop();
   std::vector<uint8_t> processResponse(const std::vector<uint8_t>& responseData, uint32_t cmdId);
+  void recordCommandLog(uint32_t cmdId, bool ok, float rttMs, const char* detail);
 
   TwinConfig config;
-  std::unique_ptr<TCPControlClient> control;
-  std::mutex controlMutex; // Protect TCP control connection
+  std::shared_ptr<USBDeviceHandle> usbHandle;
+  std::unique_ptr<RPCTransport> control;
+  std::mutex controlMutex; // Protect control RPC requests
 
-  std::unique_ptr<UDPStreamClient> stream;
+  std::unique_ptr<StreamTransport> stream;
   bool connected = false;
+
+  mutable std::mutex diagMutex;
+  std::string diagMode = "OFFLINE";
+  std::string diagEndpoint;
+  std::string diagLastError;
+  std::deque<CommandLogEntry> commandLog;
+  std::chrono::steady_clock::time_point startTime = std::chrono::steady_clock::now();
 
   mutable std::mutex callbackMutex;
   FrameCallback frameCallback;
@@ -120,6 +161,14 @@ private:
 
   std::atomic<uint64_t> framesReceivedCount{0};
   std::atomic<uint64_t> lastSequenceReceived{0};
+  std::atomic<uint64_t> nonZeroFrameCount{0};
+  std::atomic<int32_t> lastSampleI{0};
+  std::atomic<int32_t> lastSampleQ{0};
+  std::atomic<uint64_t> ctrlTxCount{0};
+  std::atomic<uint64_t> ctrlOkCount{0};
+  std::atomic<uint64_t> ctrlErrCount{0};
+  std::atomic<uint64_t> statePollCount{0};
+  std::atomic<uint64_t> statePollOkCount{0};
 
   IQFrame lastFrameReceived{};
   std::vector<IQFrame> frameBuffer;

@@ -1555,6 +1555,65 @@ function Tests.test_ctrl_z_y_undo_redo_and_100_depth_stack()
   assert_true(not rv:undo(), "101st undo returns false because stack is capped at 100")
 end
 
+function Tests.test_nfm_isg_and_4band_bpf_hpf_sync()
+  print("test_nfm_isg_and_4band_bpf_hpf_sync")
+  local Modes = require("Modes")
+  local Model = require("Model")
+  local AppController = require("AppController")
+  local Hardware = require("Hardware")
+
+  -- 1. NFM mode enum parity & FM alias
+  assert_eq(4, Modes.toId("NFM"), "NFM maps to Demodulator::Mode::NFM (4)")
+  assert_eq(4, Modes.toId("FM"), "FM aliases to NFM (4)")
+  assert_eq("NFM", Modes.toName(4), "Mode 4 maps back to NFM")
+
+  -- 2. SignalBox cycles through NFM & treats NFM as centered passband
+  local rv = RiverView({
+    freqMin = 14.05e6,
+    freqMax = 14.35e6,
+    w = 800,
+    h = 450,
+  })
+  rv:layout(0, 0, 800, 450)
+  local box = rv:spawnSignalBox(14.200e6)
+  box:setMode("AM")
+  box:cycleMode()
+  assert_eq("NFM", box.mode, "SignalBox cycles AM -> NFM")
+
+  -- 3. 4-branch BPF mapping & < 1.75 MHz HPF auto-bypass via AppController
+  AppController.init()
+  assert_eq(1, AppController.BpfCal.calculate(1.0e6), "Below 1.8 MHz selects lowest BPF branch 1")
+  assert_eq(1, AppController.BpfCal.calculate(2.0e6), "1.8-3.4 MHz selects BPF branch 1")
+  assert_eq(2, AppController.BpfCal.calculate(7.1e6), "3.2-7.5 MHz selects BPF branch 2")
+  assert_eq(3, AppController.BpfCal.calculate(14.2e6), "7.3-14.5 MHz selects BPF branch 3")
+  assert_eq(4, AppController.BpfCal.calculate(28.5e6), "14.3-30.0 MHz selects BPF branch 4")
+
+  local capturedCommands = nil
+  local origSync = Hardware.sync
+  Hardware.sync = function(cmds) capturedCommands = cmds end
+
+  Model.spectrumCenterFreq:set(1.2e6)
+  AppController.sync()
+  assert_true(Model.filters.hpfBypass:peek(), "spectrumCenterFreq < 1.75 MHz bypasses AM BC HPF")
+  assert_eq(1, Model.filters.bpfIndex:peek(), "spectrumCenterFreq 1.2 MHz selects BPF 1")
+  assert_true(capturedCommands ~= nil and capturedCommands.filters ~= nil, "sync emitted filter command")
+  assert_true(capturedCommands.filters.hpfBypass, "filters command carries hpfBypass = true")
+
+  Model.spectrumCenterFreq:set(14.2e6)
+  Model.set("ISG.enabled", true)
+  Model.set("ISG.frequencyHz", 14.215e6)
+  AppController.sync()
+  Hardware.sync = origSync
+
+  assert_true(not Model.filters.hpfBypass:peek(), "spectrumCenterFreq 14.2 MHz enables HPF")
+  assert_eq(3, Model.filters.bpfIndex:peek(), "spectrumCenterFreq 14.2 MHz selects BPF 3")
+  assert_true(Model.ISG.enabled:get(), "Model.ISG.enabled reflects ISG.enabled override")
+  assert_eq(14.215e6, Model.ISG.frequencyHz:get(), "Model.ISG.frequencyHz reflects ISG.frequencyHz override")
+  assert_true(capturedCommands.ISG ~= nil, "sync emitted ISG command")
+  assert_true(capturedCommands.ISG.enabled, "ISG command carries enabled = true")
+  assert_eq(14.215e6, capturedCommands.ISG.frequencyHz, "ISG command carries updated frequencyHz")
+end
+
 -- =============================================================================
 -- Test Suite Runner
 -- =============================================================================
@@ -1605,6 +1664,7 @@ function Tests.runAll()
   Tests.test_frequency_ruler_detent_step_150khz_and_direction()
   Tests.test_14_2m_usb_mode_accuracy_after_15m_am()
   Tests.test_ctrl_z_y_undo_redo_and_100_depth_stack()
+  Tests.test_nfm_isg_and_4band_bpf_hpf_sync()
 
   print(string.format("\nResults: %d passed, %d failed\n", passed, failed))
   return failed == 0

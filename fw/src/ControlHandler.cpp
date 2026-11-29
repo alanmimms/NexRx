@@ -1,9 +1,12 @@
 #include "ControlHandler.hpp"
 #include "Control.hpp"
+#include "WireProtocol.hpp"
 #include <zephyr/logging/log.h>
 #include <zcbor_decode.h>
 #include <zcbor_encode.h>
 #include <cmath>
+#include <cstring>
+#include <errno.h>
 
 #include "TLV320ADC5140.hpp"
 #include "Si5351Driver.hpp"
@@ -12,6 +15,7 @@
 #include "OSDCapture.hpp"
 #include "DisplayManager.hpp"
 #include "AGCManager.hpp"
+#include "USBManager.hpp"
 
 LOG_MODULE_DECLARE(nexrx_main, LOG_LEVEL_INF);
 
@@ -19,12 +23,16 @@ namespace nexrx {
 
 static constexpr double freqBoundary15MHz = 15000000.0;
 
-/* Active waterfall viewport state for hysteresis evaluation */
+/* Active receiver & waterfall state */
 static double currentViewportMinHz = 14000000.0;
 static double currentViewportMaxHz = 14350000.0;
 static bool currentFourPhaseMode = false;
-static uint32_t currentVFOFreqHz = 14200000;
-static uint32_t currentVFOOffsetHz = 12000;
+static uint32_t currentVFOFreqHz = 14200000u;
+static uint32_t currentVFOOffsetHz = 12000u;
+static double currentISGFreqHz = 14210000.0;
+static bool currentISGEnabled = false;
+static int32_t currentAGCMode = static_cast<int32_t>(AGCManager::Mode::MANUAL);
+static int32_t currentTRMode = 0;
 
 ControlHandler& ControlHandler::instance() {
   static ControlHandler inst;
@@ -55,80 +63,210 @@ static void updateClockModeHysteresis(double minHz, double maxHz) {
   }
 }
 
-static void sendSuccessResponse(ITransport& transport) {
-  uint8_t outBuf[16];
-  zcbor_state_t encState[2];
-  zcbor_new_encode_state(encState, 2, outBuf, sizeof(outBuf), 1);
-  zcbor_list_start_encode(encState, 10);
-  zcbor_int32_put(encState, 0);
-  zcbor_list_end_encode(encState, 10);
-  transport.send(outBuf, encState->payload - outBuf);
+static void sendControlResponse(const ControlPacketHeader& reqHdr,
+                                int32_t status,
+                                const uint8_t* payload,
+                                size_t payloadLen) {
+  ControlPacketHeader respHdr = {};
+  respHdr.flags = ControlPacketHeader::FLAG_RESPONSE |
+                  ((status != 0) ? ControlPacketHeader::FLAG_ERROR : 0u);
+  respHdr.seqId = reqHdr.seqId;
+  respHdr.opcode = reqHdr.opcode;
+  respHdr.status = status;
+  respHdr.payloadLen = static_cast<uint32_t>(payloadLen);
+  respHdr.finalize(payload);
+
+  int err = USBManager::sendControlPacket(respHdr, payload);
+  if (err != 0) {
+    LOG_WRN("Control: sendControlPacket failed (%d) for opcode 0x%08X", err, reqHdr.opcode);
+  }
 }
 
-static void sendVersionResponse(ITransport& transport) {
+static void sendSimpleResponse(const ControlPacketHeader& reqHdr, int32_t status, const char* msg) {
+  uint8_t outBuf[128];
+  zcbor_state_t encState[2];
+  zcbor_new_encode_state(encState, 2, outBuf, sizeof(outBuf), 1);
+  zcbor_list_start_encode(encState, 2);
+  zcbor_int32_put(encState, status);
+  zcbor_tstr_encode_ptr(encState, msg, std::strlen(msg));
+  zcbor_list_end_encode(encState, 2);
+  sendControlResponse(reqHdr, status, outBuf, static_cast<size_t>(encState->payload - outBuf));
+}
+
+static void sendVersionResponse(const ControlPacketHeader& reqHdr) {
   uint8_t outBuf[64];
   zcbor_state_t encState[2];
   zcbor_new_encode_state(encState, 2, outBuf, sizeof(outBuf), 1);
 
-  uint32_t hwState = CPLDDriver::isConfigured() ? Control::STATE_READY : Control::STATE_WAIT_CPLD_IMAGE;
+  uint32_t hwState = CPLDDriver::isConfigured()
+    ? (OSDCapture::isStreaming() ? Control::STATE_STREAMING : Control::STATE_READY)
+    : Control::STATE_WAIT_CPLD_IMAGE;
 
-  zcbor_list_start_encode(encState, 10);
+  zcbor_list_start_encode(encState, 6);
   zcbor_int32_put(encState, 0); // Status OK
   zcbor_uint32_put(encState, Control::FW_PROTOCOL_MAGIC);
   zcbor_uint32_put(encState, Control::FW_VERSION_MAJOR);
   zcbor_uint32_put(encState, Control::FW_VERSION_MINOR);
   zcbor_uint32_put(encState, Control::FW_VERSION_PATCH);
   zcbor_uint32_put(encState, hwState);
-  zcbor_list_end_encode(encState, 10);
+  zcbor_list_end_encode(encState, 6);
 
-  transport.send(outBuf, encState->payload - outBuf);
+  sendControlResponse(reqHdr, 0, outBuf, static_cast<size_t>(encState->payload - outBuf));
 }
 
-static void sendStateResponse(ITransport& transport) {
-  uint8_t outBuf[64];
-  zcbor_state_t encState[2];
-  zcbor_new_encode_state(encState, 2, outBuf, sizeof(outBuf), 1);
+static void sendStateResponse(const ControlPacketHeader& reqHdr) {
+  uint8_t outBuf[512];
+  zcbor_state_t encState[4];
+  zcbor_new_encode_state(encState, 4, outBuf, sizeof(outBuf), 1);
 
-  uint32_t hwState = CPLDDriver::isConfigured() ? Control::STATE_READY : Control::STATE_WAIT_CPLD_IMAGE;
   uint64_t tcxoCount = CPLDDriver::getLatchedTCXOCount(0);
+  uint8_t siReg0 = 0;
+  uint8_t siReg3 = 0;
+  Si5351Driver::readRegister(0u, siReg0);
+  Si5351Driver::readRegister(3u, siReg3);
+  OSDCapture::CaptureStats capStats = OSDCapture::getStats();
+  bool siOE = Si5351Driver::isOutputEnabled() && Si5351Driver::isOEPinAsserted();
+  uint8_t asiSts0 = 0;
+  uint8_t asiSts1 = 0;
+  TLV320ADC5140::readStatus(0, &asiSts0);
+  TLV320ADC5140::readStatus(1, &asiSts1);
+  uint32_t adcAsiSts = (static_cast<uint32_t>(asiSts1) << 8) | asiSts0;
 
-  zcbor_list_start_encode(encState, 10);
+  constexpr size_t stateFieldCount = 25u;
+  zcbor_list_start_encode(encState, 2);
   zcbor_int32_put(encState, 0); // Status OK
-  zcbor_uint32_put(encState, hwState);
-  zcbor_int32_put(encState, FrontEndDriver::getAttenuation());
-  zcbor_int32_put(encState, FrontEndDriver::getBpfIndex());
-  zcbor_bool_put(encState, FrontEndDriver::isHpfBypassed());
-  zcbor_bool_put(encState, currentFourPhaseMode);
-  zcbor_uint64_put(encState, tcxoCount);
-  zcbor_list_end_encode(encState, 10);
+  zcbor_map_start_encode(encState, stateFieldCount);
 
-  transport.send(outBuf, encState->payload - outBuf);
+  zcbor_tstr_put_lit(encState, "vfo");
+  zcbor_float64_put(encState, static_cast<double>(currentVFOFreqHz));
+
+  zcbor_tstr_put_lit(encState, "atten");
+  zcbor_int32_put(encState, FrontEndDriver::getAttenuation());
+
+  zcbor_tstr_put_lit(encState, "pga");
+  zcbor_uint32_put(encState, static_cast<uint32_t>(TLV320ADC5140::getPGAGain()));
+
+  zcbor_tstr_put_lit(encState, "agc");
+  zcbor_int32_put(encState, currentAGCMode);
+
+  zcbor_tstr_put_lit(encState, "isgFreq");
+  zcbor_float64_put(encState, currentISGFreqHz);
+
+  zcbor_tstr_put_lit(encState, "isgEn");
+  zcbor_bool_put(encState, currentISGEnabled);
+
+  zcbor_tstr_put_lit(encState, "hpfBypass");
+  zcbor_bool_put(encState, FrontEndDriver::isHpfBypassed());
+
+  zcbor_tstr_put_lit(encState, "bpfIndex");
+  zcbor_int32_put(encState, FrontEndDriver::getBpfIndex());
+
+  zcbor_tstr_put_lit(encState, "tr");
+  zcbor_int32_put(encState, currentTRMode);
+
+  zcbor_tstr_put_lit(encState, "fourPhase");
+  zcbor_bool_put(encState, currentFourPhaseMode);
+
+  zcbor_tstr_put_lit(encState, "tcxoCount");
+  zcbor_uint64_put(encState, tcxoCount);
+
+  zcbor_tstr_put_lit(encState, "streaming");
+  zcbor_bool_put(encState, capStats.streaming);
+
+  zcbor_tstr_put_lit(encState, "si5351OE");
+  zcbor_bool_put(encState, siOE);
+
+  zcbor_tstr_put_lit(encState, "si5351Mask");
+  zcbor_uint32_put(encState, static_cast<uint32_t>(Si5351Driver::getChannelEnabledMask()));
+
+  zcbor_tstr_put_lit(encState, "si5351Reg0");
+  zcbor_uint32_put(encState, static_cast<uint32_t>(siReg0));
+
+  zcbor_tstr_put_lit(encState, "si5351Reg3");
+  zcbor_uint32_put(encState, static_cast<uint32_t>(siReg3));
+
+  zcbor_tstr_put_lit(encState, "adcReady");
+  zcbor_uint32_put(encState, static_cast<uint32_t>(TLV320ADC5140::getReadyMask()));
+
+  zcbor_tstr_put_lit(encState, "dmaHalves");
+  zcbor_uint32_put(encState, capStats.dmaHalfCount);
+
+  zcbor_tstr_put_lit(encState, "usbTxOk");
+  zcbor_uint32_put(encState, capStats.usbTxOk);
+
+  zcbor_tstr_put_lit(encState, "usbTxErr");
+  zcbor_uint32_put(encState, capStats.usbTxErr);
+
+  zcbor_tstr_put_lit(encState, "overruns");
+  zcbor_uint32_put(encState, capStats.overruns);
+
+  zcbor_tstr_put_lit(encState, "adcPeak");
+  zcbor_int32_put(encState, capStats.lastPeak);
+
+  zcbor_tstr_put_lit(encState, "rawWord0");
+  zcbor_uint32_put(encState, capStats.rawWord0);
+
+  zcbor_tstr_put_lit(encState, "rawWord1");
+  zcbor_uint32_put(encState, capStats.rawWord1);
+
+  zcbor_map_end_encode(encState, stateFieldCount);
+  zcbor_list_end_encode(encState, 2);
+
+  sendControlResponse(reqHdr, 0, outBuf, static_cast<size_t>(encState->payload - outBuf));
 }
 
-void ControlHandler::process(ITransport& transport) {
-  static uint8_t buf[8192]; // Supports full ~7.1 KB CPLD bitstream in single CBOR payload
-  int len = transport.receive(buf, sizeof(buf));
-  if (len < 1) return;
+static bool decodeDoubleArg(zcbor_state_t* state, double& outVal) {
+  if (zcbor_float_decode(state, &outVal)) {
+    return true;
+  }
+  zcbor_pop_error(state);
+  int64_t intVal = 0;
+  if (zcbor_int64_decode(state, &intVal)) {
+    outVal = static_cast<double>(intVal);
+    return true;
+  }
+  zcbor_pop_error(state);
+  return false;
+}
+
+void ControlHandler::process() {
+  static uint8_t buf[8448]; // Supports full ~7.1 KB CPLD bitstream in single CBOR payload
+  ControlPacketHeader reqHdr = {};
+  if (!USBManager::receiveControlPacket(reqHdr, buf, sizeof(buf), K_MSEC(50))) {
+    return;
+  }
+
+  if (reqHdr.payloadLen == 0u) {
+    sendSimpleResponse(reqHdr, -EINVAL, "Empty payload");
+    return;
+  }
 
   zcbor_state_t state[4];
-  zcbor_new_decode_state(state, 4, buf, len, 1, nullptr, 0);
-  if (!zcbor_list_start_decode(state)) return;
+  zcbor_new_decode_state(state, 4, buf, reqHdr.payloadLen, 1, nullptr, 0);
+  if (!zcbor_list_start_decode(state)) {
+    sendSimpleResponse(reqHdr, -EINVAL, "Invalid CBOR array");
+    return;
+  }
 
   uint32_t cmdID = 0;
-  if (!zcbor_uint32_decode(state, &cmdID)) return;
+  if (!zcbor_uint32_decode(state, &cmdID)) {
+    sendSimpleResponse(reqHdr, -EINVAL, "Missing command ID");
+    return;
+  }
 
-  bool handled = false;
+  int32_t respStatus = -EINVAL;
+  bool respondSimple = true;
 
   switch (cmdID) {
     case Control::CMD_GET_VERSION: {
-      sendVersionResponse(transport);
-      handled = false; // Response already sent
+      sendVersionResponse(reqHdr);
+      respondSimple = false;
       break;
     }
 
     case Control::CMD_GET_STATE: {
-      sendStateResponse(transport);
-      handled = false; // Response already sent
+      sendStateResponse(reqHdr);
+      respondSimple = false;
       break;
     }
 
@@ -140,10 +278,11 @@ void ControlHandler::process(ITransport& transport) {
         bool ok = CPLDDriver::programBitstream(bitstreamPayload.value, bitstreamPayload.len);
         if (ok) {
           DisplayManager::showStatus("READY");
-          handled = true;
+          respStatus = 0;
         } else {
           DisplayManager::showStatus("CPLD ERR");
           LOG_ERR("Control: CPLD Programming Failed!");
+          respStatus = -EIO;
         }
       }
       break;
@@ -152,33 +291,35 @@ void ControlHandler::process(ITransport& transport) {
     case Control::CMD_START_STREAM: {
       OSDCapture::start();
       LOG_INF("Control: Streaming started.");
-      handled = true;
+      respStatus = 0;
       break;
     }
 
     case Control::CMD_STOP_STREAM: {
       OSDCapture::stop();
       LOG_INF("Control: Streaming stopped.");
-      handled = true;
+      respStatus = 0;
       break;
     }
 
     case Control::CMD_SET_VFO: {
-      double freq = 0.0, offset = 12000.0, spanHz = 384000.0;
-      if (zcbor_float_decode(state, &freq)) {
-        zcbor_float_decode(state, &offset);
-        zcbor_float_decode(state, &spanHz);
+      double freq = 0.0;
+      double offset = 12000.0;
+      double spanHz = 384000.0;
+      if (decodeDoubleArg(state, freq)) {
+        decodeDoubleArg(state, offset);
+        decodeDoubleArg(state, spanHz);
 
-        currentVFOFreqHz = static_cast<uint32_t>(freq);
-        currentVFOOffsetHz = static_cast<uint32_t>(offset);
+        currentVFOFreqHz = static_cast<uint32_t>(std::lround(freq));
+        currentVFOOffsetHz = (offset >= 0.0) ? static_cast<uint32_t>(std::lround(offset)) : 12000u;
 
         double minHz = freq - (spanHz / 2.0);
         double maxHz = freq + (spanHz / 2.0);
         updateClockModeHysteresis(minHz, maxHz);
 
         FrontEndDriver::selectFilterBand(currentVFOFreqHz);
-        Si5351Driver::setVFOFrequency(currentVFOFreqHz, currentVFOOffsetHz, currentFourPhaseMode);
-        handled = true;
+        OSDCapture::setVFOOffsetHz(currentVFOOffsetHz);
+        respStatus = Si5351Driver::setVFOFrequency(currentVFOFreqHz, currentVFOOffsetHz, currentFourPhaseMode);
       }
       break;
     }
@@ -187,7 +328,7 @@ void ControlHandler::process(ITransport& transport) {
       int32_t db = 0;
       if (zcbor_int32_decode(state, &db)) {
         FrontEndDriver::setAttenuation(db);
-        handled = true;
+        respStatus = 0;
       }
       break;
     }
@@ -196,7 +337,7 @@ void ControlHandler::process(ITransport& transport) {
       int32_t bpfIndex = 0;
       if (zcbor_int32_decode(state, &bpfIndex)) {
         FrontEndDriver::setBpfIndex(bpfIndex);
-        handled = true;
+        respStatus = 0;
       }
       break;
     }
@@ -205,16 +346,21 @@ void ControlHandler::process(ITransport& transport) {
       bool bypass = false;
       if (zcbor_bool_decode(state, &bypass)) {
         FrontEndDriver::setHpfBypass(bypass);
-        handled = true;
+        respStatus = 0;
       }
       break;
     }
 
     case Control::CMD_SET_PGA_GAIN: {
-      int32_t code = 0;
-      if (zcbor_int32_decode(state, &code)) {
-        TLV320ADC5140::setPGAGain(static_cast<uint8_t>(code));
-        handled = true;
+      int32_t gainDB = 0;
+      if (zcbor_int32_decode(state, &gainDB)) {
+        if (gainDB < 0) {
+          gainDB = 0;
+        } else if (gainDB > TLV320ADC5140::MAX_GAIN_DB) {
+          gainDB = TLV320ADC5140::MAX_GAIN_DB;
+        }
+        bool ok = TLV320ADC5140::setPGAGain(static_cast<uint8_t>(gainDB));
+        respStatus = ok ? 0 : -EIO;
       }
       break;
     }
@@ -222,22 +368,84 @@ void ControlHandler::process(ITransport& transport) {
     case Control::CMD_SET_AGC_MODE: {
       int32_t mode = 0;
       if (zcbor_int32_decode(state, &mode)) {
+        currentAGCMode = mode;
         AGCManager::setMode(static_cast<AGCManager::Mode>(mode));
-        handled = true;
+        respStatus = 0;
       }
+      break;
+    }
+
+    case Control::CMD_SET_TR_MODE: {
+      int32_t mode = 0;
+      if (zcbor_int32_decode(state, &mode)) {
+        currentTRMode = mode;
+        respStatus = 0;
+      }
+      break;
+    }
+
+    case Control::CMD_SET_ISG_FREQ: {
+      double freq = 0.0;
+      if (decodeDoubleArg(state, freq) && freq > 0.0) {
+        currentISGFreqHz = freq;
+        respStatus = Si5351Driver::setTestFrequency(static_cast<uint32_t>(std::lround(freq)),
+                                                    nullptr,
+                                                    currentISGEnabled);
+      }
+      break;
+    }
+
+    case Control::CMD_SET_ISG_ENABLE: {
+      bool enabled = false;
+      if (zcbor_bool_decode(state, &enabled)) {
+        currentISGEnabled = enabled;
+        respStatus = Si5351Driver::setTestGeneratorEnabled(enabled);
+      }
+      break;
+    }
+
+    case Control::CMD_GET_TIMESTAMP: {
+      uint8_t outBuf[32];
+      zcbor_state_t encState[2];
+      zcbor_new_encode_state(encState, 2, outBuf, sizeof(outBuf), 1);
+      zcbor_list_start_encode(encState, 2);
+      zcbor_int32_put(encState, 0);
+      zcbor_uint64_put(encState, k_ticks_to_ns_floor64(k_uptime_ticks()));
+      zcbor_list_end_encode(encState, 2);
+      sendControlResponse(reqHdr, 0, outBuf, static_cast<size_t>(encState->payload - outBuf));
+      respondSimple = false;
+      break;
+    }
+
+    case Control::CMD_GBYE: {
+      OSDCapture::stop();
+      respStatus = 0;
       break;
     }
 
     default:
       LOG_WRN("Control: Unknown command 0x%08X", cmdID);
+      respStatus = -ENOTSUP;
       break;
   }
 
-  if (handled) {
-    sendSuccessResponse(transport);
+  zcbor_list_end_decode(state);
+
+  if (cmdID != Control::CMD_GET_STATE) {
+    char cmdStr[5] = {
+      static_cast<char>((cmdID >> 24) & 0xFFu),
+      static_cast<char>((cmdID >> 16) & 0xFFu),
+      static_cast<char>((cmdID >> 8) & 0xFFu),
+      static_cast<char>(cmdID & 0xFFu),
+      '\0'
+    };
+    LOG_INF("Control: %s seq=%u status=%d",
+            cmdStr, reqHdr.seqId, respondSimple ? respStatus : 0);
   }
 
-  zcbor_list_end_decode(state);
+  if (respondSimple) {
+    sendSimpleResponse(reqHdr, respStatus, (respStatus == 0) ? "OK" : "ERR");
+  }
 }
 
 } // namespace nexrx
