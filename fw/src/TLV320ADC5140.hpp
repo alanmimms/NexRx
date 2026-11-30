@@ -49,6 +49,20 @@ public:
   static bool setChannelGain(int devIndex, int channel, uint8_t gainDB);
 
   /**
+   * @brief Sets the PGA gain for all channels on a single ADC device.
+   * @param devIndex Device index (0 for OSD0, 1 for OSD1).
+   * @param gainDB Analog PGA gain in dB (0 to 42 dB).
+   * @return true on success, false on error.
+   */
+  static bool setDevicePGAGain(int devIndex, uint8_t gainDB);
+
+  /**
+   * @brief Updates the cached PGA gain value after per-device hardware writes succeed.
+   * @param gainDB Analog PGA gain in dB (0 to 42 dB).
+   */
+  static void updateCachedPGAGain(uint8_t gainDB);
+
+  /**
    * @brief Sets the PGA gain for all channels across both OSD ADCs.
    * @param gainDB Analog PGA gain in dB (0 to 42 dB).
    * @return true on success, false on error.

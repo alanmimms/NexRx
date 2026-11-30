@@ -159,21 +159,42 @@ bool TLV320ADC5140::setChannelGain(int devIndex, int channel, uint8_t gainDB) {
   return writeRegister(devIndex, chRegs[channel], regVal);
 }
 
+bool TLV320ADC5140::setDevicePGAGain(int devIndex, uint8_t gainDB) {
+  if (devIndex < 0 || devIndex >= NUM_DEVICES) {
+    return false;
+  }
+  if (gainDB > MAX_GAIN_DB) {
+    gainDB = MAX_GAIN_DB;
+  }
+  bool allOk = true;
+  for (int ch = 0; ch < CHANNELS_PER_DEV; ch++) {
+    if (!setChannelGain(devIndex, ch, gainDB)) {
+      allOk = false;
+    }
+  }
+  return allOk;
+}
+
+void TLV320ADC5140::updateCachedPGAGain(uint8_t gainDB) {
+  if (gainDB > MAX_GAIN_DB) {
+    gainDB = MAX_GAIN_DB;
+  }
+  currentGainDB = gainDB;
+  LOG_DBG("TLV320ADC5140: Set all PGA gains to %u dB", gainDB);
+}
+
 bool TLV320ADC5140::setPGAGain(uint8_t gainDB) {
   if (gainDB > MAX_GAIN_DB) {
     gainDB = MAX_GAIN_DB;
   }
   bool allOk = true;
   for (int dev = 0; dev < NUM_DEVICES; dev++) {
-    for (int ch = 0; ch < CHANNELS_PER_DEV; ch++) {
-      if (!setChannelGain(dev, ch, gainDB)) {
-        allOk = false;
-      }
+    if (!setDevicePGAGain(dev, gainDB)) {
+      allOk = false;
     }
   }
   if (allOk) {
-    currentGainDB = gainDB;
-    LOG_DBG("TLV320ADC5140: Set all PGA gains to %u dB", gainDB);
+    updateCachedPGAGain(gainDB);
   }
   return allOk;
 }

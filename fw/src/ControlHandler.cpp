@@ -392,7 +392,7 @@ void ControlHandler::process() {
         } else if (gainDB > TLV320ADC5140::MAX_GAIN_DB) {
           gainDB = TLV320ADC5140::MAX_GAIN_DB;
         }
-        bool ok = TLV320ADC5140::setPGAGain(static_cast<uint8_t>(gainDB));
+        bool ok = OSDCapture::setPGAGain(static_cast<uint8_t>(gainDB));
         respStatus = ok ? 0 : -EIO;
       }
       break;

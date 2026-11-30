@@ -28,6 +28,7 @@ public:
   static void notifyRetune();
   static void setOSDSelect(OSDSelect sel);
   static OSDSelect getOSDSelect();
+  static bool setPGAGain(uint8_t gainDB);
 
   static void onDMABufferComplete(uint8_t halfIndex);
 

@@ -4,6 +4,7 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/dma.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/atomic.h>
 #include <stm32_ll_bus.h>
 #include <stm32_ll_dmamux.h>
 #include <stm32_ll_gpio.h>
@@ -81,6 +82,13 @@ constexpr uint32_t phaseFullWarmupHalves = 250u; // 500 ms full averaging window
 constexpr double phaseFastCohSqThresh = 0.04;    // |rho| >= 0.20 for fast lock
 constexpr double phaseSteadyCohSqThresh = 2.5e-4; // |rho| >= 0.016 after full warmup
 constexpr double phaseSlewAlpha = 0.05;          // Unit-circle angle slew per 2 ms half-buffer
+
+// DMA-synchronized per-sample PGA notch scaling parameters
+constexpr uint32_t halfDmaWords = static_cast<uint32_t>(OSDCapture::samplesPerHalf * OSDCapture::tdmSlotsPerSample);
+constexpr uint32_t totalDmaWords = 2u * halfDmaWords;
+// TLV320ADC5140 17.1-sample linear-phase decimation filter group delay at 96 ksps + ~1 sample TDM/SAI FIFO pipeline
+constexpr int32_t adcLinearPhaseDelaySamples = 18;
+constexpr int32_t minPgaRampSamples = 2; // Matches ~1.5-sample linear-phase step transition
 
 struct ComplexD {
   double re = 0.0;
@@ -193,8 +201,20 @@ volatile float lastClockErrPpm = 0.0f;
 volatile float lastPhaseAlignDeg = 0.0f;
 volatile float lastPhaseCoherence = 0.0f;
 
+K_SEM_DEFINE(pgaDoneSem, 0, 1);
+atomic_t pendingManualPga = ATOMIC_INIT(-1);
+volatile bool pendingManualPgaOk = false;
+uint8_t activeProcessHalfIndex = 0u;
+
 // Double-precision DSP state owned exclusively by pumpThread (no 64-bit cross-thread tearing)
 struct DSPState {
+  struct PgaScaleSchedule {
+    int32_t delaySamples = 0;
+    int32_t stepsLeft = 0;
+    double stepScaleD = 1.0;
+    float stepScaleF = 1.0f;
+  };
+
   uint32_t appliedOffsetHz = 12000u;
   double nominalOmega1 = (twoPiVal * 12000.0) / sampleRateD;
   double clkRatioErr = 0.0;
@@ -222,6 +242,8 @@ struct DSPState {
   ComplexF n1H2Neg{};
 
   int32_t lastAppliedPgaDB = -1;
+  PgaScaleSchedule pgaSched0{};
+  PgaScaleSchedule pgaSched1{};
 
   double alignCos = 1.0;
   double alignSin = 0.0;
@@ -250,19 +272,27 @@ void scaleComplexF(ComplexF& st, float s) {
   st.im *= s;
 }
 
-void scaleNotchesForPgaChange(int32_t deltaPgaDB) {
-  double scaleD = std::pow(10.0, static_cast<double>(deltaPgaDB) / 20.0);
-  float scaleF = static_cast<float>(scaleD);
+void scaleOsd0Notches(double scaleD, float scaleF) {
   scaleComplexD(dsp.n0Pos1, scaleD);
   scaleComplexD(dsp.n0Pos2, scaleD);
-  scaleComplexD(dsp.n1Neg1, scaleD);
-  scaleComplexD(dsp.n1Neg2, scaleD);
   scaleComplexF(dsp.n0Neg, scaleF);
   scaleComplexF(dsp.n0H2Pos, scaleF);
   scaleComplexF(dsp.n0H2Neg, scaleF);
+}
+
+void scaleOsd1Notches(double scaleD, float scaleF) {
+  scaleComplexD(dsp.n1Neg1, scaleD);
+  scaleComplexD(dsp.n1Neg2, scaleD);
   scaleComplexF(dsp.n1Pos, scaleF);
   scaleComplexF(dsp.n1H2Pos, scaleF);
   scaleComplexF(dsp.n1H2Neg, scaleF);
+}
+
+void scaleNotchesForPgaChange(int32_t deltaPgaDB) {
+  double scaleD = std::pow(10.0, static_cast<double>(deltaPgaDB) / 20.0);
+  float scaleF = static_cast<float>(scaleD);
+  scaleOsd0Notches(scaleD, scaleF);
+  scaleOsd1Notches(scaleD, scaleF);
   dsp.fllPrevValid = false;
 }
 
@@ -277,6 +307,8 @@ void resetNotchAndPhaseState() {
   dsp.n1Pos = {};
   dsp.n1H2Pos = {};
   dsp.n1H2Neg = {};
+  dsp.pgaSched0 = {};
+  dsp.pgaSched1 = {};
 
   dsp.fllPrevValid = false;
   dsp.phaseCorrRe = 0.0;
@@ -284,6 +316,75 @@ void resetNotchAndPhaseState() {
   dsp.phaseP0Avg = 0.0;
   dsp.phaseP1Avg = 0.0;
   dsp.phaseWarmupHalves = 0u;
+}
+
+int32_t readDmaSampleInNextHalf(uint8_t completedHalfIndex) {
+  const struct device* dmamuxDev = DEVICE_DT_GET(DT_NODELABEL(dmamux1));
+  struct dma_status stat = {};
+  if (dma_get_status(dmamuxDev, dmamuxSai2BChannel, &stat) != 0) {
+    return 0;
+  }
+  // On STM32, dma_status::pending_length holds NDTR (32-bit TDM word transfers remaining, 1..totalDmaWords)
+  uint32_t ndtr = std::clamp<uint32_t>(stat.pending_length, 1u, totalDmaWords);
+  uint32_t totalWritten = (totalDmaWords - ndtr) % totalDmaWords;
+  uint8_t curDmaHalf = (totalWritten >= halfDmaWords) ? 1u : 0u;
+  int32_t sampleInHalf = static_cast<int32_t>((totalWritten % halfDmaWords) / OSDCapture::tdmSlotsPerSample);
+  uint8_t nextHalf = static_cast<uint8_t>(1u - completedHalfIndex);
+  return (curDmaHalf == nextHalf) ? sampleInHalf : (static_cast<int32_t>(OSDCapture::samplesPerHalf) + sampleInHalf);
+}
+
+void scheduleDevicePgaScale(DSPState::PgaScaleSchedule& sched,
+                            bool isOsd0,
+                            int32_t deltaPgaDB,
+                            int32_t sStart,
+                            int32_t sEnd) {
+  if (sched.stepsLeft > 0) {
+    double remD = std::pow(sched.stepScaleD, static_cast<double>(sched.stepsLeft));
+    float remF = static_cast<float>(remD);
+    if (isOsd0) {
+      scaleOsd0Notches(remD, remF);
+    } else {
+      scaleOsd1Notches(remD, remF);
+    }
+  }
+  if (dsp.appliedOffsetHz == 0u || deltaPgaDB == 0) {
+    sched = {};
+    return;
+  }
+  int32_t startSample = std::max<int32_t>(0, sStart + adcLinearPhaseDelaySamples);
+  int32_t span = std::max<int32_t>(minPgaRampSamples, (sEnd - sStart) + 1);
+  double stepD = std::pow(10.0, static_cast<double>(deltaPgaDB) / (20.0 * static_cast<double>(span)));
+  sched.delaySamples = startSample;
+  sched.stepsLeft = span;
+  sched.stepScaleD = stepD;
+  sched.stepScaleF = static_cast<float>(stepD);
+}
+
+bool applyPGAGainTimed(uint8_t gainDB, uint8_t completedHalfIndex) {
+  if (gainDB > TLV320ADC5140::MAX_GAIN_DB) {
+    gainDB = TLV320ADC5140::MAX_GAIN_DB;
+  }
+  int32_t oldPga = static_cast<int32_t>(TLV320ADC5140::getPGAGain());
+  if (static_cast<int32_t>(gainDB) == oldPga) {
+    dsp.lastAppliedPgaDB = oldPga;
+    return true;
+  }
+
+  int32_t s0Start = readDmaSampleInNextHalf(completedHalfIndex);
+  bool ok0 = TLV320ADC5140::setDevicePGAGain(0, gainDB);
+  int32_t s0End = readDmaSampleInNextHalf(completedHalfIndex);
+  int32_t s1Start = s0End;
+  bool ok1 = TLV320ADC5140::setDevicePGAGain(1, gainDB);
+  int32_t s1End = readDmaSampleInNextHalf(completedHalfIndex);
+
+  if (ok0 && ok1) {
+    TLV320ADC5140::updateCachedPGAGain(gainDB);
+    int32_t deltaPgaDB = static_cast<int32_t>(gainDB) - oldPga;
+    dsp.lastAppliedPgaDB = static_cast<int32_t>(gainDB);
+    scheduleDevicePgaScale(dsp.pgaSched0, true, deltaPgaDB, s0Start, s0End);
+    scheduleDevicePgaScale(dsp.pgaSched1, false, deltaPgaDB, s1Start, s1End);
+  }
+  return ok0 && ok1;
 }
 } // namespace
 
@@ -506,6 +607,7 @@ void OSDCapture::start() {
 
 void OSDCapture::stop() {
   streamingActive = false;
+  k_sem_give(&pgaDoneSem);
   LOG_INF("OSD Audio Stream STOPPED.");
 }
 
@@ -534,6 +636,30 @@ OSDCapture::OSDSelect OSDCapture::getOSDSelect() {
   return currentOSDSelect;
 }
 
+bool OSDCapture::setPGAGain(uint8_t gainDB) {
+  if (gainDB > TLV320ADC5140::MAX_GAIN_DB) {
+    gainDB = TLV320ADC5140::MAX_GAIN_DB;
+  }
+  if (k_current_get() == &osdThreadData) {
+    if (streamingActive) {
+      return applyPGAGainTimed(gainDB, activeProcessHalfIndex);
+    }
+    return TLV320ADC5140::setPGAGain(gainDB);
+  }
+  if (!streamingActive) {
+    return TLV320ADC5140::setPGAGain(gainDB);
+  }
+
+  k_sem_reset(&pgaDoneSem);
+  atomic_val_t targetVal = static_cast<atomic_val_t>(gainDB);
+  atomic_set(&pendingManualPga, targetVal);
+  k_sem_take(&pgaDoneSem, K_MSEC(10));
+  if (atomic_cas(&pendingManualPga, targetVal, -1)) {
+    return TLV320ADC5140::setPGAGain(gainDB);
+  }
+  return pendingManualPgaOk;
+}
+
 void OSDCapture::onDMABufferComplete(uint8_t halfIndex) {
   ++dmaHalfCount;
   lastRawWord0 = osd0DmaBuf[halfIndex][0];
@@ -558,6 +684,7 @@ void OSDCapture::pumpThread(void*, void*, void*) {
 }
 
 void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) {
+  activeProcessHalfIndex = halfIndex;
   uint8_t* targetBuf = (currentSequence % 2u == 0u) ? usbBufferA : usbBufferB;
   IQPacketHeader* header = reinterpret_cast<IQPacketHeader*>(targetBuf);
   header->magic = IQPacketHeader::MAGIC;
@@ -599,6 +726,7 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
   dsp.lastAppliedPgaDB = curPgaDB;
 
   const bool offsetActive = (dsp.appliedOffsetHz > 0u);
+  bool pgaSteppedInHalf = false;
   int32_t maxPeak = 0;
   double locCos = dsp.rotCos;
   double locSin = dsp.rotSin;
@@ -682,6 +810,24 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
     float s1QF = 0.0f;
 
     if (offsetActive) {
+      if (dsp.pgaSched0.stepsLeft > 0) {
+        if (dsp.pgaSched0.delaySamples > 0) {
+          --dsp.pgaSched0.delaySamples;
+        } else {
+          scaleOsd0Notches(dsp.pgaSched0.stepScaleD, dsp.pgaSched0.stepScaleF);
+          --dsp.pgaSched0.stepsLeft;
+          pgaSteppedInHalf = true;
+        }
+      }
+      if (dsp.pgaSched1.stepsLeft > 0) {
+        if (dsp.pgaSched1.delaySamples > 0) {
+          --dsp.pgaSched1.delaySamples;
+        } else {
+          scaleOsd1Notches(dsp.pgaSched1.stepScaleD, dsp.pgaSched1.stepScaleF);
+          --dsp.pgaSched1.stepsLeft;
+        }
+      }
+
       double cos2 = locCos * locCos - locSin * locSin;
       double sin2 = 2.0 * locCos * locSin;
 
@@ -775,7 +921,7 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
   }
 
   // Update clock-ratio FLL from +2*offsetHz LO bleed tone in OSD0
-  if (offsetActive) {
+  if (offsetActive && !pgaSteppedInHalf) {
     double curMagSq = blkRe * blkRe + blkIm * blkIm;
     if (dsp.fllPrevValid &&
         curMagSq > fllMinBlkMagSq &&
@@ -856,9 +1002,6 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
 
   header->finalize();
 
-  lastPeakSample = maxPeak;
-  AGCManager::processReflex(maxPeak);
-
   if (USBManager::isHostConfigured()) {
     int err = USBManager::submitStreamPacket(targetBuf, packetSize);
     if (err != 0) {
@@ -867,6 +1010,15 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
     } else {
       ++usbTxOkCount;
     }
+  }
+
+  lastPeakSample = maxPeak;
+  AGCManager::processReflex(maxPeak);
+
+  atomic_val_t reqManualPga = atomic_set(&pendingManualPga, -1);
+  if (reqManualPga >= 0) {
+    pendingManualPgaOk = applyPGAGainTimed(static_cast<uint8_t>(reqManualPga), halfIndex);
+    k_sem_give(&pgaDoneSem);
   }
 }
 

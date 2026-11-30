@@ -44,10 +44,16 @@ constexpr float slowMaxReleaseDBPerSec = 2.0f;
 constexpr float slowMaxReleaseDBPerHalf = slowMaxReleaseDBPerSec / agcUpdateRateHz;
 constexpr uint32_t slowHangHalves = static_cast<uint32_t>(1.500f * agcUpdateRateHz);
 
+// Gentle upward ramp when engaging RF AGC from MANUAL mode
+constexpr float engageMaxReleaseDBPerSec = 4.0f;
+constexpr float engageMaxReleaseDBPerHalf = engageMaxReleaseDBPerSec / agcUpdateRateHz;
+constexpr uint32_t engageInitialHangHalves = static_cast<uint32_t>(0.150f * agcUpdateRateHz);
+
 /* Internal Gain State (in dB) */
 float virtualGainDB = 0.0f;
 float lastPeakDB = -100.0f;
 uint32_t hangHalvesRemaining = 0u;
+bool engageRampActive = false;
 
 } // namespace
 
@@ -57,6 +63,7 @@ void AGCManager::init() {
   currentAttenDB = 0;
   virtualGainDB = 0.0f;
   hangHalvesRemaining = 0u;
+  engageRampActive = false;
 }
 
 void AGCManager::setMode(Mode mode) {
@@ -64,8 +71,14 @@ void AGCManager::setMode(Mode mode) {
     virtualGainDB = static_cast<float>(TLV320ADC5140::getPGAGain()) -
                     static_cast<float>(FrontEndDriver::getAttenuation());
     virtualGainDB = std::clamp(virtualGainDB, minNetGainDB, maxNetGainDB);
+    engageRampActive = true;
+    hangHalvesRemaining = engageInitialHangHalves;
+  } else if (mode == Mode::MANUAL) {
+    engageRampActive = false;
+    hangHalvesRemaining = 0u;
+  } else {
+    hangHalvesRemaining = 0u;
   }
-  hangHalvesRemaining = 0u;
   currentMode = mode;
   LOG_INF("AGC: Mode set to %d", static_cast<int>(mode));
 }
@@ -97,14 +110,20 @@ void AGCManager::processReflex(int32_t peakValue) {
   if (peakDB > attackThreshDB) {
     virtualGainDB -= (peakDB - attackThreshDB) * attackStepGain;
     hangHalvesRemaining = hangDuration;
+    engageRampActive = false;
   } else if (peakDB > releaseThreshDB) {
     // Inside [-12, -6] dBFS deadband: hold gain steady and refresh hang timer
     hangHalvesRemaining = hangDuration;
+    engageRampActive = false;
   } else if (hangHalvesRemaining > 0u) {
     --hangHalvesRemaining;
   } else {
-    float releaseStep = std::min((releaseThreshDB - peakDB) * decayGain, maxReleaseStep);
+    float effectiveMaxRelease = engageRampActive ? std::min(maxReleaseStep, engageMaxReleaseDBPerHalf) : maxReleaseStep;
+    float releaseStep = std::min((releaseThreshDB - peakDB) * decayGain, effectiveMaxRelease);
     virtualGainDB += releaseStep;
+    if (virtualGainDB >= maxNetGainDB) {
+      engageRampActive = false;
+    }
   }
 
   /* 4. Clamp to hardware limits ([-45 dB atten .. +42 dB PGA]) */
@@ -147,7 +166,7 @@ void AGCManager::applyHardwareGain() {
     FrontEndDriver::setAttenuation(currentAttenDB);
   }
   if (currentPGACode != static_cast<int32_t>(TLV320ADC5140::getPGAGain())) {
-    TLV320ADC5140::setPGAGain(static_cast<uint8_t>(currentPGACode));
+    OSDCapture::setPGAGain(static_cast<uint8_t>(currentPGACode));
   }
 }
 
