@@ -36,7 +36,7 @@ local Button = require("ui.Button")
 local Slider = require("ui.Slider")
 local FrequencyDisplay = require("ui.FrequencyDisplay")
 local Label = require("ui.Label")
-local Waterfall = require("ui.Waterfall")
+local River = require("ui.River")
 local Spectrum = require("ui.Spectrum")
 local RiverView = require("ui.RiverView")
 local FrequencyRuler = require("ui.FrequencyRuler")
@@ -46,7 +46,7 @@ local GutterLeft = require("ui.GutterLeft")
 _G.lowestFreq = 100.0e3
 _G.highestFreq = 30.0e6
 _G.sampleRate = 96.0e3
-local usableSpan = _G.sampleRate * (300.0 / 384.0)
+local usableSpan = _G.sampleRate * (75.0 / 96.0)
 local halfBand = usableSpan * 0.5
 _G.lastSpectrumData = {}
 local frameCount = 0
@@ -520,7 +520,7 @@ function init()
    local hostTarget = _G.connectHost or "auto"
    if hw.connect(hostTarget, 5000, 5001) then 
       Hardware.enableHardware() 
-      Hardware.enableWaterfall()
+      Hardware.enableRiver()
       AppController.markAllDirty()
    else
       Hardware.disableHardware()
@@ -528,12 +528,12 @@ function init()
    refreshDiagSnapshots(true)
    
    if audio.isInitialized() then audio.start() end
-   local riverEngine = _G.river or _G.waterfall
+   local riverEngine = _G.river
    if riverEngine and riverEngine.init then
       riverEngine.init(1024, 1800)
-      riverEngine.setRange(Model.waterfall.minDB:get(), Model.waterfall.maxDB:get())
-      if _G.colormaps and _G.colormaps[Model.waterfall.colormap:get()] then 
-         riverEngine.setColormapData(_G.colormaps[Model.waterfall.colormap:get()]) 
+      riverEngine.setRange(Model.river.minDB:get(), Model.river.maxDB:get())
+      if _G.colormaps and _G.colormaps[Model.river.colormap:get()] then 
+         riverEngine.setColormapData(_G.colormaps[Model.river.colormap:get()]) 
       end
    end
 
@@ -549,7 +549,7 @@ function init()
       autoMode, autoBw, autoLabel, autoCaller = RiverView:getAutoSignalDef(initialVFO)
    else
       autoMode = (initialVFO >= 8.0e6) and "USB" or "LSB"
-      autoBw = 2800
+      autoBw = 3500
       autoLabel = autoMode
       autoCaller = nil
    end
@@ -569,7 +569,7 @@ function init()
             index = 1,
             mode = autoMode or Model.rx.selectedMode:get() or "USB",
             carrierFreq = initialVFO,
-            bandwidth = autoBw or 2800,
+            bandwidth = autoBw or 3500,
             label = autoLabel or "CQ",
             caller = autoCaller
          }
@@ -685,7 +685,7 @@ function init()
          _G.rx.setModeId(modeId)
       end
 
-      local bw = activeBox.bandwidth or 2800
+      local bw = activeBox.bandwidth or 3500
       local center = 0.0
       if mode == "USB" then
          center = bw * 0.5
@@ -966,7 +966,7 @@ function init()
          local ok = hw and hw.reconnect and hw.reconnect() or false
          if ok then
             Hardware.enableHardware()
-            Hardware.enableWaterfall()
+            Hardware.enableRiver()
             AppController.markAllDirty()
          else
             Hardware.disableHardware()
@@ -1287,7 +1287,7 @@ function update(dt)
       if _G.frameCount % 10 == 0 then AppController.pollState() end
    end
 
-   local riverEngine = _G.river or _G.waterfall
+   local riverEngine = _G.river
    local stepDt = dt or (1.0 / 60.0)
    if stepDt > 0.2 then stepDt = 0.2 end
    spectrumTimer = spectrumTimer + stepDt

@@ -49,11 +49,11 @@
     rfAttenDb           -- RF attenuator in dB
 
   Display:
-    waterfallBins       -- FFT bins (256, 512, 1024, 2048)
-    waterfallRows       -- Waterfall history rows
+    riverBins           -- FFT bins (256, 512, 1024, 2048)
+    riverRows           -- River history rows
     colormap            -- Colormap: "viridis", "plasma", "inferno", "green", "blue"
-    wfMinDB             -- Waterfall floor in dB
-    wfMaxDB             -- Waterfall ceiling in dB
+    wfMinDB             -- River floor in dB
+    wfMaxDB             -- River ceiling in dB
     spectrumEmaAlpha    -- Spectrum smoothing (0.0-1.0)
 
   Window:

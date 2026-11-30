@@ -97,23 +97,23 @@ function Spectrum:calcMetrics()
 end
 
 function Spectrum:getHzPerPx()
-  local zoom = Model.waterfall.zoom:get() or 1.0
-  local span = (_G.sampleRate or 384000) / zoom
+  local zoom = Model.river.zoom:get() or 1.0
+  local span = (_G.sampleRate or 96000) / zoom
   return span / math.max(1, self.props.w or 1)
 end
 
 function Spectrum:getFreqAtPx(px)
   local w = math.max(1, self.props.w or 1)
-  local zoom = Model.waterfall.zoom:get() or 1.0
-  local span = (_G.sampleRate or 384000) / zoom
+  local zoom = Model.river.zoom:get() or 1.0
+  local span = (_G.sampleRate or 96000) / zoom
   local center = Model.spectrumCenterFreq:peek()
   return center + (px / w - 0.5) * span
 end
 
 function Spectrum:getPxAtFreq(freq)
   local w = math.max(1, self.props.w or 1)
-  local zoom = Model.waterfall.zoom:get() or 1.0
-  local span = (_G.sampleRate or 384000) / zoom
+  local zoom = Model.river.zoom:get() or 1.0
+  local span = (_G.sampleRate or 96000) / zoom
   local center = Model.spectrumCenterFreq:peek()
   return (w / 2) + ((freq - center) / span) * w
 end
@@ -121,8 +121,8 @@ end
 function Spectrum:updateKids()
   local boxes = Model.signalBoxes:get() or {}
   local w, h = self.props.w or 0, self.props.h or 0
-  local zoom = Model.waterfall.zoom:get() or 1.0
-  local span = (_G.sampleRate or 384000) / zoom
+  local zoom = Model.river.zoom:get() or 1.0
+  local span = (_G.sampleRate or 96000) / zoom
 
   -- Ensure we have one widget per model box
   for i, box in ipairs(boxes) do
@@ -175,8 +175,8 @@ function Spectrum:drawSelf(spectrumData)
   -- Local 0,0
   Hardware.renderSpectrum(data or {}, 0, 0, w, h)
 
-  local zoom = Model.waterfall.zoom:get() or 1.0
-  local span = (_G.sampleRate or 384000) / zoom
+  local zoom = Model.river.zoom:get() or 1.0
+  local span = (_G.sampleRate or 96000) / zoom
 
   self.gl:draw("spec-legend", 10, 10, 100, 45, self.lwc, string.format("%.1f kHz/div", span / 10000), "20 dB/div")
 end

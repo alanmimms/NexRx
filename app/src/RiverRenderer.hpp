@@ -44,7 +44,7 @@ public:
   void addRow(const float* data, int count);
 
   /**
-   * @brief Shift the entire waterfall horizontally (frequency bins)
+   * @brief Shift the entire river horizontally (frequency bins)
    * @param bins Number of bins to shift
    */
   void horizontalShift(int bins);
@@ -87,7 +87,7 @@ public:
                        float freqMinNorm = 0.0f, float freqMaxNorm = 1.0f);
 
   /**
-   * @brief Legacy horizontal waterfall rendering
+   * @brief Legacy horizontal river rendering
    */
   void render(float x, float y, float w, float h, float zoom = 1.0f, float center = 0.5f);
 

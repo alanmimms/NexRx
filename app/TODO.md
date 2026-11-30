@@ -4,11 +4,11 @@
   things like font path using proper rules.
 
 # UI
-* Parameterize spectrum/waterfall rendering (grid, center lines, colors) via Lua and SetBox rules/tags instead of hard-coded C++ values.
+* Parameterize spectrum/river rendering (grid, center lines, colors) via Lua and SetBox rules/tags instead of hard-coded C++ values.
 
 ## How to do each use scenario
-* Show and change bandpass and notch filters on spectrum/waterfall.
-* Zoom in and out for waterfall/spectrum width.
+* Show and change bandpass and notch filters on spectrum/river.
+* Zoom in and out for river/spectrum width.
 * Show sideband rejection.
 * Create and change color schemes.
 * Move widgets around and set up layout rules.
@@ -22,9 +22,9 @@
   * For volume control -> MUTE.
   * S meter decay time and peaking behavior.
   * Add/change/delete SetBox associated with a UI item.
-* Zoom out to show more than +/-50kHz waterfall/spectrum.
+* Zoom out to show more than +/-50kHz river/spectrum.
   * Can timeshare or quick-shift tuning for QSDs somehow?
-* Can waterfall look much more like spectrum rotated out from 2d on screen into 3d?
+* Can river look much more like spectrum rotated out from 2d on screen into 3d?
 
 
 

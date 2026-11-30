@@ -244,7 +244,7 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
   };
   lua["rx"] = rxTable;
 
-  // 4. River / Spectral Renderer (river table, aliased to waterfall)
+  // 4. River / Spectral Renderer (river table)
   sol::table riverTable = lua.create_table();
   riverTable["init"] = [engine](int b, int r) { return engine->getRiver().init(b, r); };
   riverTable["setRange"] = [engine](float minVal, float maxVal) { engine->getRiver().setRange(minVal, maxVal); };
@@ -314,7 +314,6 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
     engine->getRiver().shiftFrequency(deltaHz, sampleRate.value_or(static_cast<float>(DSPEngine::inputSampleRate)));
   };
   lua["river"] = riverTable;
-  lua["waterfall"] = riverTable;
 
   // 5. Audio Control (audio table)
   sol::table audioTable = lua.create_table();

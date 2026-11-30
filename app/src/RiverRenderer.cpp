@@ -253,7 +253,7 @@ void RiverRenderer::render(float x, float y, float w, float h, float zoom, float
     return;
   }
 
-  // Legacy waterfall rendering: render River flipped horizontally/vertically for compatibility
+  // Legacy river rendering: render River flipped horizontally/vertically for compatibility
   renderRiver(x, y, w, h, 1.0f / zoom, 0.0f, 0.0f, 1.0f);
 }
 

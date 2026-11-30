@@ -106,7 +106,7 @@ rule { id = "id-audio", tags = {"id.id-audio", "widget.AudioUtilsFrame"}, apply 
 
 rule { id = "id-spec", tags = {"id.id-spec", "widget.Spectrum"}, apply = { stick = "TLBR", flexH = 1.0, minH = 150 } }
 
-rule { id = "id-wf", tags = {"id.id-wf", "widget.Waterfall"}, apply = { stick = "TLBR", flexH = 1.0, minH = 200 } }
+rule { id = "id-wf", tags = {"id.id-wf", "widget.River"}, apply = { stick = "TLBR", flexH = 1.0, minH = 200 } }
 
 -- =============================================================================
 -- The River Workspace

@@ -6,7 +6,7 @@ NexRx utilizes a **Digital-First** architecture where application state, UI layo
 
 ## 2. Core Principles
 
-* **Everything is a Widget**: Every visible element (text, waterfalls, buttons) is a widget responding to the same tag-based lifecycle.
+* **Everything is a Widget**: Every visible element (text, rivers, buttons) is a widget responding to the same tag-based lifecycle.
 * **Behavior via Rules**: Styling and event handling are declared in SetBoxes, not hardcoded in Lua.
 * **Reactive Synchronicity**: UI properties are **Reactive Observables**. A change in a SetBox property triggers an immediate topological reflow of the UI.
 * **Live-Round-Trip**: The UI can be manipulated graphically (Design Mode) to update SetBox properties, which are then serialized back to Lua files.
@@ -17,7 +17,7 @@ Tags are namespaced strings representing the current environment. The **Active T
 
 | Namespace | Source | Examples |
 | --- | --- | --- |
-| `widget.` | Widget Identity | `widget.VfoA`, `widget.Waterfall` |
+| `widget.` | Widget Identity | `widget.VfoA`, `widget.River` |
 | `state.` | App/Hardware State | `state.Mode-USB`, `state.Hardware-Twin` |
 | `input.` | Held Inputs | `input.SHIFT`, `input.MouseLEFT` |
 | `event.` | Transient Events | `event.MouseDown-LEFT`, `event.KeyDown-H` |
@@ -55,7 +55,7 @@ The rule with the highest total score (sum of tag priorities) determines the pro
 Properties are not static values; they are **Computeds** in the Reactive Property System.
 
 * **Lazy Evaluation**: Properties are only re-calculated when a dependency (like a changed SetBox value) is updated.
-* **Topological Updates**: If the `layout.SidebarWidth` changes, all dependent widgets (VFOs, Waterfalls) reflow in the correct order to prevent visual "glitches".
+* **Topological Updates**: If the `layout.SidebarWidth` changes, all dependent widgets (VFOs, Rivers) reflow in the correct order to prevent visual "glitches".
 
 ## 6. Layout via Attraction Forces
 

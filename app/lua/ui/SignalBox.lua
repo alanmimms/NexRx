@@ -64,7 +64,7 @@ function SignalBox:init(def)
   self.boxIndex = def.index or 1
   self.mode = def.mode or "USB"
   self.carrierFreq = def.carrierFreq or 14.074e6
-  self.bandwidth = def.bandwidth or 2800
+  self.bandwidth = def.bandwidth or 3500
 
   self.callerCallsign = def.caller
   self.respondentCallsign = def.respondent
@@ -383,7 +383,7 @@ function SignalBox:onEvent(event)
         self.dragMode = "move"
       end
 
-      local bw = self.bandwidth or 2800
+      local bw = self.bandwidth or 3500
       local cFreq = self.carrierFreq or 14.074e6
       local lowFreq, highFreq
       if self.mode == "USB" then

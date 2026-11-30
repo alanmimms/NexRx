@@ -13,7 +13,7 @@ local Model = require("Model")
 local FrequencyRuler = Widget.mkType("FrequencyRuler", Widget)
 
 local function getUsablePassband()
-  local span = (_G.sampleRate or 384e3) * (300.0 / 384.0)
+  local span = (_G.sampleRate or 96e3) * (75.0 / 96.0)
   return span, span * 0.5
 end
 
@@ -44,8 +44,8 @@ function FrequencyRuler:init(def)
   self.bandMenuOpen = false
   self.tuneInputText = ""
   self.tuneInputActive = false
-  self.bandList = { "160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m" }
-  if (_G.sampleRate or 384e3) <= 100e3 then
+  self.bandList = { "160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m" }
+  if (_G.sampleRate or 96e3) <= 100e3 then
     self.zoomPresets = {
       { label = "75k", span = 75e3 },
       { label = "50k", span = 50e3 },
@@ -332,14 +332,14 @@ function FrequencyRuler:drawSelf()
       System.drawText(zp.label, zx + (zBtnW - ztw) / 2, zStartY + 3, 9, { 0.9, 0.95, 1.0, 0.95 })
     end
 
-    -- Section 4: Quick Action [Center 300k on VFO]
+    -- Section 4: Quick Action [Center 75k on VFO]
     local actionY = zStartY + zBtnH + 7
     local actW = menuW - 16
     local actH = 20
     local actX = menuX + 8
     System.drawRect(actX, actionY, actW, actH, { 0.15, 0.25, 0.4, 0.85 })
     System.drawRectLines(actX, actionY, actW, actH, 1.0, { 0.3, 0.5, 0.75, 0.8 })
-    local actText = "Center 300k on VFO"
+    local actText = "Center 75k on VFO"
     local atw = System.measureText(actText, 10) or (#actText * 6)
     System.drawText(actText, actX + (actW - atw) / 2, actionY + 4, 10, { 0.85, 0.95, 1.0, 0.95 })
   end
@@ -459,7 +459,7 @@ function FrequencyRuler:onEvent(event)
               end
             end
 
-            -- Click inside [Center 300k on VFO]
+            -- Click inside [Center 75k on VFO]
             local actionY = zStartY + zBtnH + 7
             local actW = menuW - 16
             local actH = 20

@@ -43,13 +43,13 @@ ensureBaseDefaults()
 
 -- Captured original tables if they exist
 local RealSystem = _G.__RealSystem or _G.System
-local RealWaterfall = _G.__RealWaterfall or _G.waterfall
+local RealRiver = _G.__RealRiver or _G.river
 
 if not _G.__RealSystem and RealSystem then
   _G.__RealSystem = RealSystem
 end
-if not _G.__RealWaterfall and RealWaterfall then
-  _G.__RealWaterfall = RealWaterfall
+if not _G.__RealRiver and RealRiver then
+  _G.__RealRiver = RealRiver
 end
 
 -- System Wrapper to handle localized drawing
@@ -93,11 +93,11 @@ local sysMT = {
 setmetatable(SystemWrapper, sysMT)
 _G.System = SystemWrapper
 
--- Waterfall Wrapper
-local WaterfallWrapper = {}
+-- River Wrapper
+local RiverWrapper = {}
 local wfMT = {
   __index = function(_, key)
-    local orig = RealWaterfall and RealWaterfall[key]
+    local orig = RealRiver and RealRiver[key]
     if type(orig) ~= "function" then
       return function() end
     end
@@ -115,8 +115,8 @@ local wfMT = {
     end
   end
 }
-setmetatable(WaterfallWrapper, wfMT)
-_G.waterfall = WaterfallWrapper
+setmetatable(RiverWrapper, wfMT)
+_G.river = RiverWrapper
 
 function Widget.newID()
   widgetN = widgetN + 1

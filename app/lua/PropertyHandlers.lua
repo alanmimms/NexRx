@@ -59,7 +59,7 @@ handlers.mode = function(value)
 end
 
 -- =============================================================================
--- Waterfall/Display Handlers
+-- River/Display Handlers
 -- =============================================================================
 
 handlers.colormap = function(value)
@@ -74,10 +74,10 @@ handlers.colormap = function(value)
     local colormapName = colormapMap[value] or "viridis"
 
     -- Use Lua-defined colormaps if available
-    if colormaps and colormaps[colormapName] and waterfall and waterfall.setColormapData then
-        waterfall.setColormapData(colormaps[colormapName])
-    elseif waterfall and waterfall.setColormap then
-        waterfall.setColormap(colormapName)
+    if colormaps and colormaps[colormapName] and river and river.setColormapData then
+        river.setColormapData(colormaps[colormapName])
+    elseif river and river.setColormap then
+        river.setColormap(colormapName)
     end
 end
 

@@ -13,7 +13,7 @@ _G.Hardware = Hardware
 -- ============================================================================
 
 local hwEnabled = false
-local waterfallEnabled = false
+local riverEnabled = false
 
 -- Command deduplication state
 local lastSent = {}
@@ -171,23 +171,23 @@ function Hardware.getState()
 end
 
 -- ============================================================================
--- Waterfall / UI Support
+-- River / UI Support
 -- ============================================================================
 
-function Hardware.updateWaterfall(data)
-    if waterfall and waterfall.addRow then
-        waterfall.addRow(data)
+function Hardware.updateRiver(data)
+    if river and river.addRow then
+        river.addRow(data)
     end
 end
 
-function Hardware.renderWaterfall(x, y, w, h, zoom, center)
-    if waterfall and waterfall.render then
-        waterfall.render(x, y, w, h, zoom or 1.0, center or 0.5)
+function Hardware.renderRiver(x, y, w, h, zoom, center)
+    if river and river.render then
+        river.render(x, y, w, h, zoom or 1.0, center or 0.5)
     end
 end
 
 function Hardware.renderSpectrum(data, x, y, w, h)
-    if waterfall and waterfall.renderSpectrum then
+    if river and river.renderSpectrum then
         if not data or #data == 0 then
             if not hwEnabled then
                 -- Only generate dummy spectrum if hardware is NOT enabled
@@ -198,7 +198,7 @@ function Hardware.renderSpectrum(data, x, y, w, h)
                 return
             end
         end
-        waterfall.renderSpectrum(data, x, y, w, h)
+        river.renderSpectrum(data, x, y, w, h)
     end
 end
 
@@ -211,11 +211,11 @@ function Hardware.enableHardware()
     hwEnabled = true
 end
 function Hardware.disableHardware() hwEnabled = false end
-function Hardware.enableWaterfall() waterfallEnabled = true end
-function Hardware.disableWaterfall() waterfallEnabled = false end
+function Hardware.enableRiver() riverEnabled = true end
+function Hardware.disableRiver() riverEnabled = false end
 
 function Hardware.isHardwareEnabled() return hwEnabled end
-function Hardware.isWaterfallEnabled() return waterfallEnabled end
+function Hardware.isRiverEnabled() return riverEnabled end
 
 function Hardware.setVFO(freqHz)
     if rx and rx.setVFO then rx.setVFO(freqHz) end

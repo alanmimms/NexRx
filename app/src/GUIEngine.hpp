@@ -39,7 +39,6 @@ public:
   DSPEngine& getDSP() { return dsp; }
   AudioEngine& getAudio() { return audio; }
   RiverRenderer& getRiver() { return river; }
-  RiverRenderer& getWaterfall() { return river; }
   nexrx::TwinConn& getTwinConn() { return twinHost; }
 
   struct StreamMetrics {
