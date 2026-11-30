@@ -84,9 +84,9 @@ rule {
     priority = 50,
     apply = {
         -- Radio settings
-        vfoA = 14.200e6,
+        vfoA = 14.074e6,
         vfoB = 7.050e6,
-        defaultFrequency = 14.200e6,
+        defaultFrequency = 14.074e6,
         defaultMode = "USB",
 
         -- Display settings

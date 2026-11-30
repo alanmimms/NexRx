@@ -9,6 +9,7 @@ local LiveTrace = require("ui.LiveTrace")
 local GutterLeft = require("ui.GutterLeft")
 local SMeter = require("ui.SMeter")
 local SignalBox = require("ui.SignalBox")
+local FrequencyDisplay = require("ui.FrequencyDisplay")
 local setbox = require("SetBox")
 local Model = require("Model")
 
@@ -1614,6 +1615,105 @@ function Tests.test_nfm_isg_and_4band_bpf_hpf_sync()
   assert_eq(14.215e6, capturedCommands.ISG.frequencyHz, "ISG command carries updated frequencyHz")
 end
 
+function Tests.test_frequency_display_no_double_char_input()
+  print("test_frequency_display_no_double_char_input")
+  local curVal = 14.074e6
+  local mockObs = {
+    get = function() return curVal end,
+    set = function(_, v) curVal = v end,
+  }
+  local fd = FrequencyDisplay({ id = "test-fd", valueObs = mockObs })
+  fd:layout(0, 0, 120, 26)
+
+  -- 1. Click to start editing, then send paired textInput + key events (matching GUIEngine.cpp)
+  fd:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 10, y = 10 })
+  assert_true(fd.editing, "FrequencyDisplay enters edit mode on left click")
+
+  local seq1 = {
+    { "1", "1" },
+    { "4", "4" },
+    { ".", "PERIOD" },
+    { "0", "0" },
+    { "7", "7" },
+    { "4", "4" },
+  }
+  for _, pair in ipairs(seq1) do
+    fd:onEvent({ type = "textInput", text = pair[1] })
+    fd:onEvent({ type = "key", key = pair[2], isDown = true })
+  end
+  assert_eq("14.074", fd.entryText, "paired textInput + key does not duplicate characters")
+
+  fd:onEvent({ type = "key", key = "ENTER", isDown = true })
+  assert_close(14074000, curVal, 1.0, "ENTER commits 14.074 MHz -> 14074000 Hz")
+  assert_true(not fd.editing, "ENTER exits edit mode")
+
+  -- 2. Start editing by typing a digit directly (textInput followed by same-frame key)
+  --    then finish with 'm' / 'M' and confirm the same-frame 'M' key is suppressed.
+  local seq2 = {
+    { "1", "1" },
+    { "4", "4" },
+    { ".", "PERIOD" },
+    { "0", "0" },
+    { "7", "7" },
+    { "0", "0" },
+  }
+  for _, pair in ipairs(seq2) do
+    fd:onEvent({ type = "textInput", text = pair[1] })
+    fd:onEvent({ type = "key", key = pair[2], isDown = true })
+  end
+  assert_eq("14.070", fd.entryText, "direct-type paired textInput + key does not duplicate first or later digits")
+
+  local mTextHandled = fd:onEvent({ type = "textInput", text = "m" })
+  assert_true(mTextHandled, "textInput 'm' handled")
+  assert_close(14070000, curVal, 1.0, "M commits 14.070 MHz -> 14070000 Hz")
+  assert_true(not fd.editing, "M exits edit mode")
+
+  local mKeyHandled = fd:onEvent({ type = "key", key = "M", isDown = true })
+  assert_true(mKeyHandled, "same-frame key 'M' is consumed without leaking")
+  assert_true(not fd.editing, "same-frame key 'M' does not re-enter edit mode")
+end
+
+function Tests.test_signalbox_drag_across_14074_live_hw_no_collapse()
+  print("test_signalbox_drag_across_14074_live_hw_no_collapse")
+  local halfSpan = 37500
+  local center = 14.074e6
+  local rv = RiverView({
+    freqMin = center - halfSpan,
+    freqMax = center + halfSpan,
+    centerFreq = center,
+    useTwinStimuli = false,
+    w = 800,
+    h = 450,
+  })
+  rv:layout(0, 0, 800, 450)
+
+  local box = rv:spawnSignalBox(14.084e6)
+  assert_eq("USB", box.mode, "initial live HW box mode at 14.084 MHz is USB")
+  assert_eq(2800, box.bandwidth, "initial live HW box bandwidth is 2800 Hz")
+  assert_eq("USB", box.label, "initial live HW box label is USB")
+
+  -- Begin dragging SignalBox body downward across 14.075 MHz and 14.074 MHz (bandpass center)
+  local startGy = box.props.y + box.props.h * 0.5
+  box:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 200, y = 10, gy = startGy })
+  assert_eq("move", box.dragMode, "move drag engaged")
+
+  local canvasH = 450 - 22
+  local hzPerPx = (halfSpan * 2) / canvasH
+  local totalDeltaHz = 20000 -- 14.084 MHz -> 14.064 MHz
+  local steps = 20
+  for step = 1, steps do
+    local dy = ((step / steps) * totalDeltaHz) / hzPerPx
+    box:onEvent({ type = "mouseMotion", x = 200, y = 10, gy = startGy + dy })
+    assert_eq("USB", box.mode, "dragging across 14.074 MHz keeps USB mode at step " .. tostring(step))
+    assert_eq(2800, box.bandwidth, "dragging across 14.074 MHz keeps 2800 Hz bandwidth at step " .. tostring(step))
+    assert_eq("USB", box.label, "dragging across 14.074 MHz keeps USB label at step " .. tostring(step))
+    assert_true(box.props.h > 10, "SignalBox height stays > 10 px across 14.074 MHz at step " .. tostring(step))
+  end
+
+  box:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 200, y = 10, gy = startGy + (totalDeltaHz / hzPerPx) })
+  assert_close(14.064e6, box.carrierFreq, 100.0, "box ends cleanly at 14.064 MHz")
+end
+
 -- =============================================================================
 -- Test Suite Runner
 -- =============================================================================
@@ -1665,6 +1765,8 @@ function Tests.runAll()
   Tests.test_14_2m_usb_mode_accuracy_after_15m_am()
   Tests.test_ctrl_z_y_undo_redo_and_100_depth_stack()
   Tests.test_nfm_isg_and_4band_bpf_hpf_sync()
+  Tests.test_frequency_display_no_double_char_input()
+  Tests.test_signalbox_drag_across_14074_live_hw_no_collapse()
 
   print(string.format("\nResults: %d passed, %d failed\n", passed, failed))
   return failed == 0

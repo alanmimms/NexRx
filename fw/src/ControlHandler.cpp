@@ -28,9 +28,9 @@ static double currentViewportMinHz = 14000000.0;
 static double currentViewportMaxHz = 14350000.0;
 static bool bandFourPhaseMode = false;
 static bool currentFourPhaseMode = false;
-static uint32_t currentVFOFreqHz = 14200000u;
+static uint32_t currentVFOFreqHz = 14074000u;
 static uint32_t currentVFOOffsetHz = 12000u;
-static double currentISGFreqHz = 14210000.0;
+static double currentISGFreqHz = 14070000.0;
 static bool currentISGEnabled = false;
 static int32_t currentAGCMode = static_cast<int32_t>(AGCManager::Mode::MANUAL);
 static int32_t currentTRMode = 0;
@@ -71,7 +71,11 @@ static int applyActiveClockModeAndTune() {
             currentISGEnabled ? 1 : 0);
   }
 
-  return Si5351Driver::setVFOFrequency(currentVFOFreqHz, currentVFOOffsetHz, currentFourPhaseMode);
+  int err = Si5351Driver::setVFOFrequency(currentVFOFreqHz, currentVFOOffsetHz, currentFourPhaseMode);
+  if (err == 0) {
+    OSDCapture::notifyRetune();
+  }
+  return err;
 }
 
 static void sendControlResponse(const ControlPacketHeader& reqHdr,
@@ -126,7 +130,7 @@ static void sendVersionResponse(const ControlPacketHeader& reqHdr) {
 }
 
 static void sendStateResponse(const ControlPacketHeader& reqHdr) {
-  uint8_t outBuf[512];
+  uint8_t outBuf[640];
   zcbor_state_t encState[4];
   zcbor_new_encode_state(encState, 4, outBuf, sizeof(outBuf), 1);
 
@@ -143,7 +147,7 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
   TLV320ADC5140::readStatus(1, &asiSts1);
   uint32_t adcAsiSts = (static_cast<uint32_t>(asiSts1) << 8) | asiSts0;
 
-  constexpr size_t stateFieldCount = 26u;
+  constexpr size_t stateFieldCount = 29u;
   zcbor_list_start_encode(encState, 2);
   zcbor_int32_put(encState, 0); // Status OK
   zcbor_map_start_encode(encState, stateFieldCount);
@@ -227,6 +231,15 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
 
   zcbor_tstr_put_lit(encState, "osdSel");
   zcbor_uint32_put(encState, static_cast<uint32_t>(capStats.osdSelect));
+
+  zcbor_tstr_put_lit(encState, "clkErrPpm");
+  zcbor_float64_put(encState, static_cast<double>(capStats.clockErrPpm));
+
+  zcbor_tstr_put_lit(encState, "osdPhaseDeg");
+  zcbor_float64_put(encState, static_cast<double>(capStats.phaseAlignDeg));
+
+  zcbor_tstr_put_lit(encState, "osdCoherence");
+  zcbor_float64_put(encState, static_cast<double>(capStats.phaseCoherence));
 
   zcbor_map_end_encode(encState, stateFieldCount);
   zcbor_list_end_encode(encState, 2);
@@ -413,6 +426,9 @@ void ControlHandler::process() {
           respStatus = applyActiveClockModeAndTune();
           if (respStatus == 0) {
             respStatus = Si5351Driver::setTestFrequency(isgHz, nullptr, true);
+            if (respStatus == 0) {
+              OSDCapture::notifyRetune();
+            }
           }
         } else {
           respStatus = Si5351Driver::setTestFrequency(isgHz, nullptr, false);
@@ -431,6 +447,9 @@ void ControlHandler::process() {
             if (currentISGFreqHz > 0.0) {
               uint32_t isgHz = static_cast<uint32_t>(std::lround(currentISGFreqHz));
               respStatus = Si5351Driver::setTestFrequency(isgHz, nullptr, true);
+              if (respStatus == 0) {
+                OSDCapture::notifyRetune();
+              }
             } else {
               respStatus = Si5351Driver::setTestGeneratorEnabled(true);
             }

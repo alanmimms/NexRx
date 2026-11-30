@@ -12,7 +12,7 @@ rule {
     priority = -100,
     apply = {
         ["rx.VFO.active"] = "A",
-        ["rx.VFO.A"] = 14.2e6,
+        ["rx.VFO.A"] = 14.074e6,
         ["rx.VFO.B"] = 7.1e6,
         ["rx.selectedMode"] = "USB",
         ["rx.selectedBand"] = "20m",
@@ -29,7 +29,7 @@ rule {
         ["filters.hpfBypass"] = false,
         ["filters.bpfIndex"] = 3,
         ["ISG.enabled"] = false,
-        ["ISG.frequencyHz"] = 14.210e6,
+        ["ISG.frequencyHz"] = 14.070e6,
         
         windowWidth = 1900,
         windowHeight = 850,

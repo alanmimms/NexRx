@@ -25,6 +25,7 @@ public:
   static void stop();
   static void setFourPhaseMode(bool fourPhase);
   static void setVFOOffsetHz(uint32_t offsetHz);
+  static void notifyRetune();
   static void setOSDSelect(OSDSelect sel);
   static OSDSelect getOSDSelect();
 
@@ -45,6 +46,9 @@ public:
     uint32_t sai2ASr;
     bool streaming;
     uint8_t osdSelect;
+    float clockErrPpm;
+    float phaseAlignDeg;
+    float phaseCoherence;
   };
 
   static uint32_t getOverrunCount();
@@ -70,14 +74,9 @@ private:
   static uint32_t totalOverruns;
   static bool streamingActive;
   static bool fourPhaseMode;
-  static uint32_t currentOffsetHz;
+  static volatile uint32_t targetOffsetHz;
+  static volatile bool retunePending;
   static OSDSelect currentOSDSelect;
-
-  // Phasor rotation state for +/- offset frequency shift
-  static float rotCos;
-  static float rotSin;
-  static float deltaCos;
-  static float deltaSin;
 };
 
 } // namespace nexrx

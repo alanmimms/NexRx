@@ -83,7 +83,7 @@ rule {
         bandName = "20m",
         bandStartHz = 14.0e6,
         bandEndHz = 14.35e6,
-        bandDefaultFreq = 14.2e6,
+        bandDefaultFreq = 14.074e6,
     }
 }
 

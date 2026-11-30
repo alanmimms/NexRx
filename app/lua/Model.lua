@@ -58,7 +58,7 @@ function Model.addSignalBox(freq, mode, bandwidth, ghost)
     end
     
     local newBox = R.observableObject({
-        frequency = freq or 14.2e6,
+        frequency = freq or 14.074e6,
         mode = mode or "USB",
         bandwidth = bandwidth or 4000,
         id = newId,
@@ -100,7 +100,7 @@ function Model.ensureSignalBox(idx)
         for i = #boxes + 1, idx do
             newList[i] = R.observableObject({
                 id = i,
-                frequency = 14.2e6,
+                frequency = 14.074e6,
                 mode = "USB",
                 bandwidth = 2800,
                 locked = false
@@ -143,7 +143,7 @@ Model.rx = {
             if box and box.frequency then return box.frequency end
             local ok, val = pcall(setbox.getNumber, "rx.VFO.activeValue")
             if ok and val ~= nil then return val end
-            return 14.2e6
+            return 14.074e6
         end)
     },
     
@@ -203,7 +203,7 @@ function Model.rx.VFO.activeValue:set(val) Model.set("rx.VFO.activeValue", val) 
 function Model.rx.selectedMode:set(val) Model.set("rx.selectedMode", val) end
 
 -- Spectrum center is an observable we can shift
-Model.spectrumCenterFreq = R.observable(14.2e6)
+Model.spectrumCenterFreq = R.observable(14.074e6)
 
 Model.filters = {
     hpfBypass = projection("filters.hpfBypass", Types.Bool, false),
@@ -212,7 +212,7 @@ Model.filters = {
 
 Model.ISG = {
     enabled = projection("ISG.enabled", Types.Bool, false),
-    frequencyHz = projection("ISG.frequencyHz", Types.Number, 14.210e6)
+    frequencyHz = projection("ISG.frequencyHz", Types.Number, 14.070e6)
 }
 
 Model.waterfall = {
@@ -286,6 +286,6 @@ function Model.roundFrequency(name, stepHz)
 end
 
 -- Initialize with one box
-Model.addSignalBox(14.2e6, "USB", 4000, false)
+Model.addSignalBox(14.074e6, "USB", 2800, false)
 
 return Model

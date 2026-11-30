@@ -2,6 +2,7 @@
 #include <zephyr/logging/log.h>
 #include <cmath>
 #include <algorithm>
+#include "OSDCapture.hpp"
 #include "TLV320ADC5140.hpp"
 #include "FrontEndDriver.hpp"
 
@@ -10,7 +11,6 @@ LOG_MODULE_DECLARE(nexrx_main, LOG_LEVEL_INF);
 namespace nexrx {
 
 AGCManager::Mode AGCManager::currentMode = Mode::MANUAL;
-float AGCManager::targetHeadroomDB = -15.0f;
 int32_t AGCManager::currentPGACode = 0;
 int32_t AGCManager::currentAttenDB = 0;
 
@@ -20,10 +20,34 @@ constexpr float minNetGainDB = -45.0f;
 constexpr float maxNetGainDB = 42.0f;
 constexpr float attenStepDB = 3.0f;
 constexpr float minGainUpdateStepDB = 1.0f;
+constexpr float fullScalePeakF = 8388607.0f;
+
+// RF AGC overload-protection window (deadband avoids +/-1 dB hunting on steady LO bleed)
+constexpr float agcUpdateRateHz =
+  static_cast<float>(OSDCapture::sampleRateHz) / static_cast<float>(OSDCapture::samplesPerHalf);
+constexpr float attackThreshDB = -6.0f;
+constexpr float releaseThreshDB = -12.0f;
+constexpr float attackStepGain = 0.5f;
+
+constexpr float fastDecayGain = 0.02f;
+constexpr float fastMaxReleaseDBPerSec = 20.0f;
+constexpr float fastMaxReleaseDBPerHalf = fastMaxReleaseDBPerSec / agcUpdateRateHz;
+constexpr uint32_t fastHangHalves = static_cast<uint32_t>(0.200f * agcUpdateRateHz);
+
+constexpr float medDecayGain = 0.005f;
+constexpr float medMaxReleaseDBPerSec = 6.0f;
+constexpr float medMaxReleaseDBPerHalf = medMaxReleaseDBPerSec / agcUpdateRateHz;
+constexpr uint32_t medHangHalves = static_cast<uint32_t>(0.500f * agcUpdateRateHz);
+
+constexpr float slowDecayGain = 0.001f;
+constexpr float slowMaxReleaseDBPerSec = 2.0f;
+constexpr float slowMaxReleaseDBPerHalf = slowMaxReleaseDBPerSec / agcUpdateRateHz;
+constexpr uint32_t slowHangHalves = static_cast<uint32_t>(1.500f * agcUpdateRateHz);
 
 /* Internal Gain State (in dB) */
 float virtualGainDB = 0.0f;
 float lastPeakDB = -100.0f;
+uint32_t hangHalvesRemaining = 0u;
 
 } // namespace
 
@@ -32,6 +56,7 @@ void AGCManager::init() {
   currentPGACode = 0;
   currentAttenDB = 0;
   virtualGainDB = 0.0f;
+  hangHalvesRemaining = 0u;
 }
 
 void AGCManager::setMode(Mode mode) {
@@ -40,6 +65,7 @@ void AGCManager::setMode(Mode mode) {
                     static_cast<float>(FrontEndDriver::getAttenuation());
     virtualGainDB = std::clamp(virtualGainDB, minNetGainDB, maxNetGainDB);
   }
+  hangHalvesRemaining = 0u;
   currentMode = mode;
   LOG_INF("AGC: Mode set to %d", static_cast<int>(mode));
 }
@@ -50,26 +76,35 @@ void AGCManager::processReflex(int32_t peakValue) {
   }
 
   /* 1. Convert peak to dBFS */
-  float peakDB = 20.0f * std::log10(std::max(1, std::abs(peakValue)) / 8388607.0f);
+  float peakDB = 20.0f * std::log10(static_cast<float>(std::max(1, std::abs(peakValue))) / fullScalePeakF);
   lastPeakDB = peakDB;
 
-  /* 2. Calculate Error relative to target headroom */
-  float error = peakDB - targetHeadroomDB;
+  /* 2. Select hang duration and release dynamics for active mode */
+  uint32_t hangDuration = slowHangHalves;
+  float decayGain = slowDecayGain;
+  float maxReleaseStep = slowMaxReleaseDBPerHalf;
+  if (currentMode == Mode::FAST) {
+    hangDuration = fastHangHalves;
+    decayGain = fastDecayGain;
+    maxReleaseStep = fastMaxReleaseDBPerHalf;
+  } else if (currentMode == Mode::MEDIUM) {
+    hangDuration = medHangHalves;
+    decayGain = medDecayGain;
+    maxReleaseStep = medMaxReleaseDBPerHalf;
+  }
 
-  /* 3. Apply Attack/Decay Timing */
-  if (error > 0) {
-    /* ATTACK: Drop gain fast */
-    virtualGainDB -= error * 0.5f;
+  /* 3. Deadband + hang attack/decay logic */
+  if (peakDB > attackThreshDB) {
+    virtualGainDB -= (peakDB - attackThreshDB) * attackStepGain;
+    hangHalvesRemaining = hangDuration;
+  } else if (peakDB > releaseThreshDB) {
+    // Inside [-12, -6] dBFS deadband: hold gain steady and refresh hang timer
+    hangHalvesRemaining = hangDuration;
+  } else if (hangHalvesRemaining > 0u) {
+    --hangHalvesRemaining;
   } else {
-    /* DECAY: Increase gain slowly based on mode */
-    float decayFactor = 0.001f;
-    if (currentMode == Mode::FAST) {
-      decayFactor = 0.05f;
-    }
-    if (currentMode == Mode::MEDIUM) {
-      decayFactor = 0.01f;
-    }
-    virtualGainDB -= error * decayFactor;
+    float releaseStep = std::min((releaseThreshDB - peakDB) * decayGain, maxReleaseStep);
+    virtualGainDB += releaseStep;
   }
 
   /* 4. Clamp to hardware limits ([-45 dB atten .. +42 dB PGA]) */

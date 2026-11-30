@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 #include "AGCManager.hpp"
+#include "TLV320ADC5140.hpp"
 #include "USBManager.hpp"
 
 LOG_MODULE_REGISTER(osd_capture, LOG_LEVEL_INF);
@@ -38,14 +39,91 @@ constexpr uint32_t pll3FracN = static_cast<uint32_t>(
   (((targetPll3VcoHz % pll3RefHz) * 8192uLL) + (pll3RefHz / 2uLL)) / pll3RefHz
 );
 
-constexpr float piValF = 3.14159265358979323846f;
-constexpr float invSqrt2F = 0.70710678118654752440f;       // 1 / sqrt(2)
-constexpr float fourPhaseGainNormF = 1.41421356237309504880f; // +3 dB
+constexpr double piVal = 3.14159265358979323846;
+constexpr double twoPiVal = 2.0 * piVal;
+constexpr double radToDeg = 180.0 / piVal;
+constexpr double invSqrt2 = 0.70710678118654752440;       // 1 / sqrt(2)
+constexpr double fourPhaseGainNorm = 1.41421356237309504880; // +3 dB
+constexpr float fourPhaseGainNormF = static_cast<float>(fourPhaseGainNorm);
+constexpr double sampleRateD = static_cast<double>(OSDCapture::sampleRateHz);
+constexpr double halfLenD = static_cast<double>(OSDCapture::samplesPerHalf);
+constexpr double halfPeriodSec = halfLenD / sampleRateD; // 2.0 ms at 96 ksps / 192 samples
+
 constexpr int32_t adc24Min = -8388608;
 constexpr int32_t adc24Max = 8388607;
 constexpr float adc24MinF = static_cast<float>(adc24Min);
 constexpr float adc24MaxF = static_cast<float>(adc24Max);
 constexpr int32_t adcClipThreshold = 8380000;
+
+// Narrow complex notches applied prior to +/- offset shift
+constexpr double loNotchCutoffHz = 12.0;
+constexpr double loNotchAlpha = (twoPiVal * loNotchCutoffHz) / sampleRateD; // 2-stage for primary +/-2*offsetHz LO bleed
+constexpr double spurNotchCutoffHz = 8.0;
+constexpr double spurNotchAlpha = (twoPiVal * spurNotchCutoffHz) / sampleRateD; // 1-stage for image and +/-4*offsetHz spurs
+constexpr float spurNotchAlphaF = static_cast<float>(spurNotchAlpha);
+
+// Clock-ratio FLL (tracks Si5351 TCXO vs STM32 HSE clock offset using OSD0 +2*offsetHz LO bleed)
+constexpr double fllMaxClkRatioErr = 500.0e-6; // +/-500 ppm safety clamp
+constexpr double fllAcquireGain = 0.08;        // Fast initial pull-in per 2 ms half-buffer
+constexpr double fllTrackGain = 0.015;         // Low-jitter steady-state tracking gain
+constexpr uint32_t fllAcquireHalves = 150u;    // 300 ms fast acquisition before tightening
+constexpr double fllMinToneCounts = 50.0;      // ~-104 dBFS minimum LO tone magnitude
+constexpr double fllMinBlkMagSq = (fllMinToneCounts * halfLenD) * (fllMinToneCounts * halfLenD);
+constexpr double fllMaxStepRad = 0.35;         // Reject retune phase discontinuities
+constexpr double fllMagRatioMin = 0.25;
+constexpr double fllMagRatioMax = 4.0;
+
+// Adaptive OSD0/OSD1 complex phase alignment for coherent OSD:Both combining
+constexpr double phaseAvgTimeSec = 0.5;
+constexpr double phaseAvgAlpha = halfPeriodSec / phaseAvgTimeSec;
+constexpr uint32_t phaseFastWarmupHalves = 25u;  // 50 ms fast lock for strong correlated signals
+constexpr uint32_t phaseFullWarmupHalves = 250u; // 500 ms full averaging window
+constexpr double phaseFastCohSqThresh = 0.04;    // |rho| >= 0.20 for fast lock
+constexpr double phaseSteadyCohSqThresh = 2.5e-4; // |rho| >= 0.016 after full warmup
+constexpr double phaseSlewAlpha = 0.05;          // Unit-circle angle slew per 2 ms half-buffer
+
+struct ComplexD {
+  double re = 0.0;
+  double im = 0.0;
+};
+
+struct ComplexF {
+  float re = 0.0f;
+  float im = 0.0f;
+};
+
+// Single-stage 1-pole complex notch centered at phasor (c + j*s) in single precision
+[[gnu::always_inline]] inline void applyComplexNotch1F(float& re, float& im, float c, float s,
+                                                       ComplexF& st, float alpha) {
+  float dcRe = re * c + im * s;
+  float dcIm = im * c - re * s;
+  st.re += alpha * (dcRe - st.re);
+  st.im += alpha * (dcIm - st.im);
+  re -= (st.re * c - st.im * s);
+  im -= (st.im * c + st.re * s);
+}
+
+// Two cascaded 1-pole complex notches centered at phasor (c + j*s)
+[[gnu::always_inline]] inline void applyComplexNotch2(double& re, double& im, double c, double s,
+                                                      ComplexD& s1, ComplexD& s2, double alpha,
+                                                      double* dcBlkRe = nullptr, double* dcBlkIm = nullptr) {
+  double dcRe = re * c + im * s;
+  double dcIm = im * c - re * s;
+  if (dcBlkRe != nullptr) {
+    *dcBlkRe += dcRe;
+    *dcBlkIm += dcIm;
+  }
+  s1.re += alpha * (dcRe - s1.re);
+  s1.im += alpha * (dcIm - s1.im);
+  double r1Re = dcRe - s1.re;
+  double r1Im = dcIm - s1.im;
+  s2.re += alpha * (r1Re - s2.re);
+  s2.im += alpha * (r1Im - s2.im);
+  double totRe = s1.re + s2.re;
+  double totIm = s1.im + s2.im;
+  re -= (totRe * c - totIm * s);
+  im -= (totIm * c + totRe * s);
+}
 
 int32_t roundClamp24(float val) {
   float clamped = std::clamp(val, adc24MinF, adc24MaxF);
@@ -100,7 +178,8 @@ uint32_t OSDCapture::currentSequence = 0u;
 uint32_t OSDCapture::totalOverruns = 0u;
 bool OSDCapture::streamingActive = false;
 bool OSDCapture::fourPhaseMode = false;
-uint32_t OSDCapture::currentOffsetHz = 12000u;
+volatile uint32_t OSDCapture::targetOffsetHz = 12000u;
+volatile bool OSDCapture::retunePending = false;
 OSDCapture::OSDSelect OSDCapture::currentOSDSelect = OSDCapture::OSDSelect::both;
 
 namespace {
@@ -110,12 +189,103 @@ volatile uint32_t usbTxErrCount = 0u;
 volatile int32_t lastPeakSample = 0;
 volatile uint32_t lastRawWord0 = 0u;
 volatile uint32_t lastRawWord1 = 0u;
-} // namespace
+volatile float lastClockErrPpm = 0.0f;
+volatile float lastPhaseAlignDeg = 0.0f;
+volatile float lastPhaseCoherence = 0.0f;
 
-float OSDCapture::rotCos = 1.0f;
-float OSDCapture::rotSin = 0.0f;
-float OSDCapture::deltaCos = 1.0f;
-float OSDCapture::deltaSin = 0.0f;
+// Double-precision DSP state owned exclusively by pumpThread (no 64-bit cross-thread tearing)
+struct DSPState {
+  uint32_t appliedOffsetHz = 12000u;
+  double nominalOmega1 = (twoPiVal * 12000.0) / sampleRateD;
+  double clkRatioErr = 0.0;
+  double rotCos = 1.0;
+  double rotSin = 0.0;
+  double deltaCos = 1.0;
+  double deltaSin = 0.0;
+
+  double fllPrevRe = 0.0;
+  double fllPrevIm = 0.0;
+  double fllPrevMagSq = 0.0;
+  bool fllPrevValid = false;
+  uint32_t fllLockedCount = 0u;
+
+  ComplexD n0Pos1{};
+  ComplexD n0Pos2{};
+  ComplexF n0Neg{};
+  ComplexF n0H2Pos{};
+  ComplexF n0H2Neg{};
+
+  ComplexD n1Neg1{};
+  ComplexD n1Neg2{};
+  ComplexF n1Pos{};
+  ComplexF n1H2Pos{};
+  ComplexF n1H2Neg{};
+
+  int32_t lastAppliedPgaDB = -1;
+
+  double alignCos = 1.0;
+  double alignSin = 0.0;
+  double phaseCorrRe = 0.0;
+  double phaseCorrIm = 0.0;
+  double phaseP0Avg = 0.0;
+  double phaseP1Avg = 0.0;
+  uint32_t phaseWarmupHalves = 0u;
+};
+
+DSPState dsp{};
+
+void updateShiftDelta() {
+  double omega1 = dsp.nominalOmega1 * (1.0 + dsp.clkRatioErr);
+  dsp.deltaCos = std::cos(omega1);
+  dsp.deltaSin = std::sin(omega1);
+}
+
+void scaleComplexD(ComplexD& st, double s) {
+  st.re *= s;
+  st.im *= s;
+}
+
+void scaleComplexF(ComplexF& st, float s) {
+  st.re *= s;
+  st.im *= s;
+}
+
+void scaleNotchesForPgaChange(int32_t deltaPgaDB) {
+  double scaleD = std::pow(10.0, static_cast<double>(deltaPgaDB) / 20.0);
+  float scaleF = static_cast<float>(scaleD);
+  scaleComplexD(dsp.n0Pos1, scaleD);
+  scaleComplexD(dsp.n0Pos2, scaleD);
+  scaleComplexD(dsp.n1Neg1, scaleD);
+  scaleComplexD(dsp.n1Neg2, scaleD);
+  scaleComplexF(dsp.n0Neg, scaleF);
+  scaleComplexF(dsp.n0H2Pos, scaleF);
+  scaleComplexF(dsp.n0H2Neg, scaleF);
+  scaleComplexF(dsp.n1Pos, scaleF);
+  scaleComplexF(dsp.n1H2Pos, scaleF);
+  scaleComplexF(dsp.n1H2Neg, scaleF);
+  dsp.fllPrevValid = false;
+}
+
+void resetNotchAndPhaseState() {
+  dsp.n0Pos1 = {};
+  dsp.n0Pos2 = {};
+  dsp.n0Neg = {};
+  dsp.n0H2Pos = {};
+  dsp.n0H2Neg = {};
+  dsp.n1Neg1 = {};
+  dsp.n1Neg2 = {};
+  dsp.n1Pos = {};
+  dsp.n1H2Pos = {};
+  dsp.n1H2Neg = {};
+
+  dsp.fllPrevValid = false;
+  dsp.phaseCorrRe = 0.0;
+  dsp.phaseCorrIm = 0.0;
+  dsp.phaseP0Avg = 0.0;
+  dsp.phaseP1Avg = 0.0;
+  dsp.phaseWarmupHalves = 0u;
+}
+} // namespace
 
 K_THREAD_STACK_DEFINE(osdStack, 4096);
 static struct k_thread osdThreadData;
@@ -304,7 +474,13 @@ void OSDCapture::init() {
   streamingActive = false;
   fourPhaseMode = false;
   currentOSDSelect = OSDSelect::both;
-  setVFOOffsetHz(12000u);
+  dsp = DSPState{};
+  updateShiftDelta();
+  targetOffsetHz = 12000u;
+  retunePending = true;
+  lastClockErrPpm = 0.0f;
+  lastPhaseAlignDeg = 0.0f;
+  lastPhaseCoherence = 0.0f;
 
   configurePll3AndSai2Clocks();
   configureSai2Pins();
@@ -322,8 +498,7 @@ void OSDCapture::init() {
 void OSDCapture::start() {
   k_msgq_purge(&osdHalfMsgq);
   currentSequence = 0u;
-  rotCos = 1.0f;
-  rotSin = 0.0f;
+  retunePending = true;
   streamingActive = true;
   LOG_INF("OSD Audio Stream STARTED (%u ksps I/Q).",
           static_cast<unsigned int>(OSDCapture::sampleRateHz / 1000u));
@@ -342,10 +517,11 @@ void OSDCapture::setFourPhaseMode(bool fourPhase) {
 }
 
 void OSDCapture::setVFOOffsetHz(uint32_t offsetHz) {
-  currentOffsetHz = offsetHz;
-  float rotStepRad = (2.0f * piValF * static_cast<float>(offsetHz)) / static_cast<float>(OSDCapture::sampleRateHz);
-  deltaCos = std::cos(rotStepRad);
-  deltaSin = std::sin(rotStepRad);
+  targetOffsetHz = offsetHz;
+}
+
+void OSDCapture::notifyRetune() {
+  retunePending = true;
 }
 
 void OSDCapture::setOSDSelect(OSDSelect sel) {
@@ -381,7 +557,7 @@ void OSDCapture::pumpThread(void*, void*, void*) {
   }
 }
 
-void OSDCapture::processHalf(uint8_t halfIndex) {
+void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) {
   uint8_t* targetBuf = (currentSequence % 2u == 0u) ? usbBufferA : usbBufferB;
   IQPacketHeader* header = reinterpret_cast<IQPacketHeader*>(targetBuf);
   header->magic = IQPacketHeader::MAGIC;
@@ -401,98 +577,278 @@ void OSDCapture::processHalf(uint8_t halfIndex) {
   sys_cache_data_invd_range(osd0DmaBuf[halfIndex], sizeof(osd0DmaBuf[halfIndex]));
   sys_cache_data_invd_range(osd1DmaBuf[halfIndex], sizeof(osd1DmaBuf[halfIndex]));
 
+  bool resetDone = false;
+  uint32_t desiredOffset = targetOffsetHz;
+  if (desiredOffset != dsp.appliedOffsetHz) {
+    dsp.appliedOffsetHz = desiredOffset;
+    dsp.nominalOmega1 = (twoPiVal * static_cast<double>(desiredOffset)) / sampleRateD;
+    updateShiftDelta();
+    resetNotchAndPhaseState();
+    retunePending = false;
+    resetDone = true;
+  } else if (retunePending) {
+    retunePending = false;
+    resetNotchAndPhaseState();
+    resetDone = true;
+  }
+
+  int32_t curPgaDB = static_cast<int32_t>(TLV320ADC5140::getPGAGain());
+  if (!resetDone && dsp.lastAppliedPgaDB >= 0 && curPgaDB != dsp.lastAppliedPgaDB) {
+    scaleNotchesForPgaChange(curPgaDB - dsp.lastAppliedPgaDB);
+  }
+  dsp.lastAppliedPgaDB = curPgaDB;
+
+  const bool offsetActive = (dsp.appliedOffsetHz > 0u);
   int32_t maxPeak = 0;
-  float locCos = rotCos;
-  float locSin = rotSin;
-  const float locDeltaCos = deltaCos;
-  const float locDeltaSin = deltaSin;
+  double locCos = dsp.rotCos;
+  double locSin = dsp.rotSin;
+  const double locDeltaCos = dsp.deltaCos;
+  const double locDeltaSin = dsp.deltaSin;
+  const float locAlignCosF = static_cast<float>(dsp.alignCos);
+  const float locAlignSinF = static_cast<float>(dsp.alignSin);
   const OSDSelect activeOSDSelect = currentOSDSelect;
+
+  double blkRe = 0.0;
+  double blkIm = 0.0;
+  float corrHalfReF = 0.0f;
+  float corrHalfImF = 0.0f;
+  float p0HalfF = 0.0f;
+  float p1HalfF = 0.0f;
 
   for (int i = 0; i < static_cast<int>(samplesPerHalf); ++i) {
     const int base = i * static_cast<int>(tdmSlotsPerSample);
 
     // 24-bit ADC samples are MSB-aligned inside 32-bit TDM words; arithmetic >> 8 sign-extends
     // Slot 0 = IN1 (0 deg), Slot 1 = IN2 (90 deg), Slot 2 = IN3 (45 deg), Slot 3 = IN4 (135 deg)
-    float c0_0 = static_cast<float>(static_cast<int32_t>(osd0Ptr[base + 0]) >> 8);
-    float c0_1 = static_cast<float>(static_cast<int32_t>(osd0Ptr[base + 1]) >> 8);
-    float c0_2 = static_cast<float>(static_cast<int32_t>(osd0Ptr[base + 2]) >> 8);
-    float c0_3 = static_cast<float>(static_cast<int32_t>(osd0Ptr[base + 3]) >> 8);
+    int32_t raw0Ch0 = static_cast<int32_t>(osd0Ptr[base + 0]) >> 8;
+    int32_t raw0Ch1 = static_cast<int32_t>(osd0Ptr[base + 1]) >> 8;
+    int32_t raw0Ch2 = static_cast<int32_t>(osd0Ptr[base + 2]) >> 8;
+    int32_t raw0Ch3 = static_cast<int32_t>(osd0Ptr[base + 3]) >> 8;
 
-    float c1_0 = static_cast<float>(static_cast<int32_t>(osd1Ptr[base + 0]) >> 8);
-    float c1_1 = static_cast<float>(static_cast<int32_t>(osd1Ptr[base + 1]) >> 8);
-    float c1_2 = static_cast<float>(static_cast<int32_t>(osd1Ptr[base + 2]) >> 8);
-    float c1_3 = static_cast<float>(static_cast<int32_t>(osd1Ptr[base + 3]) >> 8);
+    int32_t raw1Ch0 = static_cast<int32_t>(osd1Ptr[base + 0]) >> 8;
+    int32_t raw1Ch1 = static_cast<int32_t>(osd1Ptr[base + 1]) >> 8;
+    int32_t raw1Ch2 = static_cast<int32_t>(osd1Ptr[base + 2]) >> 8;
+    int32_t raw1Ch3 = static_cast<int32_t>(osd1Ptr[base + 3]) >> 8;
 
-    float i0 = 0.0f;
-    float q0 = 0.0f;
-    float i1 = 0.0f;
-    float q1 = 0.0f;
+    int32_t rawPeak = 0;
+    if (activeOSDSelect != OSDSelect::osd1) {
+      rawPeak = std::max({rawPeak, std::abs(raw0Ch0), std::abs(raw0Ch1)});
+      if (!fourPhaseMode) {
+        rawPeak = std::max({rawPeak, std::abs(raw0Ch2), std::abs(raw0Ch3)});
+      }
+    }
+    if (activeOSDSelect != OSDSelect::osd0) {
+      rawPeak = std::max({rawPeak, std::abs(raw1Ch0), std::abs(raw1Ch1)});
+      if (!fourPhaseMode) {
+        rawPeak = std::max({rawPeak, std::abs(raw1Ch2), std::abs(raw1Ch3)});
+      }
+    }
+    if (rawPeak > maxPeak) {
+      maxPeak = rawPeak;
+    }
+
+    double c0Ch0 = static_cast<double>(raw0Ch0);
+    double c0Ch1 = static_cast<double>(raw0Ch1);
+    double c0Ch2 = static_cast<double>(raw0Ch2);
+    double c0Ch3 = static_cast<double>(raw0Ch3);
+
+    double c1Ch0 = static_cast<double>(raw1Ch0);
+    double c1Ch1 = static_cast<double>(raw1Ch1);
+    double c1Ch2 = static_cast<double>(raw1Ch2);
+    double c1Ch3 = static_cast<double>(raw1Ch3);
+
+    double i0 = 0.0;
+    double q0 = 0.0;
+    double i1 = 0.0;
+    double q1 = 0.0;
 
     // Ascending phase sampling (0, 45, 90, 135 deg) produces cos(dPhi + theta_k),
     // so IN2 (90 deg) = -sin(dPhi); negate Q so I + jQ = e^{+j * dPhi} (+df = above LO).
     if (fourPhaseMode) {
-      i0 = c0_0;
-      q0 = -c0_1;
-      i1 = c1_0;
-      q1 = -c1_1;
+      i0 = c0Ch0;
+      q0 = -c0Ch1;
+      i1 = c1Ch0;
+      q1 = -c1Ch1;
     } else {
-      i0 = c0_0 + invSqrt2F * (c0_2 - c0_3);
-      q0 = -(c0_1 + invSqrt2F * (c0_2 + c0_3));
-      i1 = c1_0 + invSqrt2F * (c1_2 - c1_3);
-      q1 = -(c1_1 + invSqrt2F * (c1_2 + c1_3));
+      i0 = c0Ch0 + invSqrt2 * (c0Ch2 - c0Ch3);
+      q0 = -(c0Ch1 + invSqrt2 * (c0Ch2 + c0Ch3));
+      i1 = c1Ch0 + invSqrt2 * (c1Ch2 - c1Ch3);
+      q1 = -(c1Ch1 + invSqrt2 * (c1Ch2 + c1Ch3));
     }
 
-    // Shift OSD0 DOWN by offsetHz: (I + jQ) * (cos - j*sin)
-    float s0_i = i0 * locCos + q0 * locSin;
-    float s0_q = q0 * locCos - i0 * locSin;
+    float s0IF = 0.0f;
+    float s0QF = 0.0f;
+    float s1IF = 0.0f;
+    float s1QF = 0.0f;
 
-    // Shift OSD1 UP by offsetHz: (I + jQ) * (cos + j*sin)
-    float s1_i = i1 * locCos - q1 * locSin;
-    float s1_q = q1 * locCos + i1 * locSin;
+    if (offsetActive) {
+      double cos2 = locCos * locCos - locSin * locSin;
+      double sin2 = 2.0 * locCos * locSin;
 
-    float nextCos = locCos * locDeltaCos - locSin * locDeltaSin;
-    float nextSin = locSin * locDeltaCos + locCos * locDeltaSin;
-    locCos = nextCos;
-    locSin = nextSin;
+      // Primary 2-stage double-precision LO notches and FLL block accumulator
+      applyComplexNotch2(i0, q0, cos2, sin2, dsp.n0Pos1, dsp.n0Pos2, loNotchAlpha, &blkRe, &blkIm);
+      applyComplexNotch2(i1, q1, cos2, -sin2, dsp.n1Neg1, dsp.n1Neg2, loNotchAlpha);
 
-    if ((i & 0x7F) == 0) {
-      float invMag = 1.0f / std::sqrtf(locCos * locCos + locSin * locSin);
-      locCos *= invMag;
-      locSin *= invMag;
+      // Cast post-LO-notch residuals to single precision for outer notches, shifts, and combine
+      float f0I = static_cast<float>(i0);
+      float f0Q = static_cast<float>(q0);
+      float f1I = static_cast<float>(i1);
+      float f1Q = static_cast<float>(q1);
+      float locCosF = static_cast<float>(locCos);
+      float locSinF = static_cast<float>(locSin);
+      float cos2F = static_cast<float>(cos2);
+      float sin2F = static_cast<float>(sin2);
+      float cos4F = cos2F * cos2F - sin2F * sin2F;
+      float sin4F = 2.0f * cos2F * sin2F;
+
+      applyComplexNotch1F(f0I, f0Q, cos2F, -sin2F, dsp.n0Neg, spurNotchAlphaF);
+      applyComplexNotch1F(f0I, f0Q, cos4F, sin4F, dsp.n0H2Pos, spurNotchAlphaF);
+      applyComplexNotch1F(f0I, f0Q, cos4F, -sin4F, dsp.n0H2Neg, spurNotchAlphaF);
+
+      applyComplexNotch1F(f1I, f1Q, cos2F, sin2F, dsp.n1Pos, spurNotchAlphaF);
+      applyComplexNotch1F(f1I, f1Q, cos4F, sin4F, dsp.n1H2Pos, spurNotchAlphaF);
+      applyComplexNotch1F(f1I, f1Q, cos4F, -sin4F, dsp.n1H2Neg, spurNotchAlphaF);
+
+      // Shift OSD0 DOWN by offsetHz: (I + jQ) * (cos - j*sin)
+      s0IF = f0I * locCosF + f0Q * locSinF;
+      s0QF = f0Q * locCosF - f0I * locSinF;
+
+      // Shift OSD1 UP by offsetHz: (I + jQ) * (cos + j*sin)
+      s1IF = f1I * locCosF - f1Q * locSinF;
+      s1QF = f1Q * locCosF + f1I * locSinF;
+
+      double nextCos = locCos * locDeltaCos - locSin * locDeltaSin;
+      double nextSin = locSin * locDeltaCos + locCos * locDeltaSin;
+      locCos = nextCos;
+      locSin = nextSin;
+    } else {
+      s0IF = static_cast<float>(i0);
+      s0QF = static_cast<float>(q0);
+      s1IF = static_cast<float>(i1);
+      s1QF = static_cast<float>(q1);
     }
 
-    float combI = 0.0f;
-    float combQ = 0.0f;
+    corrHalfReF += s0IF * s1IF + s0QF * s1QF;
+    corrHalfImF += s0QF * s1IF - s0IF * s1QF;
+    p0HalfF += s0IF * s0IF + s0QF * s0QF;
+    p1HalfF += s1IF * s1IF + s1QF * s1QF;
+
+    float combIF = 0.0f;
+    float combQF = 0.0f;
     if (activeOSDSelect == OSDSelect::osd0) {
-      combI = s0_i;
-      combQ = s0_q;
+      combIF = s0IF;
+      combQF = s0QF;
     } else if (activeOSDSelect == OSDSelect::osd1) {
-      combI = s1_i;
-      combQ = s1_q;
+      combIF = s1IF;
+      combQF = s1QF;
     } else {
-      combI = (s0_i + s1_i) * 0.5f;
-      combQ = (s0_q + s1_q) * 0.5f;
+      float s1RotIF = s1IF * locAlignCosF - s1QF * locAlignSinF;
+      float s1RotQF = s1QF * locAlignCosF + s1IF * locAlignSinF;
+      combIF = (s0IF + s1RotIF) * 0.5f;
+      combQF = (s0QF + s1RotQF) * 0.5f;
     }
 
     if (fourPhaseMode) {
-      combI *= fourPhaseGainNormF;
-      combQ *= fourPhaseGainNormF;
+      combIF *= fourPhaseGainNormF;
+      combQF *= fourPhaseGainNormF;
     }
 
-    int32_t finalI = roundClamp24(combI);
-    int32_t finalQ = roundClamp24(combQ);
+    int32_t finalI = roundClamp24(combIF);
+    int32_t finalQ = roundClamp24(combQF);
 
-    int32_t peak = std::max(std::abs(finalI), std::abs(finalQ));
-    if (peak > maxPeak) {
-      maxPeak = peak;
+    int32_t outPeak = std::max(std::abs(finalI), std::abs(finalQ));
+    if (outPeak > maxPeak) {
+      maxPeak = outPeak;
     }
 
     samplePayload[i * 2 + 0] = finalI;
     samplePayload[i * 2 + 1] = finalQ;
   }
 
-  rotCos = locCos;
-  rotSin = locSin;
+  double rotMag = std::sqrt(locCos * locCos + locSin * locSin);
+  if (rotMag > 0.0) {
+    dsp.rotCos = locCos / rotMag;
+    dsp.rotSin = locSin / rotMag;
+  } else {
+    dsp.rotCos = 1.0;
+    dsp.rotSin = 0.0;
+  }
+
+  // Update clock-ratio FLL from +2*offsetHz LO bleed tone in OSD0
+  if (offsetActive) {
+    double curMagSq = blkRe * blkRe + blkIm * blkIm;
+    if (dsp.fllPrevValid &&
+        curMagSq > fllMinBlkMagSq &&
+        dsp.fllPrevMagSq > fllMinBlkMagSq &&
+        curMagSq > (fllMagRatioMin * dsp.fllPrevMagSq) &&
+        curMagSq < (fllMagRatioMax * dsp.fllPrevMagSq)) {
+      double crossRe = blkRe * dsp.fllPrevRe + blkIm * dsp.fllPrevIm;
+      double crossIm = blkIm * dsp.fllPrevRe - blkRe * dsp.fllPrevIm;
+      double dPhi = std::atan2(crossIm, crossRe);
+      if (std::abs(dPhi) < fllMaxStepRad) {
+        double errRatio = dPhi / (halfLenD * 2.0 * dsp.nominalOmega1);
+        double gain = (dsp.fllLockedCount < fllAcquireHalves) ? fllAcquireGain : fllTrackGain;
+        dsp.clkRatioErr = std::clamp(dsp.clkRatioErr + gain * errRatio, -fllMaxClkRatioErr, fllMaxClkRatioErr);
+        ++dsp.fllLockedCount;
+        updateShiftDelta();
+      }
+    }
+    dsp.fllPrevRe = blkRe;
+    dsp.fllPrevIm = blkIm;
+    dsp.fllPrevMagSq = curMagSq;
+    dsp.fllPrevValid = true;
+  } else {
+    dsp.fllPrevValid = false;
+  }
+
+  // Update adaptive OSD0/OSD1 complex phase alignment
+  double corrHalfRe = static_cast<double>(corrHalfReF);
+  double corrHalfIm = static_cast<double>(corrHalfImF);
+  double p0Half = static_cast<double>(p0HalfF);
+  double p1Half = static_cast<double>(p1HalfF);
+  dsp.phaseCorrRe += phaseAvgAlpha * (corrHalfRe - dsp.phaseCorrRe);
+  dsp.phaseCorrIm += phaseAvgAlpha * (corrHalfIm - dsp.phaseCorrIm);
+  dsp.phaseP0Avg += phaseAvgAlpha * (p0Half - dsp.phaseP0Avg);
+  dsp.phaseP1Avg += phaseAvgAlpha * (p1Half - dsp.phaseP1Avg);
+  if (dsp.phaseWarmupHalves < phaseFullWarmupHalves) {
+    ++dsp.phaseWarmupHalves;
+  }
+
+  double corrMagSq = dsp.phaseCorrRe * dsp.phaseCorrRe + dsp.phaseCorrIm * dsp.phaseCorrIm;
+  double denom = dsp.phaseP0Avg * dsp.phaseP1Avg;
+  double cohSq = (denom > 1.0) ? (corrMagSq / denom) : 0.0;
+  if (cohSq > 1.0) {
+    cohSq = 1.0;
+  }
+
+  bool canSlew =
+    ((dsp.phaseWarmupHalves >= phaseFastWarmupHalves) && (cohSq >= phaseFastCohSqThresh)) ||
+    ((dsp.phaseWarmupHalves >= phaseFullWarmupHalves) && (cohSq >= phaseSteadyCohSqThresh));
+
+  if (canSlew) {
+    double corrMag = std::sqrt(corrMagSq);
+    if (corrMag > 1.0) {
+      double tgtCos = dsp.phaseCorrRe / corrMag;
+      double tgtSin = dsp.phaseCorrIm / corrMag;
+      double sinDiff = tgtSin * dsp.alignCos - tgtCos * dsp.alignSin;
+      double cosDiff = tgtCos * dsp.alignCos + tgtSin * dsp.alignSin;
+      double dAng = std::atan2(sinDiff, cosDiff);
+      double stepAng = phaseSlewAlpha * dAng;
+      double stepCos = std::cos(stepAng);
+      double stepSin = std::sin(stepAng);
+      double nextAlignCos = dsp.alignCos * stepCos - dsp.alignSin * stepSin;
+      double nextAlignSin = dsp.alignSin * stepCos + dsp.alignCos * stepSin;
+      double nextMag = std::sqrt(nextAlignCos * nextAlignCos + nextAlignSin * nextAlignSin);
+      if (nextMag > 0.0) {
+        dsp.alignCos = nextAlignCos / nextMag;
+        dsp.alignSin = nextAlignSin / nextMag;
+      }
+    }
+  }
+
+  lastClockErrPpm = static_cast<float>(dsp.clkRatioErr * 1.0e6);
+  lastPhaseAlignDeg = static_cast<float>(std::atan2(dsp.alignSin, dsp.alignCos) * radToDeg);
+  lastPhaseCoherence = static_cast<float>(std::sqrt(cohSq));
 
   if (maxPeak >= adcClipThreshold) {
     header->flags |= IQPacketHeader::FLAG_ADC_CLIP;
@@ -538,6 +894,9 @@ OSDCapture::CaptureStats OSDCapture::getStats() {
   stats.sai2ASr = SAI2_Block_A->SR;
   stats.streaming = streamingActive;
   stats.osdSelect = static_cast<uint8_t>(currentOSDSelect);
+  stats.clockErrPpm = lastClockErrPpm;
+  stats.phaseAlignDeg = lastPhaseAlignDeg;
+  stats.phaseCoherence = lastPhaseCoherence;
   return stats;
 }
 

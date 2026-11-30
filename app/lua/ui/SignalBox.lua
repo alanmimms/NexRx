@@ -63,7 +63,7 @@ function SignalBox:init(def)
   Widget.init(self, def)
   self.boxIndex = def.index or 1
   self.mode = def.mode or "USB"
-  self.carrierFreq = def.carrierFreq or 14.240e6
+  self.carrierFreq = def.carrierFreq or 14.074e6
   self.bandwidth = def.bandwidth or 2800
 
   self.callerCallsign = def.caller
@@ -264,6 +264,13 @@ function SignalBox:setMode(newMode)
     self.lwc:setTag(oldTag, false)
     self.lwc:setTag(newTag, true)
   end
+  if not self.isLabelLocked and not self.callerCallsign then
+    if self.label == "USB" or self.label == "LSB" or self.label == "CW" or
+       self.label == "AM" or self.label == "NFM" or self.label == "FM" or
+       self.label == "CQ" then
+      self.label = newMode
+    end
+  end
   Model.set("rx.selectedMode", self.mode)
   local river = self.parent
   if river and river.layout then
@@ -377,7 +384,7 @@ function SignalBox:onEvent(event)
       end
 
       local bw = self.bandwidth or 2800
-      local cFreq = self.carrierFreq or 14.2e6
+      local cFreq = self.carrierFreq or 14.074e6
       local lowFreq, highFreq
       if self.mode == "USB" then
         lowFreq = cFreq

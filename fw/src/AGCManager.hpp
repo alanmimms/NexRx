@@ -33,7 +33,6 @@ public:
 
 private:
   static Mode currentMode;
-  static float targetHeadroomDB; /* Default -15.0 dBFS */
   static int32_t currentPGACode;
   static int32_t currentAttenDB;
 

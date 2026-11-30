@@ -36,11 +36,24 @@ function FrequencyDisplay:init(def)
     self.editing = false
     self.entryText = ""
     self.cursor = 0
+    self.suppressNextKey = nil
 end
 
 function FrequencyDisplay:calcMetrics()
     if (self.props.prefW or 0) == 0 then self.props.prefW = 200 end
     if (self.props.prefH or 0) == 0 then self.props.prefH = 40 end
+end
+
+local function parseFrequencyText(str)
+    if not str or #str == 0 then return nil end
+    local clean = str:gsub(",", "")
+    local val = tonumber(clean)
+    if val then return val end
+    local m, k, h = clean:match("^(%d+)%.(%d%d%d)%.(%d%d%d)$")
+    if m and k and h then
+        return tonumber(m .. k .. h)
+    end
+    return nil
 end
 
 local function formatFreq(fHz, props)
@@ -63,6 +76,7 @@ function FrequencyDisplay:beginEdit(initialText)
     self.editing = true
     self.entryText = initialText or ""
     self.cursor = #self.entryText
+    self.suppressNextKey = nil
     if self.lwc then self.lwc:addTag("state.FreqEntryMode") end
     events.addModeTag("state.FreqEntryMode")
 end
@@ -70,6 +84,7 @@ end
 function FrequencyDisplay:confirmEdit()
     self.editing = false
     self.entryText = ""
+    self.cursor = 0
     if self.lwc then self.lwc:removeTag("state.FreqEntryMode") end
     events.removeModeTag("state.FreqEntryMode")
 end
@@ -77,6 +92,8 @@ end
 function FrequencyDisplay:cancelEdit()
     self.editing = false
     self.entryText = ""
+    self.cursor = 0
+    self.suppressNextKey = nil
     if self.lwc then self.lwc:removeTag("state.FreqEntryMode") end
     events.removeModeTag("state.FreqEntryMode")
 end
@@ -95,6 +112,14 @@ function FrequencyDisplay:onEvent(event)
             self.valueObs:set(current + (event.delta or 0) * step)
         end
         return true
+    end
+
+    if event.type == "key" and event.isDown then
+        local sup = self.suppressNextKey
+        self.suppressNextKey = nil
+        if sup and event.key == sup then
+            return true
+        end
     end
 
     if event.type == "key" and event.isDown and not self.editing then
@@ -127,39 +152,21 @@ function FrequencyDisplay:onEvent(event)
                 self.cursor = #self.entryText
                 return true
             elseif text == "M" or text == "K" then
-                local val = tonumber(self.entryText)
+                local val = parseFrequencyText(self.entryText)
                 if val then
                     if text == "M" then val = val * 1e6
                     elseif text == "K" then val = val * 1e3 end
                     if self.valueObs and self.valueObs.set then self.valueObs:set(val) end
                 end
-                self:cancelEdit()
+                self.suppressNextKey = text
+                self:confirmEdit()
                 return true
             end
         end
     elseif event.type == "key" and event.isDown then
         local key = event.key
-        if not self.editing then
-            if key:match("^%d$") or key == "F" then
-                self:beginEdit(key:match("^%d$") and key or "")
-                return true
-            end
-        else
-            if key:match("^%d$") or key == "PERIOD" or key == "COMMA" then
-                local char = key:match("^%d$") or (key == "PERIOD" and "." or ",")
-                self.entryText = self.entryText .. char
-                self.cursor = #self.entryText
-                return true
-            elseif key == "M" or key == "K" then
-                local val = tonumber(self.entryText)
-                if val then
-                    if key == "M" then val = val * 1e6
-                    elseif key == "K" then val = val * 1e3 end
-                    if self.valueObs and self.valueObs.set then self.valueObs:set(val) end
-                end
-                self:cancelEdit()
-                return true
-            elseif key == "BACKSPACE" then
+        if self.editing then
+            if key == "BACKSPACE" or key == "259" then
                 if #self.entryText > 0 then
                     self.entryText = self.entryText:sub(1, -2)
                     self.cursor = #self.entryText
@@ -168,17 +175,17 @@ function FrequencyDisplay:onEvent(event)
                 end
                 return true
             elseif key == "ENTER" or key == "RETURN" then
-                local val = tonumber(self.entryText)
+                local val = parseFrequencyText(self.entryText)
                 if val then
                     if val < 1000 then val = val * 1e6 end
                     if self.valueObs and self.valueObs.set then self.valueObs:set(val) end
                 end
                 self:confirmEdit()
                 return true
-            elseif key == "ESCAPE" or key == "ESC" then
+            elseif key == "ESCAPE" or key == "ESC" or key == "256" then
                 self:cancelEdit()
                 return true
-            elseif key == "LEFT" or key == "RIGHT" or key == "UP" or key == "DOWN" then
+            else
                 return true
             end
         end

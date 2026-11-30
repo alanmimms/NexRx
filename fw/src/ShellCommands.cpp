@@ -362,6 +362,10 @@ int cmdOSDStatus(const struct shell* sh, size_t argc, char** argv) {
               s.usbTxOk, s.usbTxErr, s.lastPeak, s.rawWord0, s.rawWord1);
   shell_print(sh, "  SAI2_B: CR1=0x%08X SR=0x%08X | SAI2_A: CR1=0x%08X SR=0x%08X",
               s.sai2BCr1, s.sai2BSr, s.sai2ACr1, s.sai2ASr);
+  shell_print(sh, "  DSP Lock: ClkErr=%+.2f ppm | Phase=%+.1f deg | Coh=%.2f",
+              static_cast<double>(s.clockErrPpm),
+              static_cast<double>(s.phaseAlignDeg),
+              static_cast<double>(s.phaseCoherence));
   return 0;
 }
 

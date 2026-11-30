@@ -173,7 +173,7 @@ bool TLV320ADC5140::setPGAGain(uint8_t gainDB) {
   }
   if (allOk) {
     currentGainDB = gainDB;
-    LOG_INF("TLV320ADC5140: Set all PGA gains to %u dB", gainDB);
+    LOG_DBG("TLV320ADC5140: Set all PGA gains to %u dB", gainDB);
   }
   return allOk;
 }

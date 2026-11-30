@@ -85,7 +85,7 @@ function AppController.registerHandlers()
         
         if prop == "rx.VFO.activeValue" then
             local box = Model.getSelectedSignalBox()
-            current = box and box.frequency or 14.2e6
+            current = box and box.frequency or 14.074e6
         else
             current = setbox.getNumber(prop)
         end
@@ -349,7 +349,7 @@ function AppController.init()
     R.watch(function()
         local centerHz = Model.spectrumCenterFreq:get()
         local shouldBypass = (centerHz ~= nil and centerHz < 1.75e6)
-        local targetBpf = BpfCal.calculate(centerHz or 14.2e6)
+        local targetBpf = BpfCal.calculate(centerHz or 14.074e6)
         if Model.filters.hpfBypass:peek() ~= shouldBypass then
             Model.set("filters.hpfBypass", shouldBypass)
         end
@@ -464,7 +464,7 @@ function AppController.sync()
     end
 
     if dirty.filters then
-        local centerHz = Model.spectrumCenterFreq:peek() or 14.2e6
+        local centerHz = Model.spectrumCenterFreq:peek() or 14.074e6
         commands.filters = {
             hpfBypass = (centerHz < 1.75e6),
             bpfIndex = BpfCal.calculate(centerHz)

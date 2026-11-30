@@ -207,7 +207,14 @@ local function drawOverlays(width, height)
     System.drawText(string.format("Tuners: VFO=%s Hz  Phase=%s  ISG=%s (%s Hz)",
       tostring(st.vfo), phaseLabel, tostring(st.isgEn), tostring(st.isgFreq)),
       x0, y, 11, {0.75, 0.85, 0.95, 0.9})
-    y = y + lineH + 4
+    y = y + lineH
+    if st.clkErrPpm ~= nil then
+      System.drawText(string.format("OSD DSP: ClkErr=%+.2f ppm  Phase=%+.1f deg  Coh=%.2f",
+        st.clkErrPpm or 0.0, st.osdPhaseDeg or 0.0, st.osdCoherence or 0.0),
+        x0, y, 11, {0.68, 0.92, 0.85, 0.95})
+      y = y + lineH
+    end
+    y = y + 4
   else
     System.drawText(isConn and "Waiting for GSTA response (or older fw fields missing)" or "Disconnected — connect USB or Twin to poll GSTA",
       x0, y, 11, {0.75, 0.78, 0.85, 0.85})
@@ -440,8 +447,9 @@ local function onKeyEvent_inner(key, isDown, mods)
     return
   end
 
-  -- DEL key deletes focused SignalBox
-  if isDown and (keyName == "DELETE" or key == 261) and riverViewRef then
+  -- DEL key deletes focused SignalBox (skip while editing text inputs)
+  local focusedWidget = Widget.getFocused()
+  if isDown and (keyName == "DELETE" or key == 261) and not (focusedWidget and focusedWidget.editing) and riverViewRef then
     if riverViewRef:removeFocusedSignalBox() then
       return
     end
@@ -529,12 +537,22 @@ function init()
       end
    end
 
-   local initialVFO = Model.rx.VFO.activeValue:get() or 14.200e6
+   local initialVFO = Model.rx.VFO.activeValue:get() or 14.074e6
    local initialBand = _G.bands and _G.bands.getBand(Model.rx.selectedBand:get() or "20m")
    local initCenter = Model.spectrumCenterFreq:peek() or initialVFO
    local initFMin = initCenter - halfBand
    local initFMax = initCenter + halfBand
-   local autoMode, autoBw, autoLabel, autoCaller = RiverView:getAutoSignalDef(initialVFO)
+   local diagInit = hw and hw.getDiagnostics and hw.getDiagnostics() or nil
+   local useTwinStimuli = (_G.demoMode == true) or (diagInit ~= nil and diagInit.mode == "TWIN")
+   local autoMode, autoBw, autoLabel, autoCaller
+   if useTwinStimuli then
+      autoMode, autoBw, autoLabel, autoCaller = RiverView:getAutoSignalDef(initialVFO)
+   else
+      autoMode = (initialVFO >= 8.0e6) and "USB" or "LSB"
+      autoBw = 2800
+      autoLabel = autoMode
+      autoCaller = nil
+   end
 
    local riverView = RiverView{
       id = "id-river-view",
@@ -543,6 +561,7 @@ function init()
       timeOffset = 0.0,
       freqMin = initFMin,
       freqMax = initFMax,
+      useTwinStimuli = useTwinStimuli,
       metrics = { stick = Stick.TLBR, flexW = 1, flexH = 1 },
       signalBoxes = {
          {
@@ -609,7 +628,7 @@ function init()
    end
 
    local isUpdatingBandFromFreq = false
-   local lastHwCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+   local lastHwCenter = Model.spectrumCenterFreq:peek() or 14.074e6
    Model.spectrumCenterFreq:watch(function(newCenter)
       local deltaHz = newCenter - lastHwCenter
       lastHwCenter = newCenter
@@ -646,7 +665,7 @@ function init()
       local curIdx = Model.selectedSignalBoxIndex:get() or 1
       local activeBox = riverView and riverView.signalBoxes and riverView.signalBoxes[curIdx]
       if not activeBox then return end
-      local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+      local curCenter = Model.spectrumCenterFreq:peek() or 14.074e6
       local carrier = activeBox.carrierFreq or curCenter
       local tuneOffsetHz = carrier - curCenter
 
@@ -737,7 +756,7 @@ function init()
    freqRuler.onManualTune = freqRuler.onSetCenterFrequency
 
    freqRuler.onZoomPreset = function(self, presetHz)
-      local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+      local curCenter = Model.spectrumCenterFreq:peek() or 14.074e6
       local hwMin = curCenter - halfBand
       local hwMax = curCenter + halfBand
       local span = math.max(5e3, math.min(usableSpan, presetHz))
@@ -765,7 +784,7 @@ function init()
    end
 
    gutterLeft.onCenterFrequency = function(self, targetFreq)
-      local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+      local curCenter = Model.spectrumCenterFreq:peek() or 14.074e6
       local hwMin = curCenter - halfBand
       local hwMax = curCenter + halfBand
       local span = riverView.freqMax - riverView.freqMin
@@ -788,7 +807,7 @@ function init()
       if targetFreq then
          self:onCenterFrequency(targetFreq)
       else
-         local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+         local curCenter = Model.spectrumCenterFreq:peek() or 14.074e6
          local hwMax = curCenter + halfBand
          local span = riverView.freqMax - riverView.freqMin
          local newMax = math.min(hwMax, riverView.freqMax + span * 0.5)
@@ -811,7 +830,7 @@ function init()
       if targetFreq then
          self:onCenterFrequency(targetFreq)
       else
-         local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+         local curCenter = Model.spectrumCenterFreq:peek() or 14.074e6
          local hwMin = curCenter - halfBand
          local span = riverView.freqMax - riverView.freqMin
          local newMin = math.max(hwMin, riverView.freqMin - span * 0.5)
@@ -881,7 +900,7 @@ function init()
          if b and riverView then
             local bLower = b.lowerEdge or b.startHz
             local bUpper = b.upperEdge or b.endHz
-            local curCenter = Model.spectrumCenterFreq:peek() or 14.2e6
+            local curCenter = Model.spectrumCenterFreq:peek() or 14.074e6
             if curCenter >= bLower and curCenter <= bUpper then
                return
             end
@@ -913,7 +932,7 @@ function init()
    local topBarCenterObs = {
       get = function() return Model.spectrumCenterFreq:get() end,
       set = function(_, val)
-         local f = math.max(100.0e3, math.min(30.0e6, val or 14.2e6))
+         local f = math.max(100.0e3, math.min(30.0e6, val or 14.074e6))
          local curSpan = (riverView and riverView.freqMax and riverView.freqMin)
             and (riverView.freqMax - riverView.freqMin) or usableSpan
          Model.spectrumCenterFreq:set(f)
@@ -1123,6 +1142,9 @@ function init()
       topBarIsgBtn.props.foreground = "#ffffff"
 
       local diag = lastDiagSnapshot or (hw and hw.getDiagnostics and hw.getDiagnostics()) or nil
+      if riverViewRef then
+         riverViewRef.useTwinStimuli = (_G.demoMode == true) or (diag ~= nil and diag.mode == "TWIN")
+      end
       if diag and diag.connected then
          if diag.mode == "USB" then
             if (diag.ingestKsps or 0) > 10.0 then
@@ -1288,7 +1310,7 @@ function update(dt)
          end
 
          -- Inject simulated spectral peaks matching decoder tracks and active VFO
-         local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or (riverViewRef and riverViewRef.hwCenterFreq) or 14.2e6
+         local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or (riverViewRef and riverViewRef.hwCenterFreq) or 14.074e6
          local hwBw = _G.sampleRate or (riverViewRef and riverViewRef.hwBandwidth) or 96e3
          local hwMin = hwCenter - hwBw / 2
 
@@ -1323,7 +1345,7 @@ function update(dt)
          addPeak(15.000e6, -45, 10)
 
          -- Tuned VFO carrier peak
-         local vfo = Model.rx.VFO.activeValue:get() or 14.240e6
+         local vfo = Model.rx.VFO.activeValue:get() or 14.074e6
          addPeak(vfo, -50, 4)
 
          _G.lastSpectrumData = dummy

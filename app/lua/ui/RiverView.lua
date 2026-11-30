@@ -58,7 +58,8 @@ function RiverView:init(def)
   self.freqMax = def.freqMax or 14.35e6
   self.customCenterFreq = (def.centerFreq ~= nil)
   self.customBandwidth = (def.bandwidth ~= nil)
-  self.hwCenterFreq = def.centerFreq or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.2e6
+  self.useTwinStimuli = (def.useTwinStimuli ~= false)
+  self.hwCenterFreq = def.centerFreq or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.074e6
   self.hwBandwidth = def.bandwidth or _G.sampleRate or 384e3
 
   self.isNavigating = false
@@ -219,11 +220,13 @@ local function getStimuliFromTwin()
 end
 
 function RiverView:getAutoSignalDef(freq)
-  local stimuli = getStimuliFromTwin()
-  for _, stim in ipairs(stimuli) do
-    local tol = stim.tol or 5e3
-    if math.abs(freq - stim.freq) <= tol then
-      return stim.mode, stim.bw, stim.label, stim.caller, true
+  if self.useTwinStimuli ~= false then
+    local stimuli = getStimuliFromTwin()
+    for _, stim in ipairs(stimuli) do
+      local tol = stim.tol or 5e3
+      if math.abs(freq - stim.freq) <= tol then
+        return stim.mode, stim.bw, stim.label, stim.caller, true
+      end
     end
   end
 
@@ -251,6 +254,7 @@ end
 
 function RiverView:updateBoxMetadataForFreq(box, freq, isDirectTune)
   if not box then return end
+  if self.useTwinStimuli == false then return end
   local autoMode, autoBw, autoLabel, autoCaller, matchedStimulus = self:getAutoSignalDef(freq)
   if autoMode and autoMode ~= box.mode then
     box:setMode(autoMode)
@@ -1015,7 +1019,7 @@ function RiverView:handleWheelZoom(event)
     local curSpan = self.freqMax - self.freqMin
     local newSpan = math.max(10e3, math.min(usableSpan, curSpan * factor))
 
-    local hwCenter = self.hwCenterFreq or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.2e6
+    local hwCenter = self.hwCenterFreq or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.074e6
     local bandMin = hwCenter - halfBand
     local bandMax = hwCenter + halfBand
 

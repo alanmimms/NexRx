@@ -589,7 +589,7 @@ function FrequencyRuler:onEvent(event)
     local curSpan = self.props.freqMax - self.props.freqMin
     local newSpan = math.max(10e3, math.min(usableSpan, curSpan * factor))
 
-    local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.2e6
+    local hwCenter = (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.074e6
     local bandMin = hwCenter - halfBand
     local bandMax = hwCenter + halfBand
 

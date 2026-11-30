@@ -34,7 +34,7 @@ public:
 
   static constexpr uint8_t i2cAddress = 0x60u;
   static constexpr uint32_t nominalRefClockHz = 40000000u; // 40 MHz TCXO reference
-  static constexpr uint32_t defaultVfoFreqHz = 14200000u;
+  static constexpr uint32_t defaultVfoFreqHz = 14074000u;
   static constexpr uint32_t defaultVfoOffsetHz = 12000u;
 
   // Board-level channel and PLL assignments (Si5351C-B 20-pin QFN)

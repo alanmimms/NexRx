@@ -31,7 +31,7 @@ local defaultBands = {
     {name = "60m",  startHz = 5.3305e6, endHz = 5.4065e6, defaultFreqHz = 5.3665e6},
     {name = "40m",  startHz = 7.0e6,   endHz = 7.3e6,   defaultFreqHz = 7.15e6},
     {name = "30m",  startHz = 10.1e6,  endHz = 10.15e6, defaultFreqHz = 10.125e6},
-    {name = "20m",  startHz = 14.0e6,  endHz = 14.35e6, defaultFreqHz = 14.2e6},
+    {name = "20m",  startHz = 14.0e6,  endHz = 14.35e6, defaultFreqHz = 14.074e6},
     {name = "17m",  startHz = 18.068e6, endHz = 18.168e6, defaultFreqHz = 18.1e6},
     {name = "15m",  startHz = 21.0e6,  endHz = 21.45e6, defaultFreqHz = 21.2e6},
     {name = "12m",  startHz = 24.89e6, endHz = 24.99e6, defaultFreqHz = 24.93e6},
