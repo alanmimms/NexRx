@@ -1014,7 +1014,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(bus_alias "ADC4ch"
+	(bus_alias "ADC4Ch"
 		(members "in0P" "in0N" "in1P" "in1N" "in2P" "in2N" "in3P" "in3N")
 	)
 	(text "Length match the rf39-inner\ntraces from switch to cap\nand route at 39 ohms."
@@ -3675,7 +3675,7 @@
 		(uuid "6ec3f360-f6bf-4c3a-b25c-744fb5a24054")
 	)
 	(hierarchical_label "adc{ADC4Ch}"
-		(shape bidirectional)
+		(shape output)
 		(at 243.84 19.05 0)
 		(effects
 			(font

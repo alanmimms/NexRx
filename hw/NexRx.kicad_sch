@@ -3098,6 +3098,16 @@
 		)
 		(uuid "01addce0-9e23-4e20-ac78-b1218e2a07b7")
 	)
+	(bus
+		(pts
+			(xy 151.13 62.23) (xy 137.16 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "022597d9-e08d-4939-9e38-745250f7f79a")
+	)
 	(wire
 		(pts
 			(xy 44.45 66.04) (xy 45.72 66.04)
@@ -3117,16 +3127,6 @@
 			(type default)
 		)
 		(uuid "038166d8-e549-4c79-8a1a-29128c14d2fd")
-	)
-	(bus
-		(pts
-			(xy 137.16 62.23) (xy 137.16 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "05a407f0-fc2d-480b-8a64-2aefc580aa7f")
 	)
 	(wire
 		(pts
@@ -3327,16 +3327,6 @@
 			(type default)
 		)
 		(uuid "2333a08c-f0ee-427a-8e12-333d05c5b0c0")
-	)
-	(bus
-		(pts
-			(xy 151.13 62.23) (xy 137.16 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2535626b-f956-42d9-817f-fe2f72924cb9")
 	)
 	(wire
 		(pts
@@ -3768,16 +3758,6 @@
 		)
 		(uuid "5f90ecfa-7559-4dd9-b5e1-e3cecf38fead")
 	)
-	(bus
-		(pts
-			(xy 137.16 50.8) (xy 138.43 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6228d656-b193-4965-aa6d-6259069568c9")
-	)
 	(wire
 		(pts
 			(xy 218.44 111.76) (xy 218.44 76.2)
@@ -4167,6 +4147,16 @@
 			(type default)
 		)
 		(uuid "a85ecbf7-b707-43fb-b3e6-d718577e66d2")
+	)
+	(bus
+		(pts
+			(xy 137.16 50.8) (xy 138.43 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a97f8af3-232a-49ab-9a76-e092e2ba6d30")
 	)
 	(wire
 		(pts
@@ -4717,6 +4707,16 @@
 			(type default)
 		)
 		(uuid "eaf0a608-baaa-4ce0-ac11-6e2caf829ec2")
+	)
+	(bus
+		(pts
+			(xy 137.16 62.23) (xy 137.16 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eb1825bb-3151-4364-b90c-dd9ac6fd0a06")
 	)
 	(wire
 		(pts
@@ -12798,7 +12798,7 @@
 				(justify right)
 			)
 		)
-		(pin "adc{ADC4Ch}" bidirectional
+		(pin "adc{ADC4Ch}" output
 			(at 151.13 80.01 180)
 			(uuid "01296158-2386-473a-95a2-8f89903d5c1b")
 			(effects
@@ -12891,7 +12891,7 @@
 				(justify right)
 			)
 		)
-		(pin "adc{ADC4Ch}" bidirectional
+		(pin "adc{ADC4Ch}" output
 			(at 151.13 62.23 180)
 			(uuid "1de86e12-d197-4c95-a689-6272808ca6b8")
 			(effects
