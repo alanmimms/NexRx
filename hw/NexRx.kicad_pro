@@ -980,10 +980,16 @@
       "+5V": [
         "pwr200"
       ],
+      "+5V5BOOST": [
+        "Power"
+      ],
       "+5VA": [
         "rf50"
       ],
       "+SDCARDVDD": [
+        "Power"
+      ],
+      "/ADC/local5VA": [
         "Power"
       ],
       "/Antenna Tuner, TR Relay, BPFs/AntTx": [
@@ -1139,6 +1145,27 @@
       ],
       "/Power/VBUSsw": [
         "Power"
+      ],
+      "/Power/local3VA": [
+        "Power"
+      ],
+      "/RF LNA + Hybrid/local5VA": [
+        "Power"
+      ],
+      "/RF LNA + Hybrid/osd0+": [
+        "rf50"
+      ],
+      "/RF LNA + Hybrid/osd0-": [
+        "rf50"
+      ],
+      "/RF LNA + Hybrid/osd1+": [
+        "rf50"
+      ],
+      "/RF LNA + Hybrid/osd1-": [
+        "rf50"
+      ],
+      "/RF LNA + Hybrid/rfIn": [
+        "rf50"
       ],
       "/RF LNA/rfIn": [
         "rf50"
@@ -1421,6 +1448,9 @@
       "/osd0/Dual Diff Amp1/in1P": [
         "rf39-inner-layer"
       ],
+      "/osd0/local5VA": [
+        "Power"
+      ],
       "/osd1/Dual Diff Amp0/in0N": [
         "rf39-inner-layer"
       ],
@@ -1444,6 +1474,12 @@
       ],
       "/osd1/Dual Diff Amp1/in1P": [
         "rf39-inner-layer"
+      ],
+      "/osd1/local3VA": [
+        "Power"
+      ],
+      "/osd1/local5VA": [
+        "Power"
       ],
       "GND": [
         "rf39-inner-layer",
@@ -2475,6 +2511,24 @@
       "Net-(D7728-K_1)": [
         "Power"
       ],
+      "Net-(FB1601-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB1701-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB1801-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB2001-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB2101-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB2201-Pad2)": [
+        "Power"
+      ],
       "Net-(IC2001-DRVSET)": [
         "Power"
       ],
@@ -3003,6 +3057,9 @@
       "Net-(U1105-SW)": [
         "Power"
       ],
+      "Net-(U1201-CLKIN)": [
+        "rf50"
+      ],
       "Net-(U1201-SW)": [
         "Power"
       ],
@@ -3195,6 +3252,9 @@
       "Net-(U1515-J3)": [
         "rf200"
       ],
+      "Net-(U1601-EN)": [
+        "Power"
+      ],
       "Net-(U1601-OUT)": [
         "Power"
       ],
@@ -3205,6 +3265,9 @@
         "Power"
       ],
       "Net-(U1606-CB)": [
+        "Power"
+      ],
+      "Net-(U1701-EN)": [
         "Power"
       ],
       "Net-(U1701-OUT)": [
@@ -3229,6 +3292,9 @@
         "Power"
       ],
       "Net-(U1706-SW)": [
+        "Power"
+      ],
+      "Net-(U1801-EN)": [
         "Power"
       ],
       "Net-(U1801-OUT)": [
@@ -3309,6 +3375,9 @@
       "Net-(U1902-VIN)": [
         "Power"
       ],
+      "Net-(U2001-EN)": [
+        "Power"
+      ],
       "Net-(U2001-VDD1A)": [
         "Power"
       ],
@@ -3375,6 +3444,9 @@
       "Net-(U210-J3)": [
         "rf50"
       ],
+      "Net-(U2101-EN)": [
+        "Power"
+      ],
       "Net-(U2101-J1)": [
         "rf50"
       ],
@@ -3439,6 +3511,9 @@
         "rf50"
       ],
       "Net-(U2201-4-VCCPLL)": [
+        "Power"
+      ],
+      "Net-(U2201-EN)": [
         "Power"
       ],
       "Net-(U2201-J2)": [
@@ -4765,6 +4840,10 @@
       {
         "netclass": "power-lite",
         "pattern": "+VBAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5V5BOOST"
       }
     ]
   },
@@ -5313,8 +5392,32 @@
       "Power"
     ],
     [
+      "2c544d4f-c86b-4fbc-9496-893239f7fee9",
+      "Quiet LDO 3.3"
+    ],
+    [
+      "2c544d4f-c86b-4fbc-9496-893239f7fee9",
+      "Quiet LDO 3.3"
+    ],
+    [
+      "85941a88-f062-4ec3-ada0-0ba59998e7d5",
+      "Quiet LDO"
+    ],
+    [
       "3c7c33dc-5bb2-43fc-81a9-5d0df57be0ff",
-      "RF LNA"
+      "RF LNA + Hybrid"
+    ],
+    [
+      "4e3faf43-1c91-4930-82c8-286e672d8b98",
+      "Quiet LDO"
+    ],
+    [
+      "8e487f7f-cb96-4dcc-9641-deaba620bfd1",
+      "Quiet LDO 5VA"
+    ],
+    [
+      "8e487f7f-cb96-4dcc-9641-deaba620bfd1",
+      "Quiet LDO 5VA"
     ],
     [
       "3c5dc706-ab93-42c9-b03a-5d0494c1a111",
