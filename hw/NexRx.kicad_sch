@@ -11,37 +11,32 @@
 		(comment 1 "Alan Mimms WB7NAB")
 	)
 	(lib_symbols
-		(symbol "Device:Battery_Cell"
-			(pin_numbers
-				(hide yes)
-			)
+		(symbol "Connector_Generic:Conn_02x01"
 			(pin_names
-				(offset 0)
+				(offset 1.016)
 				(hide yes)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(property "Reference" "BT"
-				(at 2.54 2.54 0)
+			(property "Reference" "J"
+				(at 1.27 2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
-			(property "Value" "Battery_Cell"
-				(at 2.54 0 0)
+			(property "Value" "Conn_02x01"
+				(at 1.27 -2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
 			(property "Footprint" ""
-				(at 0 1.524 90)
+				(at 0 0 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -50,15 +45,6 @@
 				)
 			)
 			(property "Datasheet" "~"
-				(at 0 1.524 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Single-cell battery"
 				(at 0 0 0)
 				(effects
 					(font
@@ -67,7 +53,7 @@
 					(hide yes)
 				)
 			)
-			(property "Sim.Device" "V"
+			(property "Description" "Generic connector, double row, 02x01, this symbol is compatible with counter-clockwise, top-bottom and odd-even numbering schemes., script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -76,7 +62,7 @@
 					(hide yes)
 				)
 			)
-			(property "Sim.Type" "DC"
+			(property "ki_keywords" "connector"
 				(at 0 0 0)
 				(effects
 					(font
@@ -85,7 +71,7 @@
 					(hide yes)
 				)
 			)
-			(property "Sim.Pins" "1=+ 2=-"
+			(property "ki_fp_filters" "Connector*:*_2x??_*"
 				(at 0 0 0)
 				(effects
 					(font
@@ -94,92 +80,44 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "battery cell"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "Battery_Cell_0_1"
+			(symbol "Conn_02x01_1_1"
 				(rectangle
-					(start -2.286 1.778)
-					(end 2.286 1.524)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start -1.524 1.016)
-					(end 1.524 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.778) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0.762) (xy 0 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 3.048) (xy 1.778 3.048)
-					)
+					(start -1.27 1.27)
+					(end 3.81 -1.27)
 					(stroke
 						(width 0.254)
 						(type default)
 					)
 					(fill
-						(type none)
+						(type background)
 					)
 				)
-				(polyline
-					(pts
-						(xy 1.27 3.556) (xy 1.27 2.54)
-					)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
 					(stroke
-						(width 0.254)
+						(width 0.1524)
 						(type default)
 					)
 					(fill
 						(type none)
 					)
 				)
-			)
-			(symbol "Battery_Cell_1_1"
+				(rectangle
+					(start 3.81 0.127)
+					(end 2.54 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(pin passive line
-					(at 0 5.08 270)
-					(length 2.54)
-					(name "+"
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -195,9 +133,9 @@
 					)
 				)
 				(pin passive line
-					(at 0 -2.54 90)
-					(length 2.54)
-					(name "-"
+					(at 7.62 0 180)
+					(length 3.81)
+					(name "Pin_2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3007,12 +2945,6 @@
 		(uuid "73e42ebb-326d-4cf7-9aae-687dc1e33d6e")
 	)
 	(junction
-		(at 168.91 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "86b1800f-321d-416b-829f-312a05afebec")
-	)
-	(junction
 		(at 88.9 139.7)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3041,6 +2973,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b1f454ff-cb93-4ea4-9450-acdd53d4cf05")
+	)
+	(junction
+		(at 168.91 128.27)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c201f2af-5fb3-4437-89fd-17f40a2e0ab9")
 	)
 	(junction
 		(at 115.57 142.24)
@@ -3268,6 +3206,16 @@
 		)
 		(uuid "18b224bd-c7e2-46f0-b360-7f2b29c7bf58")
 	)
+	(wire
+		(pts
+			(xy 168.91 128.27) (xy 168.91 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "18d034a6-1945-42f1-9c6a-1074b08debcb")
+	)
 	(bus
 		(pts
 			(xy 237.49 100.33) (xy 240.03 100.33)
@@ -3370,7 +3318,7 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 133.35) (xy 165.1 133.35)
+			(xy 168.91 128.27) (xy 165.1 128.27)
 		)
 		(stroke
 			(width 0)
@@ -3440,7 +3388,7 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 133.35) (xy 165.1 142.24)
+			(xy 165.1 128.27) (xy 165.1 142.24)
 		)
 		(stroke
 			(width 0)
@@ -4280,16 +4228,6 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 43.18) (xy 226.06 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bcb6f151-70e4-4f87-a6bd-fedec7cd97f9")
-	)
-	(wire
-		(pts
 			(xy 90.17 72.39) (xy 90.17 73.66)
 		)
 		(stroke
@@ -4457,16 +4395,6 @@
 			(type default)
 		)
 		(uuid "d12dab32-a414-4e2c-a75e-08350a5b0275")
-	)
-	(wire
-		(pts
-			(xy 168.91 133.35) (xy 168.91 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d13d9b06-7b63-4032-92a5-6b5a6e1c9f61")
 	)
 	(wire
 		(pts
@@ -4910,7 +4838,7 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 132.08) (xy 168.91 133.35)
+			(xy 168.91 127) (xy 168.91 128.27)
 		)
 		(stroke
 			(width 0)
@@ -6987,248 +6915,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:Battery_Cell")
-		(at 168.91 139.7 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "36f01e12-2e58-493d-8c3d-58a0b006313b")
-		(property "Reference" "BT101"
-			(at 172.974 136.398 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "CR3032 holder"
-			(at 157.48 148.59 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "Battery:BatteryHolder_Keystone_3034_1x20mm"
-			(at 168.91 138.176 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 168.91 138.176 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Single-cell battery"
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C48687404"
-			(at 173.99 154.94 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Height" "4.24"
-			(at 149.86 534.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "855-S8401-46"
-			(at 149.86 634.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Harwin/S8401-46?qs=Qom7kyPojXaFNoCO9lxVnA%3D%3D"
-			(at 149.86 734.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Name" "Harwin"
-			(at 149.86 834.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer_Part_Number" "S8401-46"
-			(at 149.86 934.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(property "MFG" "Harwin"
-			(at 153.67 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" "S8401-46 "
-			(at 153.67 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Mouser_PN" "855-S8401-46 "
-			(at 153.67 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "label" "GNSS backup"
-			(at 175.768 141.224 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Field10" ""
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MouserPN" ""
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "cap-type" ""
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "r-power" ""
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_PN" "C5365915"
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "UsedIn" ""
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Device" "V"
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Type" "DC"
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Pins" "1=+ 2=-"
-			(at 168.91 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "c1b032b2-5d97-4cd7-bd91-cc37d5e081ca")
-		)
-		(pin "1"
-			(uuid "21d3950b-4088-4719-b74a-17c2a6bb61e5")
-		)
-		(instances
-			(project "NexRx"
-				(path "/8ae46c04-d01a-4756-8774-512b694bfaff"
-					(reference "BT101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+3.3V")
 		(at 81.28 153.67 0)
 		(unit 1)
@@ -7754,15 +7440,15 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 168.91 132.08 0)
+		(at 168.91 127 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "48cf31f2-206f-4d80-98db-9ffe67617585")
-		(property "Reference" "#PWR0108"
-			(at 168.91 135.89 0)
+		(property "Reference" "#PWR0107"
+			(at 168.91 130.81 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7771,7 +7457,7 @@
 			)
 		)
 		(property "Value" "+VBAT"
-			(at 168.91 128.524 0)
+			(at 168.91 123.444 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7779,7 +7465,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 168.91 132.08 0)
+			(at 168.91 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7788,7 +7474,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 168.91 132.08 0)
+			(at 168.91 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7797,7 +7483,7 @@
 			)
 		)
 		(property "Description" "Coin cell powered backup rail"
-			(at 168.91 132.08 0)
+			(at 168.91 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7806,7 +7492,7 @@
 			)
 		)
 		(property "cap-type" ""
-			(at 168.91 132.08 0)
+			(at 168.91 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7814,7 +7500,7 @@
 			)
 		)
 		(property "r-power" ""
-			(at 168.91 132.08 0)
+			(at 168.91 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7822,7 +7508,7 @@
 			)
 		)
 		(property "label" ""
-			(at 168.91 132.08 0)
+			(at 168.91 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7835,7 +7521,7 @@
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff"
-					(reference "#PWR0108")
+					(reference "#PWR0107")
 					(unit 1)
 				)
 			)
@@ -9107,7 +8793,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "7d2297ea-fc8a-4851-baa9-9bcf47736ebf")
-		(property "Reference" "#PWR0107"
+		(property "Reference" "#PWR0108"
 			(at 151.13 134.62 0)
 			(effects
 				(font
@@ -9158,7 +8844,7 @@
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff"
-					(reference "#PWR0107")
+					(reference "#PWR0108")
 					(unit 1)
 				)
 			)
@@ -9241,7 +8927,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "84632ca6-7d27-4183-8285-f47f1b640176")
-		(property "Reference" "J102"
+		(property "Reference" "J103"
 			(at 110.744 147.574 0)
 			(effects
 				(font
@@ -9459,7 +9145,7 @@
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff"
-					(reference "J102")
+					(reference "J103")
 					(unit 1)
 				)
 			)
@@ -11075,6 +10761,100 @@
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff"
 					(reference "MH103")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_02x01")
+		(at 168.91 134.62 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "be889d6e-f170-48cd-8fea-bb0f1634e9f0")
+		(property "Reference" "J102"
+			(at 171.45 134.6199 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "CR2032"
+			(at 171.45 137.1599 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x01_P2.54mm_Vertical"
+			(at 168.91 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 168.91 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, double row, 02x01, this symbol is compatible with counter-clockwise, top-bottom and odd-even numbering schemes., script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 168.91 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "cap-type" ""
+			(at 168.91 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "r-power" ""
+			(at 168.91 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "label" ""
+			(at 168.91 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "e18a544a-17fd-412d-9018-68b789dc092b")
+		)
+		(pin "1"
+			(uuid "9f18a202-4a01-4f36-83e1-384c4de9e233")
+		)
+		(instances
+			(project "NexRx"
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff"
+					(reference "J102")
 					(unit 1)
 				)
 			)
@@ -12974,16 +12754,6 @@
 				(justify left)
 			)
 		)
-		(pin "adcReset" input
-			(at 226.06 43.18 180)
-			(uuid "158a2992-432b-4e97-afb7-2fbd769df46e")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "cc1ADC" input
 			(at 226.06 36.83 180)
 			(uuid "d5e76e92-7d94-410f-b3cb-1f2742e1a2b6")
@@ -13373,8 +13143,8 @@
 		)
 	)
 	(sheet
-		(at 138.43 40.64)
-		(size 26.67 12.7)
+		(at 138.43 43.18)
+		(size 26.67 10.16)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -13389,7 +13159,7 @@
 		)
 		(uuid "ce444c87-41e5-4e23-8b4e-ca93ed210649")
 		(property "Sheetname" "ADC"
-			(at 138.43 39.9284 0)
+			(at 138.43 42.4684 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13405,16 +13175,6 @@
 				)
 				(justify left top)
 				(hide yes)
-			)
-		)
-		(pin "adcReset" input
-			(at 165.1 43.18 0)
-			(uuid "9008390f-6698-4be9-8f39-f10335415c59")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 			)
 		)
 		(pin "adcClk" input

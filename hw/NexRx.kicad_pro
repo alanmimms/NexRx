@@ -48,7 +48,7 @@
         "silk_text_thickness": 0.15,
         "silk_text_upright": true,
         "zones": {
-          "min_clearance": 0.15
+          "min_clearance": 0.0
         }
       },
       "diff_pair_dimensions": [
@@ -251,6 +251,10 @@
         {
           "diameter": 0.0,
           "drill": 0.0
+        },
+        {
+          "diameter": 0.25,
+          "drill": 0.15
         },
         {
           "diameter": 0.45,
@@ -2551,6 +2555,9 @@
         "rf50"
       ],
       "Net-(J102-In)": [
+        "rf50"
+      ],
+      "Net-(J103-In)": [
         "rf50"
       ],
       "Net-(J2301-RD+)": [
