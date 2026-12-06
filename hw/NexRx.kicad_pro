@@ -981,6 +981,9 @@
       "+2.7V": [
         "Power"
       ],
+      "+3.3V": [
+        "Power"
+      ],
       "+5V": [
         "pwr200"
       ],
@@ -1486,6 +1489,7 @@
         "Power"
       ],
       "GND": [
+        "Power",
         "rf39-inner-layer",
         "rf50"
       ],
@@ -1644,6 +1648,9 @@
       ],
       "Net-(C1522-Pad1)": [
         "PowerRF"
+      ],
+      "Net-(C1524-Pad2)": [
+        "Power"
       ],
       "Net-(C1526-Pad1)": [
         "PowerRF"
@@ -2419,6 +2426,18 @@
       "Net-(D1502-A-Pad1)": [
         "Power"
       ],
+      "Net-(D1504-A)": [
+        "Power"
+      ],
+      "Net-(D1504-K)": [
+        "Power"
+      ],
+      "Net-(D1505-A)": [
+        "Power"
+      ],
+      "Net-(D1505-K)": [
+        "Power"
+      ],
       "Net-(D1601-A-Pad1)": [
         "Power"
       ],
@@ -2515,6 +2534,9 @@
       "Net-(D7728-K_1)": [
         "Power"
       ],
+      "Net-(FB1501-Pad2)": [
+        "Power"
+      ],
       "Net-(FB1601-Pad2)": [
         "Power"
       ],
@@ -2525,6 +2547,9 @@
         "Power"
       ],
       "Net-(FB2001-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB202-Pad2)": [
         "Power"
       ],
       "Net-(FB2101-Pad2)": [
@@ -3206,6 +3231,9 @@
         "rf200"
       ],
       "Net-(U1505-CB)": [
+        "Power"
+      ],
+      "Net-(U1505-EN)": [
         "Power"
       ],
       "Net-(U1505-J1)": [
@@ -4851,6 +4879,14 @@
       {
         "netclass": "Power",
         "pattern": "+5V5BOOST"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*local3V3A"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*local3V3D"
       }
     ]
   },
@@ -5258,7 +5294,7 @@
           "show": false
         }
       ],
-      "filter_string": "",
+      "filter_string": "r",
       "group_symbols": true,
       "include_excluded_from_bom": false,
       "name": "",

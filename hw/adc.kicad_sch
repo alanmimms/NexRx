@@ -6338,7 +6338,7 @@
 		)
 		(uuid "0f0f086f-9bda-48f0-a0c3-095859e7b201")
 	)
-	(label "osd.MISO"
+	(label "adc.MISO"
 		(at 207.01 162.56 0)
 		(effects
 			(font

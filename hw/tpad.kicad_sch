@@ -756,7 +756,7 @@
 	)
 	(hierarchical_label "nEn"
 		(shape input)
-		(at 133.35 82.55 0)
+		(at 133.35 77.47 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -811,7 +811,7 @@
 	)
 	(hierarchical_label "en"
 		(shape input)
-		(at 133.35 77.47 0)
+		(at 133.35 82.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)
