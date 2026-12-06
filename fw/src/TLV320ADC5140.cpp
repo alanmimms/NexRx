@@ -46,8 +46,8 @@ constexpr uint8_t dspCfg0LinearPhaseHpf = (0u << 4) | 0x01u;
 // IN_CH_EN (0x73) & ASI_OUT_CH_EN (0x74): Enable channels 1..4 (bits 7:4)
 constexpr uint8_t ch1To4EnableMask = 0xF0u;
 
-// PWR_CFG (0x75): Bits[7:5] = ADC_PDZ | PLL_PDZ | MICBIAS_PDZ (power up ADC + PLL)
-constexpr uint8_t pwrCfgAdcPllOn = (1u << 7) | (1u << 6) | (1u << 5);
+// PWR_CFG (0x75): Bits[6:5] = ADC_PDZ | PLL_PDZ (power up ADC + PLL)
+constexpr uint8_t pwrCfgAdcPllOn = (1u << 6) | (1u << 5);
 
 } // namespace
 

@@ -49,6 +49,7 @@ constexpr float fourPhaseGainNormF = static_cast<float>(fourPhaseGainNorm);
 constexpr double sampleRateD = static_cast<double>(OSDCapture::sampleRateHz);
 constexpr double halfLenD = static_cast<double>(OSDCapture::samplesPerHalf);
 constexpr double halfPeriodSec = halfLenD / sampleRateD; // 2.0 ms at 96 ksps / 192 samples
+constexpr uint32_t tempUsbSubmitDelayUs = 500u; // TEMP TEST: split CPU/SRAM burst from USB TX burst (~48 samples)
 
 constexpr int32_t adc24Min = -8388608;
 constexpr int32_t adc24Max = 8388607;
@@ -168,7 +169,7 @@ void onDma0Callback(const struct device* dev, void* userData, uint32_t channel, 
 void configureGpioAf(GPIO_TypeDef* port, uint32_t pinMask, uint32_t pinPos, uint32_t af) {
   LL_GPIO_SetPinMode(port, pinMask, LL_GPIO_MODE_ALTERNATE);
   LL_GPIO_SetPinOutputType(port, pinMask, LL_GPIO_OUTPUT_PUSHPULL);
-  LL_GPIO_SetPinSpeed(port, pinMask, LL_GPIO_SPEED_FREQ_VERY_HIGH);
+  LL_GPIO_SetPinSpeed(port, pinMask, LL_GPIO_SPEED_FREQ_HIGH);
   LL_GPIO_SetPinPull(port, pinMask, LL_GPIO_PULL_NO);
   if (pinPos < 8u) {
     LL_GPIO_SetAFPin_0_7(port, pinMask, af);
@@ -778,6 +779,7 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
       header->flags |= IQPacketHeader::FLAG_ADC_CLIP;
     }
     header->finalize();
+    k_busy_wait(tempUsbSubmitDelayUs);
 
     if (USBManager::isHostConfigured()) {
       int err = USBManager::submitStreamPacket(targetBuf, rawPacketSize);
@@ -1110,6 +1112,7 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
   }
 
   header->finalize();
+  k_busy_wait(tempUsbSubmitDelayUs);
 
   if (USBManager::isHostConfigured()) {
     int err = USBManager::submitStreamPacket(targetBuf, packetSize);
