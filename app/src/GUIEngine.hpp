@@ -17,6 +17,7 @@
 #include <functional>
 
 #include "AudioEngine.hpp"
+#include "RawIQRecorder.hpp"
 #include "RiverRenderer.hpp"
 #include "TwinConn.hpp"
 #include "DSPEngine.hpp"
@@ -39,6 +40,7 @@ public:
   DSPEngine& getDSP() { return dsp; }
   AudioEngine& getAudio() { return audio; }
   RiverRenderer& getRiver() { return river; }
+  RiverRenderer& getWaterfall() { return river; }
   nexrx::TwinConn& getTwinConn() { return twinHost; }
 
   struct StreamMetrics {
@@ -67,6 +69,10 @@ public:
   double getLastVFOHz() const { return lastVFOHz; }
   void setLastVFOHz(double f) { lastVFOHz = f; }
 
+  bool startRawDump(double durationSec, const char* metadataText);
+  void stopRawDump();
+  nexrx::RawIQRecorder::Status getRawDumpStatus() const { return rawRecorder.getStatus(); }
+
 private:
   void update(float dt);
   void render();
@@ -80,6 +86,7 @@ private:
   sol::table uiModule;
   
   AudioEngine audio;
+  nexrx::RawIQRecorder rawRecorder;
   RiverRenderer river;
   nexrx::TwinConn twinHost;
   

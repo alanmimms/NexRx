@@ -44,6 +44,7 @@ public:
   void shutdown();
 
   [[nodiscard]] bool isConnected() const { return connected; }
+  [[nodiscard]] bool isUSBConnected() const { return connected && usbStreamPtr != nullptr; }
 
   void setFrameCallback(FrameCallback callback) {
     std::lock_guard<std::mutex> lock(callbackMutex);
@@ -54,6 +55,8 @@ public:
     std::lock_guard<std::mutex> lock(callbackMutex);
     batchCallback = std::move(callback);
   }
+
+  void setRawPacketCallback(USBStreamClient::RawPacketCallback callback);
 
   bool startReceiving();
   void stopReceiving();
@@ -71,6 +74,7 @@ public:
   bool setHpfBypass(bool bypass);
   bool setBpfIndex(int index);
   bool setOSDSelect(int sel);
+  bool setRawStream(bool enabled);
   bool setTrMode(int mode);
   bool setOSDOffsetKHz(double khz);
   bool setQsdOffsetKHz(double khz);
@@ -140,6 +144,7 @@ private:
   std::mutex controlMutex; // Protect control RPC requests
 
   std::unique_ptr<StreamTransport> stream;
+  USBStreamClient* usbStreamPtr = nullptr;
   bool connected = false;
 
   mutable std::mutex diagMutex;
@@ -152,6 +157,7 @@ private:
   mutable std::mutex callbackMutex;
   FrameCallback frameCallback;
   BatchCallback batchCallback;
+  USBStreamClient::RawPacketCallback rawPacketCallback;
 
   std::vector<uint8_t> cachedStateCBOR;
   std::mutex stateMutex; // Protect state cache

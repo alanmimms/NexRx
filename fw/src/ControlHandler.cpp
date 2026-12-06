@@ -147,7 +147,7 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
   TLV320ADC5140::readStatus(1, &asiSts1);
   uint32_t adcAsiSts = (static_cast<uint32_t>(asiSts1) << 8) | asiSts0;
 
-  constexpr size_t stateFieldCount = 29u;
+  constexpr size_t stateFieldCount = 30u;
   zcbor_list_start_encode(encState, 2);
   zcbor_int32_put(encState, 0); // Status OK
   zcbor_map_start_encode(encState, stateFieldCount);
@@ -189,6 +189,9 @@ static void sendStateResponse(const ControlPacketHeader& reqHdr) {
 
   zcbor_tstr_put_lit(encState, "streaming");
   zcbor_bool_put(encState, capStats.streaming);
+
+  zcbor_tstr_put_lit(encState, "rawStream");
+  zcbor_bool_put(encState, capStats.rawStream);
 
   zcbor_tstr_put_lit(encState, "si5351OE");
   zcbor_bool_put(encState, siOE);
@@ -493,6 +496,15 @@ void ControlHandler::process() {
         respStatus = 0;
       } else {
         respStatus = -EINVAL;
+      }
+      break;
+    }
+
+    case Control::CMD_SET_RAW_STREAM: {
+      bool enabled = false;
+      if (zcbor_bool_decode(state, &enabled)) {
+        OSDCapture::setRawStreamEnabled(enabled);
+        respStatus = 0;
       }
       break;
     }

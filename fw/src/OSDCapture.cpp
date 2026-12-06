@@ -179,12 +179,15 @@ void configureGpioAf(GPIO_TypeDef* port, uint32_t pinMask, uint32_t pinPos, uint
 
 } // namespace
 
-alignas(32) uint8_t OSDCapture::usbBufferA[OSDCapture::packetSize];
-alignas(32) uint8_t OSDCapture::usbBufferB[OSDCapture::packetSize];
+alignas(32) uint8_t OSDCapture::usbBufferA[OSDCapture::rawPacketSize];
+alignas(32) uint8_t OSDCapture::usbBufferB[OSDCapture::rawPacketSize];
 
 uint32_t OSDCapture::currentSequence = 0u;
+uint32_t OSDCapture::rawSequence = 0u;
 uint32_t OSDCapture::totalOverruns = 0u;
 bool OSDCapture::streamingActive = false;
+volatile bool OSDCapture::rawStreamEnabled = false;
+volatile bool OSDCapture::rawStreamResetPending = false;
 bool OSDCapture::fourPhaseMode = false;
 volatile uint32_t OSDCapture::targetOffsetHz = 12000u;
 volatile bool OSDCapture::retunePending = false;
@@ -571,8 +574,11 @@ void OSDCapture::init() {
   LOG_INF("Initializing Dual OSD Audio Capture & Cortex-M7 DSP Engine...");
 
   currentSequence = 0u;
+  rawSequence = 0u;
   totalOverruns = 0u;
   streamingActive = false;
+  rawStreamEnabled = false;
+  rawStreamResetPending = false;
   fourPhaseMode = false;
   currentOSDSelect = OSDSelect::both;
   dsp = DSPState{};
@@ -607,6 +613,7 @@ void OSDCapture::start() {
 
 void OSDCapture::stop() {
   streamingActive = false;
+  rawStreamEnabled = false;
   k_sem_give(&pgaDoneSem);
   LOG_INF("OSD Audio Stream STOPPED.");
 }
@@ -634,6 +641,24 @@ void OSDCapture::setOSDSelect(OSDSelect sel) {
 
 OSDCapture::OSDSelect OSDCapture::getOSDSelect() {
   return currentOSDSelect;
+}
+
+void OSDCapture::setRawStreamEnabled(bool enabled) {
+  if (enabled) {
+    rawStreamResetPending = true;
+    rawStreamEnabled = true;
+    LOG_INF("OSD Raw 8-ch Stream ENABLED.");
+  } else {
+    if (rawStreamEnabled) {
+      retunePending = true;
+    }
+    rawStreamEnabled = false;
+    LOG_INF("OSD Raw 8-ch Stream DISABLED.");
+  }
+}
+
+bool OSDCapture::isRawStreamEnabled() {
+  return rawStreamEnabled;
 }
 
 bool OSDCapture::setPGAGain(uint8_t gainDB) {
@@ -685,11 +710,101 @@ void OSDCapture::pumpThread(void*, void*, void*) {
 
 void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) {
   activeProcessHalfIndex = halfIndex;
+  const uint32_t* osd0Ptr = osd0DmaBuf[halfIndex];
+  const uint32_t* osd1Ptr = osd1DmaBuf[halfIndex];
+
+  // Ensure CPU reads fresh DMA-written samples even if D-Cache is enabled
+  sys_cache_data_invd_range(osd0DmaBuf[halfIndex], sizeof(osd0DmaBuf[halfIndex]));
+  sys_cache_data_invd_range(osd1DmaBuf[halfIndex], sizeof(osd1DmaBuf[halfIndex]));
+
+  if (!USBManager::isHostConfigured() && rawStreamEnabled) {
+    rawStreamEnabled = false;
+    retunePending = true;
+  }
+
+  if (rawStreamEnabled) {
+    if (rawStreamResetPending) {
+      rawSequence = 0u;
+      rawStreamResetPending = false;
+    }
+
+    uint8_t* targetBuf = (rawSequence % 2u == 0u) ? usbBufferA : usbBufferB;
+    IQPacketHeader* header = reinterpret_cast<IQPacketHeader*>(targetBuf);
+    header->magic = IQPacketHeader::MAGIC;
+    header->version = IQPacketHeader::VERSION;
+    header->streamId = IQPacketHeader::STREAM_RAW_OSD8;
+    header->flags = fourPhaseMode ? IQPacketHeader::FLAG_FOUR_PHASE : 0u;
+    header->sequence = rawSequence++;
+    header->timestampNS = k_ticks_to_ns_floor64(k_uptime_ticks());
+    header->frameCount = samplesPerHalf;
+    header->overrunCount = totalOverruns;
+
+    int32_t* rawPayload = reinterpret_cast<int32_t*>(targetBuf + sizeof(IQPacketHeader));
+    int32_t maxPeak = 0;
+
+    for (int i = 0; i < static_cast<int>(samplesPerHalf); ++i) {
+      const int base = i * static_cast<int>(tdmSlotsPerSample);
+      const int outBase = i * static_cast<int>(rawChannelCount);
+
+      int32_t raw0Ch0 = static_cast<int32_t>(osd0Ptr[base + 0]) >> 8;
+      int32_t raw0Ch1 = static_cast<int32_t>(osd0Ptr[base + 1]) >> 8;
+      int32_t raw0Ch2 = static_cast<int32_t>(osd0Ptr[base + 2]) >> 8;
+      int32_t raw0Ch3 = static_cast<int32_t>(osd0Ptr[base + 3]) >> 8;
+
+      int32_t raw1Ch0 = static_cast<int32_t>(osd1Ptr[base + 0]) >> 8;
+      int32_t raw1Ch1 = static_cast<int32_t>(osd1Ptr[base + 1]) >> 8;
+      int32_t raw1Ch2 = static_cast<int32_t>(osd1Ptr[base + 2]) >> 8;
+      int32_t raw1Ch3 = static_cast<int32_t>(osd1Ptr[base + 3]) >> 8;
+
+      rawPayload[outBase + 0] = raw0Ch0;
+      rawPayload[outBase + 1] = raw0Ch1;
+      rawPayload[outBase + 2] = raw0Ch2;
+      rawPayload[outBase + 3] = raw0Ch3;
+      rawPayload[outBase + 4] = raw1Ch0;
+      rawPayload[outBase + 5] = raw1Ch1;
+      rawPayload[outBase + 6] = raw1Ch2;
+      rawPayload[outBase + 7] = raw1Ch3;
+
+      int32_t rawPeak = std::max({
+        std::abs(raw0Ch0), std::abs(raw0Ch1), std::abs(raw0Ch2), std::abs(raw0Ch3),
+        std::abs(raw1Ch0), std::abs(raw1Ch1), std::abs(raw1Ch2), std::abs(raw1Ch3)
+      });
+      if (rawPeak > maxPeak) {
+        maxPeak = rawPeak;
+      }
+    }
+
+    if (maxPeak >= adcClipThreshold) {
+      header->flags |= IQPacketHeader::FLAG_ADC_CLIP;
+    }
+    header->finalize();
+
+    if (USBManager::isHostConfigured()) {
+      int err = USBManager::submitStreamPacket(targetBuf, rawPacketSize);
+      if (err != 0) {
+        ++usbTxErrCount;
+        ++totalOverruns;
+      } else {
+        ++usbTxOkCount;
+      }
+    }
+
+    lastPeakSample = maxPeak;
+    AGCManager::processReflex(maxPeak);
+
+    atomic_val_t reqManualPga = atomic_set(&pendingManualPga, -1);
+    if (reqManualPga >= 0) {
+      pendingManualPgaOk = applyPGAGainTimed(static_cast<uint8_t>(reqManualPga), halfIndex);
+      k_sem_give(&pgaDoneSem);
+    }
+    return;
+  }
+
   uint8_t* targetBuf = (currentSequence % 2u == 0u) ? usbBufferA : usbBufferB;
   IQPacketHeader* header = reinterpret_cast<IQPacketHeader*>(targetBuf);
   header->magic = IQPacketHeader::MAGIC;
   header->version = IQPacketHeader::VERSION;
-  header->streamId = 0u;
+  header->streamId = IQPacketHeader::STREAM_BASEBAND_IQ;
   header->flags = fourPhaseMode ? IQPacketHeader::FLAG_FOUR_PHASE : 0u;
   header->sequence = currentSequence++;
   header->timestampNS = k_ticks_to_ns_floor64(k_uptime_ticks());
@@ -697,12 +812,6 @@ void __attribute__((optimize("O3"))) OSDCapture::processHalf(uint8_t halfIndex) 
   header->overrunCount = totalOverruns;
 
   int32_t* samplePayload = reinterpret_cast<int32_t*>(targetBuf + sizeof(IQPacketHeader));
-  const uint32_t* osd0Ptr = osd0DmaBuf[halfIndex];
-  const uint32_t* osd1Ptr = osd1DmaBuf[halfIndex];
-
-  // Ensure CPU reads fresh DMA-written samples even if D-Cache is enabled
-  sys_cache_data_invd_range(osd0DmaBuf[halfIndex], sizeof(osd0DmaBuf[halfIndex]));
-  sys_cache_data_invd_range(osd1DmaBuf[halfIndex], sizeof(osd1DmaBuf[halfIndex]));
 
   bool resetDone = false;
   uint32_t desiredOffset = targetOffsetHz;
@@ -1045,6 +1154,7 @@ OSDCapture::CaptureStats OSDCapture::getStats() {
   stats.sai2ACr1 = SAI2_Block_A->CR1;
   stats.sai2ASr = SAI2_Block_A->SR;
   stats.streaming = streamingActive;
+  stats.rawStream = rawStreamEnabled;
   stats.osdSelect = static_cast<uint8_t>(currentOSDSelect);
   stats.clockErrPpm = lastClockErrPpm;
   stats.phaseAlignDeg = lastPhaseAlignDeg;

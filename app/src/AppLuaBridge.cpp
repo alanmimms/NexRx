@@ -181,6 +181,31 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
   hwTable["setHpfBypass"] = [engine](bool bypass) { engine->postTwinCommand("HPF_BYPASS", [engine, bypass]() { engine->getTwinConn().setHpfBypass(bypass); }); };
   hwTable["setBpfIndex"] = [engine](int idx) { engine->postTwinCommand("BPF_SELECT", [engine, idx]() { engine->getTwinConn().setBpfIndex(idx); }); };
   hwTable["setOSDSelect"] = [engine](int sel) { engine->postTwinCommand("OSD_SEL", [engine, sel]() { engine->getTwinConn().setOSDSelect(sel); }); };
+  hwTable["startRawDump"] = [engine](sol::optional<double> durSec, sol::optional<std::string> meta) {
+    return engine->startRawDump(durSec.value_or(10.0), meta ? meta->c_str() : "");
+  };
+  hwTable["stopRawDump"] = [engine]() { engine->stopRawDump(); };
+  hwTable["getRawDumpStatus"] = [engine](sol::this_state s) {
+    const auto st = engine->getRawDumpStatus();
+    sol::state_view lView(s);
+    sol::table res = lView.create_table();
+    const char* stateStr = "idle";
+    if (st.state == nexrx::RawIQRecorder::State::recording) stateStr = "recording";
+    else if (st.state == nexrx::RawIQRecorder::State::saved) stateStr = "saved";
+    else if (st.state == nexrx::RawIQRecorder::State::error) stateStr = "error";
+    res["state"] = stateStr;
+    res["active"] = st.active;
+    res["elapsedSec"] = st.elapsedSec;
+    res["targetSec"] = st.targetSec;
+    res["framesWritten"] = st.framesWritten;
+    res["targetFrames"] = st.targetFrames;
+    res["droppedPkts"] = st.droppedPackets;
+    res["queueOverruns"] = st.queueOverruns;
+    res["fwOverruns"] = st.fwOverrunDelta;
+    res["filePath"] = std::string(st.filePath);
+    res["error"] = std::string(st.errorMsg);
+    return res;
+  };
 
   hwTable["setRFGain"] = [engine](double db) {
     engine->postTwinCommand("RF_GAIN", [engine, db]() {
@@ -244,7 +269,7 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
   };
   lua["rx"] = rxTable;
 
-  // 4. River / Spectral Renderer (river table)
+  // 4. River / Spectral Renderer (river table, aliased to waterfall)
   sol::table riverTable = lua.create_table();
   riverTable["init"] = [engine](int b, int r) { return engine->getRiver().init(b, r); };
   riverTable["setRange"] = [engine](float minVal, float maxVal) { engine->getRiver().setRange(minVal, maxVal); };
@@ -314,6 +339,7 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
     engine->getRiver().shiftFrequency(deltaHz, sampleRate.value_or(static_cast<float>(DSPEngine::inputSampleRate)));
   };
   lua["river"] = riverTable;
+  lua["waterfall"] = riverTable;
 
   // 5. Audio Control (audio table)
   sol::table audioTable = lua.create_table();

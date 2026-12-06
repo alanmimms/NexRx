@@ -102,7 +102,7 @@ function Model.ensureSignalBox(idx)
                 id = i,
                 frequency = 14.074e6,
                 mode = "USB",
-                bandwidth = 3500,
+                bandwidth = 2800,
                 locked = false
             })
         end
@@ -215,7 +215,7 @@ Model.ISG = {
     frequencyHz = projection("ISG.frequencyHz", Types.Number, 14.070e6)
 }
 
-Model.river = {
+Model.waterfall = {
     minDB = projection("wfMinDB", Types.Number, -120),
     maxDB = projection("wfMaxDB", Types.Number, -40),
     colormap = projection("wfColormap", Types.String, "viridis"),
@@ -286,6 +286,6 @@ function Model.roundFrequency(name, stepHz)
 end
 
 -- Initialize with one box
-Model.addSignalBox(14.074e6, "USB", 3500, false)
+Model.addSignalBox(14.074e6, "USB", 2800, false)
 
 return Model

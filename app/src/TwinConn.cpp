@@ -26,6 +26,13 @@ bool TwinConn::initialize(const TwinConfig& cfg) {
       auto usbCtrl = std::make_unique<USBControlClient>(usbHandle);
       auto usbStream = std::make_unique<USBStreamClient>(usbHandle, cfg.receiveBufferSize);
       if (usbCtrl->connect() && usbStream->connect()) {
+        {
+          std::lock_guard<std::mutex> lock(callbackMutex);
+          if (rawPacketCallback) {
+            usbStream->setRawPacketCallback(rawPacketCallback);
+          }
+        }
+        usbStreamPtr = usbStream.get();
         control = std::move(usbCtrl);
         stream = std::move(usbStream);
         connected = true;
@@ -111,6 +118,7 @@ void TwinConn::shutdown() {
   if (stream) {
     stream->disconnect();
   }
+  usbStreamPtr = nullptr;
   control.reset();
   stream.reset();
   if (usbHandle) {
@@ -408,6 +416,27 @@ bool TwinConn::setOSDSelect(int sel) {
   cbor_encoder_close_container(&enc, &arr);
   const char* detail = (sel == Control::OSD_SELECT_OSD0) ? "osd0" : ((sel == Control::OSD_SELECT_OSD1) ? "osd1" : "both");
   return !sendCBORRequest(Control::CMD_SET_OSD_SELECT, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, detail).empty();
+}
+
+void TwinConn::setRawPacketCallback(USBStreamClient::RawPacketCallback callback) {
+  {
+    std::lock_guard<std::mutex> lock(callbackMutex);
+    rawPacketCallback = std::move(callback);
+  }
+  if (usbStreamPtr != nullptr) {
+    usbStreamPtr->setRawPacketCallback(rawPacketCallback);
+  }
+}
+
+bool TwinConn::setRawStream(bool enabled) {
+  uint8_t buf[64];
+  CborEncoder enc, arr;
+  cbor_encoder_init(&enc, buf, sizeof(buf), 0);
+  cbor_encoder_create_array(&enc, &arr, 2);
+  cbor_encode_uint(&arr, Control::CMD_SET_RAW_STREAM);
+  cbor_encode_boolean(&arr, enabled);
+  cbor_encoder_close_container(&enc, &arr);
+  return !sendCBORRequest(Control::CMD_SET_RAW_STREAM, {buf, buf + cbor_encoder_get_buffer_size(&enc, buf)}, enabled ? "ON" : "OFF").empty();
 }
 
 bool TwinConn::setTrMode(int mode) {

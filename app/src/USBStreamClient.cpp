@@ -154,7 +154,20 @@ void USBStreamClient::handleTransferComplete(TransferSlot* slot, libusb_transfer
   }
 }
 
+void USBStreamClient::setRawPacketCallback(RawPacketCallback cb) {
+  std::lock_guard<std::mutex> lock(rawCallbackMutex);
+  rawPacketCallback = std::move(cb);
+}
+
 void USBStreamClient::handleDecodedPacket(const IQPacketHeader& hdr, const int32_t* samples) {
+  if (hdr.streamId == IQPacketHeader::STREAM_RAW_OSD8) {
+    std::lock_guard<std::mutex> lock(rawCallbackMutex);
+    if (rawPacketCallback) {
+      rawPacketCallback(hdr, samples);
+    }
+    return;
+  }
+
   const size_t framesInPacket = hdr.frameCount;
   if (!firstPacket) {
     const uint32_t expectedSeq = lastSequence + 1u;

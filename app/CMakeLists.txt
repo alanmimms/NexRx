@@ -139,6 +139,7 @@ add_executable(nexrx-app
   src/GUIEngine.cpp
   src/AppLuaBridge.cpp
   src/TwinConn.cpp
+  src/RawIQRecorder.cpp
   src/TCPControlClient.cpp
   src/UDPStreamClient.cpp
   src/USBDeviceHandle.cpp

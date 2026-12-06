@@ -33,6 +33,7 @@ public:
   static constexpr uint32_t CMD_GET_VERSION     = makeControlId("GVER");
   static constexpr uint32_t CMD_LOAD_CPLD       = makeControlId("LCPL");
   static constexpr uint32_t CMD_SET_OSD_SELECT  = makeControlId("SOSD");
+  static constexpr uint32_t CMD_SET_RAW_STREAM  = makeControlId("SRAW");
 
   /* OSD Capture Selector Values */
   static constexpr uint8_t OSD_SELECT_BOTH = 0u;

@@ -44,6 +44,12 @@ bool GUIEngine::init(const std::string& title, bool vsyncEnabled) {
   dsp.getAudioBuffer().configure(audioConfig);
 
   audio.setCallback([this](float* out, uint32_t fC, uint32_t ch) {
+    if (rawRecorder.isRecording()) {
+      for (int i = 0; i < static_cast<int>(fC * ch); ++i) {
+        out[i] = 0.0f;
+      }
+      return;
+    }
     thread_local std::vector<float> tmp;
     tmp.resize(fC);
     size_t read = dsp.getAudioBuffer().read(std::span<float>(tmp.data(), fC));
@@ -182,6 +188,10 @@ void GUIEngine::update(float dt) {
   }
 
   // 2. Lua update hook
+  if (rawRecorder.consumeCompletionNotice() && twinConnected.load()) {
+    postTwinCommand("RAW_STREAM", [this]() { twinHost.setRawStream(false); });
+  }
+
   sol::protected_function updateFn = lua["update"];
   if (updateFn.valid()) {
     auto res = updateFn(dt);
@@ -351,6 +361,7 @@ void GUIEngine::renderIncompatibleFirmwareModal() {
 
 void GUIEngine::shutdown() {
   running = false;
+  rawRecorder.stop();
   stopCommandThread();
   twinHost.shutdown();
   audio.shutdown();
@@ -395,6 +406,9 @@ bool GUIEngine::connectTwin(const std::string& host, int cp, int sp) {
     }
 
     twinHost.setFrameCallback([this](const nexrx::IQFrame& f) { dsp.processIQFrame(f); });
+    twinHost.setRawPacketCallback([this](const nexrx::IQPacketHeader& hdr, const int32_t* samples) {
+      rawRecorder.onRawPacket(hdr, samples);
+    });
     if (twinHost.startReceiving()) {
       twinConnected.store(true);
       twinHost.startStream();
@@ -418,6 +432,7 @@ bool GUIEngine::reconnectTwin() {
 }
 
 void GUIEngine::disconnectTwin() {
+  rawRecorder.stop();
   if (twinConnected.load()) {
     postTwinCommand("SHUTDOWN", [this]() { twinHost.stopReceiving(); twinHost.shutdown(); });
     twinConnected.store(false);
@@ -491,4 +506,27 @@ void GUIEngine::stopCommandThread() { commandThreadRunning = false; if (commandT
 void GUIEngine::postTwinCommand(const std::string& name, std::function<void()> cmd) {
   std::lock_guard<std::mutex> l(cmdMutex);
   pendingCommands[name] = cmd;
+}
+
+bool GUIEngine::startRawDump(double durationSec, const char* metadataText) {
+  if (!twinConnected.load() || !twinHost.isUSBConnected()) {
+    return false;
+  }
+  if (!rawRecorder.start(durationSec, 96000u, metadataText)) {
+    return false;
+  }
+  postTwinCommand("RAW_STREAM", [this]() {
+    if (!twinHost.setRawStream(true)) {
+      std::cerr << "[RawDump] Firmware rejected SRAW (reflash updated fw/build firmware)" << std::endl;
+      rawRecorder.abortWithError("FW rejected SRAW (reflash FW)");
+    }
+  });
+  return true;
+}
+
+void GUIEngine::stopRawDump() {
+  rawRecorder.stop();
+  if (twinConnected.load()) {
+    postTwinCommand("RAW_STREAM", [this]() { twinHost.setRawStream(false); });
+  }
 }

@@ -95,7 +95,7 @@ function GutterLeft:drawSelf()
   self.tabHitBoxes = {}
   for i, box in ipairs(boxes) do
     local carrierFreq = box.carrierFreq or box.freq or (fMin + span * 0.5)
-    local bw = box.bandwidth or 3500
+    local bw = box.bandwidth or 2800
     local mode = box.mode or "USB"
     local isSelected = (Model.selectedSignalBoxIndex:get() == (box.boxIndex or i))
 

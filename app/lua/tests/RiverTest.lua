@@ -169,7 +169,7 @@ function Tests.test_gutter_left_tab_click_selection()
     freqMax = 14.35e6,
     boxes = {
       { boxIndex = 1, carrierFreq = 14.050e6, mode = "CW", bandwidth = 500 },
-      { boxIndex = 2, carrierFreq = 14.250e6, mode = "USB", bandwidth = 3500 }
+      { boxIndex = 2, carrierFreq = 14.250e6, mode = "USB", bandwidth = 2800 }
     },
     w = 68,
     h = 350,
@@ -193,7 +193,7 @@ function Tests.test_signalbox_river_geometry()
   print("test_signalbox_river_geometry")
   local box = SignalBox({
     carrierFreq = 14.240e6,
-    bandwidth = 3500,
+    bandwidth = 2800,
     mode = "USB",
     label = "CQ W1AW",
     w = 800,
@@ -202,7 +202,7 @@ function Tests.test_signalbox_river_geometry()
   box:layout(0, 100, 800, 40)
 
   assert_eq("USB", box.mode, "box mode")
-  assert_eq(3500, box.bandwidth, "box bandwidth")
+  assert_eq(2800, box.bandwidth, "box bandwidth")
 
   -- Dragging top chevron handle ([-15, 0] above box top) adjusts bandwidth
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 760, y = -5 })
@@ -216,15 +216,15 @@ function Tests.test_signalbox_river_geometry()
 
   -- Dragging bottom chevron handle ([h, h + 15] below box bottom) moves 1:1 stuck to the mouse cursor
   box.mode = "USB"
-  box.bandwidth = 3500
+  box.bandwidth = 2800
   box.carrierFreq = 14.240e6
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 760, y = 45 })
   assert_eq("bottomHandle", box.dragMode, "bottom chevron handle engaged")
   box:onEvent({ type = "mouseMotion", x = 760, y = 55 }) -- moved down 10px (100 Hz/px default when no parent)
-  assert_eq(4500, box.bandwidth, "1:1 mouse tracking: 10px moves bandwidth by 1000 Hz to 4500 Hz")
-  assert_close(14.2435e6 - 4500, box.carrierFreq, 1.0, "carrier lowered by 1000 Hz while upper skirt anchored")
+  assert_eq(3800, box.bandwidth, "1:1 mouse tracking: 10px moves bandwidth by 1000 Hz to 3800 Hz")
+  assert_close(14.2428e6 - 3800, box.carrierFreq, 1.0, "carrier lowered by 1000 Hz while upper skirt anchored")
   box:onEvent({ type = "mouseMotion", x = 760, y = 45 }) -- moved back up 10px
-  assert_eq(3500, box.bandwidth, "moving cursor back restores exact initial bandwidth")
+  assert_eq(2800, box.bandwidth, "moving cursor back restores exact initial bandwidth")
   assert_close(14.240e6, box.carrierFreq, 1.0, "moving cursor back restores exact carrier frequency")
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 760, y = 45 })
 
@@ -333,33 +333,33 @@ end
 function Tests.test_river_view_cursor_centered_zoom()
   print("test_river_view_cursor_centered_zoom")
   local rv = RiverView({
-    freqMin = 14.044e6,
-    freqMax = 14.104e6,
-    centerFreq = 14.074e6,
-    bandwidth = 96e3,
+    freqMin = 14.050e6,
+    freqMax = 14.300e6,
+    centerFreq = 14.175e6,
+    bandwidth = 300e3,
     w = 800,
     h = 450,
     signalBoxes = {
-      { index = 1, carrierFreq = 14.060e6, bandwidth = 3500, mode = "USB" }
+      { index = 1, carrierFreq = 14.074e6, bandwidth = 25000, mode = "USB" }
     }
   })
   rv:layout(0, 0, 800, 450)
   local initialBoxH = rv.signalBoxes[1].props.h
 
-  -- Find y corresponding to 14.060 MHz
+  -- Find y corresponding to 14.074 MHz
   local rulerH = rv.props.rulerH or 22
   local canvasH = 450 - rulerH
-  local span = 14.104e6 - 14.044e6
-  local normF = (14.060e6 - 14.044e6) / span
+  local span = 14.300e6 - 14.050e6
+  local normF = (14.074e6 - 14.050e6) / span
   local cursorY = rulerH + (1.0 - normF) * canvasH
 
-  -- Wheel zoom in with cursor at 14.060 MHz
+  -- Wheel zoom in with cursor at 14.074 MHz
   rv:onEvent({ type = "mouseWheel", delta = 1, y = cursorY })
 
   local newSpan = rv.freqMax - rv.freqMin
   assert_true(newSpan < span, "wheel zooms span in")
   local freqAtCursor = rv:getFreqAtY(cursorY)
-  assert_close(14.060e6, freqAtCursor, 500.0, "cursor frequency preserved after zoom")
+  assert_close(14.074e6, freqAtCursor, 1000.0, "cursor frequency preserved after zoom")
 
   -- SignalBox height should have expanded proportionally as we zoomed in
   local zoomedBoxH = rv.signalBoxes[1].props.h
@@ -368,7 +368,7 @@ function Tests.test_river_view_cursor_centered_zoom()
   -- Normalized coordinates for LiveTrace/River shrink within [0.0, 1.0]
   local fMinNorm, fMaxNorm = rv:getNormalizedFreqRange()
   assert_true(fMinNorm >= 0.0 and fMaxNorm <= 1.0, "normalized coordinates within [0, 1]")
-  assert_true((fMaxNorm - fMinNorm) < (span / 96e3), "normalized span shrinks on zoom in")
+  assert_true((fMaxNorm - fMinNorm) < (span / 300e3), "normalized span shrinks on zoom in")
 end
 
 function Tests.test_spacer_non_interactive()
@@ -427,12 +427,12 @@ function Tests.test_auto_demod_from_stimuli()
   -- 14.200 MHz -> USB Voice ID
   local modeUsb, bwUsb = rv:getAutoSignalDef(14.200e6)
   assert_eq("USB", modeUsb, "14.200 MHz mode is USB")
-  assert_eq(3500, bwUsb, "14.200 MHz bandwidth is 3500")
+  assert_eq(2800, bwUsb, "14.200 MHz bandwidth is 2800")
 
   -- 14.275 MHz image signal -> USB (above 8 MHz and outside AM beacon tolerance)
   local modeImg, bwImg = rv:getAutoSignalDef(14.275e6)
   assert_eq("USB", modeImg, "14.275 MHz voice beacon image is USB, not AM")
-  assert_eq(3500, bwImg, "14.275 MHz bandwidth is 3500")
+  assert_eq(2800, bwImg, "14.275 MHz bandwidth is 2800")
 
   -- Below 8 MHz -> LSB
   local mode40m = rv:getAutoSignalDef(7.150e6)
@@ -731,7 +731,7 @@ function Tests.test_zoom_out_hardware_lo_stability()
   print("test_zoom_out_hardware_lo_stability")
   local hwCenter = 14.2e6
   Model.spectrumCenterFreq:set(hwCenter)
-  local rv = RiverView({ w = 800, h = 450, freqMin = 14.19e6, freqMax = 14.21e6, centerFreq = hwCenter })
+  local rv = RiverView({ w = 800, h = 450, freqMin = 14.15e6, freqMax = 14.25e6, centerFreq = hwCenter })
   rv:layout(0, 0, 800, 450)
 
   local zoomCalls = {}
@@ -743,15 +743,15 @@ function Tests.test_zoom_out_hardware_lo_stability()
   rv:onEvent({ type = "mouseWheel", delta = -1, x = 400, y = 225 })
   assert_true(#zoomCalls > 0, "zoom triggered onFrequencyChange")
   assert_eq(true, zoomCalls[#zoomCalls].isFinal, "wheel zoom marks isFinal=true")
-  assert_true(rv.freqMax - rv.freqMin > 20e3, "frequency span expanded upon zoom out")
+  assert_true(rv.freqMax - rv.freqMin > 100e3, "frequency span expanded upon zoom out")
 
-  -- Zoom out repeatedly: span must be capped at 75 kHz and pinned to [hwCenter - 37.5e3, hwCenter + 37.5e3]
+  -- Zoom out repeatedly: span must be capped at 300 kHz and pinned to [hwCenter - 150e3, hwCenter + 150e3]
   for i = 1, 20 do
     rv:onEvent({ type = "mouseWheel", delta = -1, x = 400, y = 225 })
   end
-  assert_close(75e3, rv.freqMax - rv.freqMin, 1.0, "zoom out capped strictly at 75 kHz")
-  assert_true(rv.freqMin >= hwCenter - 37.5e3, "fMin pinned within hardware passband")
-  assert_true(rv.freqMax <= hwCenter + 37.5e3, "fMax pinned within hardware passband")
+  assert_close(300e3, rv.freqMax - rv.freqMin, 1.0, "zoom out capped strictly at 300 kHz")
+  assert_true(rv.freqMin >= hwCenter - 150e3, "fMin pinned within hardware passband")
+  assert_true(rv.freqMax <= hwCenter + 150e3, "fMax pinned within hardware passband")
   assert_eq(hwCenter, Model.spectrumCenterFreq:peek(), "hardware LO remains stable throughout zoom out")
 end
 
@@ -832,17 +832,17 @@ function Tests.test_frequency_ruler_context_menu_and_tuning()
     zoomPresetSpan = span
   end
   ruler.contextMenuOpen = true
-  -- Click on 25k preset (index 3: x = -90, y = 205)
+  -- Click on 50k preset (index 3: x = -90, y = 205)
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = -90, y = 205 })
-  assert_eq(25e3, zoomPresetSpan, "clicking zoom preset dispatches onZoomPreset(25k)")
+  assert_eq(50e3, zoomPresetSpan, "clicking zoom preset dispatches onZoomPreset(50k)")
 
-  -- 8. Center 75k on VFO callback
+  -- 8. Center 300k on VFO callback
   local vfoCentered = false
   ruler.onCenterVFO = function(self)
     vfoCentered = true
   end
   ruler.contextMenuOpen = true
-  -- Click on Center 75k on VFO button (x = -100, y = 230)
+  -- Click on Center 300k on VFO button (x = -100, y = 230)
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = -100, y = 230 })
   assert_eq(true, vfoCentered, "clicking center on VFO dispatches onCenterVFO")
 end
@@ -978,7 +978,7 @@ function Tests.test_gutter_left_hz_resolution_frequency_tags()
     freqMin = 14.190e6,
     freqMax = 14.215e6,
     boxes = {
-      { carrierFreq = 14.200000e6, mode = "USB", bandwidth = 3500 },
+      { carrierFreq = 14.200000e6, mode = "USB", bandwidth = 2800 },
       { carrierFreq = 14.205350e6, mode = "CW", bandwidth = 500 },
     },
     w = 84,
@@ -994,12 +994,12 @@ function Tests.test_gutter_left_hz_resolution_frequency_tags()
   for _, item in ipairs(drawnTexts) do
     if item.text == "14.200.000" then found14200 = true end
     if item.text == "14.205.350" then found14205 = true end
-    if item.text == "14.203.500" then foundSkirtHigh = true end
+    if item.text == "14.202.800" then foundSkirtHigh = true end
   end
 
   assert_true(found14200, "carrier tag displays 14.200.000 (Hz resolution)")
   assert_true(found14205, "carrier tag displays 14.205.350 (Hz resolution with arbitrary Hz)")
-  assert_true(foundSkirtHigh, "skirt tag displays 14.203.500 (Hz resolution for USB upper bound)")
+  assert_true(foundSkirtHigh, "skirt tag displays 14.202.800 (Hz resolution for USB upper bound)")
 end
 
 function Tests.test_river_view_faint_grid_lines_frequency_and_time()
@@ -1052,30 +1052,30 @@ function Tests.test_signalbox_chevron_drag_modifier_snapping()
   rv:layout(0, 0, 800, 450)
   local box = rv:spawnSignalBox(14.2e6)
   box.mode = "USB"
-  box.bandwidth = 3500
+  box.bandwidth = 2800
   box.carrierFreq = 14.2e6
   box:layout(0, 50, 800, 30)
 
-  -- Initial USB: lowFreq = 14.200 MHz, highFreq = 14.2035 MHz
+  -- Initial USB: lowFreq = 14.200 MHz, highFreq = 14.2028 MHz
   -- 1. Test top chevron drag (in [-15, 0]) with Shift (delta = 1 kHz)
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 760, y = -5 })
   assert_eq("topHandle", box.dragMode, "top chevron handle engaged")
-  assert_eq(14203500, box.currentDragFreq, "initial drag frequency is 14203500 Hz")
+  assert_eq(14202800, box.currentDragFreq, "initial drag frequency is 14202800 Hz")
 
   -- First motion UP (decreasing Y) with Shift: snaps in direction of motion to nearest multiple of 1 kHz
   box:onEvent({ type = "mouseMotion", x = 760, y = -7, modifiers = { shift = true } })
-  assert_eq(14204000, box.currentDragFreq, "snapped UP to nearest 1 kHz multiple (14204000 Hz)")
+  assert_eq(14203000, box.currentDragFreq, "snapped UP to nearest 1 kHz multiple (14203000 Hz)")
   assert_eq(1000, box.dragActiveDelta, "dragActiveDelta is 1000 Hz")
   assert_eq(0, box.currentDragFreq % 1000, "currentDragFreq is integral multiple of 1 kHz")
 
   -- Subsequent motion UP with Shift: advances in 1 kHz increments and stays on multiples
   box:onEvent({ type = "mouseMotion", x = 760, y = -15, modifiers = { shift = true } })
-  assert_eq(14205000, box.currentDragFreq, "stepped UP by 1 kHz to 14205000 Hz")
+  assert_eq(14204000, box.currentDragFreq, "stepped UP by 1 kHz to 14204000 Hz")
   assert_eq(0, box.currentDragFreq % 1000, "stays on integral multiple of 1 kHz during subsequent motion")
 
   -- 2. Switch modifier mid-drag to Ctrl (delta = 100 Hz), moving DOWN (increasing Y)
   box:onEvent({ type = "mouseMotion", x = 760, y = -13, modifiers = { ctrl = true } })
-  assert_eq(14204900, box.currentDragFreq, "mid-drag switch to Ctrl snaps DOWN to nearest 100 Hz multiple (14204900 Hz)")
+  assert_eq(14203900, box.currentDragFreq, "mid-drag switch to Ctrl snaps DOWN to nearest 100 Hz multiple (14203900 Hz)")
   assert_eq(100, box.dragActiveDelta, "dragActiveDelta updated to 100 Hz")
   assert_eq(0, box.currentDragFreq % 100, "currentDragFreq is integral multiple of 100 Hz")
 
@@ -1097,7 +1097,7 @@ function Tests.test_signalbox_chevron_drag_modifier_snapping()
   -- 5. Test bottom chevron drag (in [h, h + 15] -> [30, 45]) with Ctrl (delta = 100 Hz)
   -- Reset box carrier to 14.200 MHz
   box.carrierFreq = 14.2e6
-  box.bandwidth = 3500
+  box.bandwidth = 2800
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 760, y = 35 })
   assert_eq("bottomHandle", box.dragMode, "bottom chevron handle engaged")
   assert_eq(14200000, box.currentDragFreq, "initial bottom drag frequency is carrier (14200000 Hz)")
@@ -1122,8 +1122,8 @@ function Tests.test_scroll_past_passband_advances_150k()
   Model.spectrumCenterFreq:set(14.25e6)
 
   local rv = RiverView({
-    freqMin = 14.2125e6,
-    freqMax = 14.2875e6,
+    freqMin = 14.10e6,
+    freqMax = 14.40e6,
     w = 800,
     h = 450,
   })
@@ -1135,13 +1135,13 @@ function Tests.test_scroll_past_passband_advances_150k()
   rv:onEvent({ type = "mouseMotion", x = 400, y = 50 })
   rv:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 400, y = 50 })
   assert_eq(14.25e6, Model.spectrumCenterFreq:peek(), "dragging in River area never scrolls passband")
-  assert_eq(14.2125e6, rv.freqMin, "rv.freqMin invariant during River vertical drag")
-  assert_eq(14.2875e6, rv.freqMax, "rv.freqMax invariant during River vertical drag")
+  assert_eq(14.10e6, rv.freqMin, "rv.freqMin invariant during River vertical drag")
+  assert_eq(14.40e6, rv.freqMax, "rv.freqMax invariant during River vertical drag")
 
-  -- 2. Scrolling the passband from one 75kHz location to the next is done by dragging the FrequencyRuler
+  -- 2. Scrolling the passband from one 300kHz location to the next is done by dragging the FrequencyRuler
   local ruler = FrequencyRuler({
-    freqMin = 14.2125e6,
-    freqMax = 14.2875e6,
+    freqMin = 14.10e6,
+    freqMax = 14.40e6,
     w = 60,
     h = 450,
   })
@@ -1154,11 +1154,11 @@ function Tests.test_scroll_past_passband_advances_150k()
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 195, gy = 195 })
   assert_eq(14.25e6, Model.spectrumCenterFreq:peek(), "hardware passband stays invariant during sub-threshold ruler drag")
 
-  -- Deliberate drag UP exceeding 20px threshold (gy = 175): advances to next 37.5 kHz boundary (14.2875 MHz)
+  -- Deliberate drag UP exceeding 20px threshold (gy = 175): advances to next 150 kHz boundary (14.40 MHz)
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 175, gy = 175 })
-  assert_close(14.2875e6, Model.spectrumCenterFreq:peek(), 1.0, "hardware passband stepped to next 37.5 kHz boundary (14.2875 MHz)")
+  assert_close(14.40e6, Model.spectrumCenterFreq:peek(), 1.0, "hardware passband stepped to next 150 kHz boundary (14.40 MHz)")
   assert_close(14.25e6, ruler.props.freqMin, 1.0, "new passband starts at 14.25 MHz")
-  assert_close(14.325e6, ruler.props.freqMax, 1.0, "new passband spans to 14.325 MHz")
+  assert_close(14.55e6, ruler.props.freqMax, 1.0, "new passband spans to 14.55 MHz")
 
   -- Deliberate drag DOWN exceeding 20px threshold (gy = 200): retreats to 14.25 MHz
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 200, gy = 200 })
@@ -1166,22 +1166,22 @@ function Tests.test_scroll_past_passband_advances_150k()
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 30, y = 200, gy = 200 })
 
   -- 3. Limits testing on FrequencyRuler: bottom edge never below 1.8 MHz, top edge never above 30 MHz
-  Model.spectrumCenterFreq:set(1.8375e6)
+  Model.spectrumCenterFreq:set(1.95e6)
   ruler.props.freqMin = 1.80e6
-  ruler.props.freqMax = 1.875e6
+  ruler.props.freqMax = 2.10e6
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 30, y = 200, gy = 200 })
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 230, gy = 230 })
   assert_true(ruler.props.freqMin >= 1.8e6, "bottom edge never goes below 1.8 MHz")
-  assert_true(Model.spectrumCenterFreq:peek() >= 1.8375e6, "passband center never drops below 1.8375 MHz")
+  assert_true(Model.spectrumCenterFreq:peek() >= 1.95e6, "passband center never drops below 1.95 MHz")
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 30, y = 230, gy = 230 })
 
-  Model.spectrumCenterFreq:set(29.9625e6)
-  ruler.props.freqMin = 29.925e6
+  Model.spectrumCenterFreq:set(29.85e6)
+  ruler.props.freqMin = 29.70e6
   ruler.props.freqMax = 30.00e6
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 30, y = 200, gy = 200 })
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 170, gy = 170 })
   assert_true(ruler.props.freqMax <= 30.0e6, "top edge never goes above 30.0 MHz")
-  assert_true(Model.spectrumCenterFreq:peek() <= 29.9625e6, "passband center never exceeds 29.9625 MHz")
+  assert_true(Model.spectrumCenterFreq:peek() <= 29.85e6, "passband center never exceeds 29.85 MHz")
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 30, y = 170, gy = 170 })
 end
 
@@ -1196,7 +1196,7 @@ function Tests.test_signalbox_move_drag_modifier_snapping()
   rv:layout(0, 0, 800, 450)
   local box = rv:spawnSignalBox(14.2e6)
   box.mode = "USB"
-  box.bandwidth = 3500
+  box.bandwidth = 2800
   box.carrierFreq = 14.2e6
   box:layout(0, 50, 800, 30)
 
@@ -1426,8 +1426,8 @@ function Tests.test_frequency_ruler_detent_step_150khz_and_direction()
   Model.spectrumCenterFreq:set(14.20e6)
 
   local ruler = FrequencyRuler({
-    freqMin = 14.1625e6,
-    freqMax = 14.2375e6,
+    freqMin = 14.05e6,
+    freqMax = 14.35e6,
     w = 60,
     h = 450,
   })
@@ -1442,23 +1442,23 @@ function Tests.test_frequency_ruler_detent_step_150khz_and_direction()
   assert_eq(14.20e6, Model.spectrumCenterFreq:peek(), "no jump before 20px threshold")
 
   -- 2. Reach 20px upward motion (another 10px up -> gy = 178):
-  -- Dragging upward makes higher frequencies visible by stepping to the next 37.5 kHz boundary (14.2125 MHz) and stopping
+  -- Dragging upward makes higher frequencies visible by stepping to the next 150 kHz boundary (14.25 MHz) and stopping
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 178, gy = 178 })
-  assert_close(14.2125e6, Model.spectrumCenterFreq:peek(), 1.0, "stepped UP to next 37.5 kHz boundary (14.2125 MHz)")
-  assert_close(14.175e6, ruler.props.freqMin, 1.0, "higher frequencies now visible (fMin = 14.175 MHz)")
-  assert_close(14.250e6, ruler.props.freqMax, 1.0, "higher frequencies now visible (fMax = 14.250 MHz)")
+  assert_close(14.25e6, Model.spectrumCenterFreq:peek(), 1.0, "stepped UP to next 150 kHz boundary (14.25 MHz)")
+  assert_close(14.10e6, ruler.props.freqMin, 1.0, "higher frequencies now visible (fMin = 14.10 MHz)")
+  assert_close(14.40e6, ruler.props.freqMax, 1.0, "higher frequencies now visible (fMax = 14.40 MHz)")
 
-  -- 3. Another 10px upward motion (gy = 168): must stay stopped at 14.2125 MHz until 20px more motion
+  -- 3. Another 10px upward motion (gy = 168): must stay stopped at 14.25 MHz until 20px more motion
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 168, gy = 168 })
-  assert_close(14.2125e6, Model.spectrumCenterFreq:peek(), 1.0, "stopped until 20px more vertical motion")
+  assert_close(14.25e6, Model.spectrumCenterFreq:peek(), 1.0, "stopped until 20px more vertical motion")
 
-  -- 4. Complete 20px upward motion (gy = 156): steps to next 37.5 kHz boundary (14.250 MHz)
+  -- 4. Complete 20px upward motion (gy = 156): steps to next 150 kHz boundary (14.40 MHz)
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 156, gy = 156 })
-  assert_close(14.250e6, Model.spectrumCenterFreq:peek(), 1.0, "stepped UP by 37.5 kHz to 14.250 MHz after 20px more motion")
+  assert_close(14.40e6, Model.spectrumCenterFreq:peek(), 1.0, "stepped UP by 150 kHz to 14.40 MHz after 20px more motion")
 
-  -- 5. Drag downward by 22px (gy = 178): steps downward to lower 37.5 kHz boundary (14.2125 MHz)
+  -- 5. Drag downward by 22px (gy = 178): steps downward to lower 150 kHz boundary (14.25 MHz)
   ruler:onEvent({ type = "mouseMotion", x = 30, y = 178, gy = 178 })
-  assert_close(14.2125e6, Model.spectrumCenterFreq:peek(), 1.0, "dragging downward stepped DOWN to 14.2125 MHz")
+  assert_close(14.25e6, Model.spectrumCenterFreq:peek(), 1.0, "dragging downward stepped DOWN to 14.25 MHz")
 
   ruler:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 30, y = 178, gy = 178 })
 end
@@ -1500,7 +1500,7 @@ function Tests.test_ctrl_z_y_undo_redo_and_100_depth_stack()
   local box = rv:spawnSignalBox(14.200e6)
   box:layout(0, 100, 800, 30)
   assert_eq(14.200e6, box.carrierFreq, "initial carrierFreq is 14.200 MHz")
-  assert_eq(3500, box.bandwidth, "initial bandwidth is 3500 Hz")
+  assert_eq(2800, box.bandwidth, "initial bandwidth is 2800 Hz")
   assert_eq(0, #rv.undoStack, "initial undoStack is empty")
 
   -- 1. Drag signalbox body with Shift (1 kHz steps) to 14.202 MHz across two motion steps
@@ -1531,15 +1531,15 @@ function Tests.test_ctrl_z_y_undo_redo_and_100_depth_stack()
   -- 4. Drag top chevron to change bandwidth, then Ctrl+Z and Ctrl+Y
   box:layout(0, 100, 800, 30)
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = true, x = 760, y = -5 })
-  box:onEvent({ type = "mouseMotion", x = 760, y = -7, modifiers = { shift = true } }) -- snaps highFreq from 14205500 -> 14206000 (bw = 4000)
+  box:onEvent({ type = "mouseMotion", x = 760, y = -7, modifiers = { shift = true } }) -- snaps highFreq from 14204800 -> 14205000 (bw = 3000)
   box:onEvent({ type = "mouseButton", button = "LEFT", isDown = false, x = 760, y = -7 })
-  assert_eq(4000, box.bandwidth, "chevron drag changed bandwidth to 4000 Hz")
+  assert_eq(3000, box.bandwidth, "chevron drag changed bandwidth to 3000 Hz")
   assert_eq(2, #rv.undoStack, "undoStack has 2 entries")
 
   rv:onEvent({ type = "key", key = "Z", isDown = true, modifiers = { ctrl = true } })
-  assert_eq(3500, box.bandwidth, "Ctrl+Z undid chevron bandwidth change back to 3500 Hz")
+  assert_eq(2800, box.bandwidth, "Ctrl+Z undid chevron bandwidth change back to 2800 Hz")
   rv:onEvent({ type = "key", key = "Y", isDown = true, modifiers = { ctrl = true } })
-  assert_eq(4000, box.bandwidth, "Ctrl+Y redid chevron bandwidth change to 4000 Hz")
+  assert_eq(3000, box.bandwidth, "Ctrl+Y redid chevron bandwidth change to 3000 Hz")
 
   -- 5. Verify maxUndoDepth = 100 cap
   assert_eq(100, rv.maxUndoDepth, "default maxUndoDepth is 100")
@@ -1689,7 +1689,7 @@ function Tests.test_signalbox_drag_across_14074_live_hw_no_collapse()
 
   local box = rv:spawnSignalBox(14.084e6)
   assert_eq("USB", box.mode, "initial live HW box mode at 14.084 MHz is USB")
-  assert_eq(3500, box.bandwidth, "initial live HW box bandwidth is 3500 Hz")
+  assert_eq(2800, box.bandwidth, "initial live HW box bandwidth is 2800 Hz")
   assert_eq("USB", box.label, "initial live HW box label is USB")
 
   -- Begin dragging SignalBox body downward across 14.075 MHz and 14.074 MHz (bandpass center)
@@ -1705,7 +1705,7 @@ function Tests.test_signalbox_drag_across_14074_live_hw_no_collapse()
     local dy = ((step / steps) * totalDeltaHz) / hzPerPx
     box:onEvent({ type = "mouseMotion", x = 200, y = 10, gy = startGy + dy })
     assert_eq("USB", box.mode, "dragging across 14.074 MHz keeps USB mode at step " .. tostring(step))
-    assert_eq(3500, box.bandwidth, "dragging across 14.074 MHz keeps 3500 Hz bandwidth at step " .. tostring(step))
+    assert_eq(2800, box.bandwidth, "dragging across 14.074 MHz keeps 2800 Hz bandwidth at step " .. tostring(step))
     assert_eq("USB", box.label, "dragging across 14.074 MHz keeps USB label at step " .. tostring(step))
     assert_true(box.props.h > 10, "SignalBox height stays > 10 px across 14.074 MHz at step " .. tostring(step))
   end

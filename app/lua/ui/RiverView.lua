@@ -21,7 +21,7 @@ local function clamp(v, minV, maxV)
 end
 
 local function getUsablePassband()
-  local span = (_G.sampleRate or 96e3) * (75.0 / 96.0)
+  local span = (_G.sampleRate or 384e3) * (300.0 / 384.0)
   return span, span * 0.5
 end
 
@@ -60,7 +60,7 @@ function RiverView:init(def)
   self.customBandwidth = (def.bandwidth ~= nil)
   self.useTwinStimuli = (def.useTwinStimuli ~= false)
   self.hwCenterFreq = def.centerFreq or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 14.074e6
-  self.hwBandwidth = def.bandwidth or _G.sampleRate or 96e3
+  self.hwBandwidth = def.bandwidth or _G.sampleRate or 384e3
 
   self.isNavigating = false
   self.dragAxis = nil
@@ -148,7 +148,7 @@ local function getStimuliFromTwin()
       table.insert(list, {
         freq = def.freq,
         mode = mode,
-        bw = 3500,
+        bw = 2800,
         label = label,
         caller = caller,
         tol = 3e3,
@@ -212,9 +212,9 @@ local function getStimuliFromTwin()
     { freq = 14.2500e6, mode = "AM",  bw = 6000,  label = "AM Beacon", tol = 5e3 },
     { freq = 14.0750e6, mode = "CW",  bw = 500,   label = "CW Beacon", caller = "WWV", tol = 3e3 },
     { freq = 14.0250e6, mode = "CW",  bw = 500,   label = "W1AW CQ", caller = "W1AW", tol = 3e3 },
-    { freq = 14.1200e6, mode = "USB", bw = 3500,  label = "2-Tone", tol = 3e3 },
-    { freq = 14.1500e6, mode = "USB", bw = 3500,  label = "SSB Tone", tol = 3e3 },
-    { freq = 14.2000e6, mode = "USB", bw = 3500,  label = "CQ WB7NAB", caller = "WB7NAB", tol = 5e3 },
+    { freq = 14.1200e6, mode = "USB", bw = 2800,  label = "2-Tone", tol = 3e3 },
+    { freq = 14.1500e6, mode = "USB", bw = 2800,  label = "SSB Tone", tol = 3e3 },
+    { freq = 14.2000e6, mode = "USB", bw = 2800,  label = "CQ WB7NAB", caller = "WB7NAB", tol = 5e3 },
   }
   return loadedStimuli
 end
@@ -239,12 +239,12 @@ function RiverView:getAutoSignalDef(freq)
       if m == "SSB" or m == "PHONE" then
         m = defaultMode
       end
-      local bw = (m == "CW") and 500 or ((m == "AM") and 6000 or ((m == "NFM" or m == "FM") and 12500 or 3500))
+      local bw = (m == "CW") and 500 or ((m == "AM") and 6000 or ((m == "NFM" or m == "FM") and 12500 or 2800))
       return m, bw, m, nil, false
     end
   end
 
-  return defaultMode, 3500, defaultMode, nil, false
+  return defaultMode, 2800, defaultMode, nil, false
 end
 
 function RiverView:getAutoModeForFreq(freq)
@@ -461,7 +461,7 @@ function RiverView:spawnSignalBox(freq)
     index = newIdx,
     mode = autoMode,
     carrierFreq = freq,
-    bandwidth = autoBw or ((autoMode == "CW") and 500 or 3500),
+    bandwidth = autoBw or ((autoMode == "CW") and 500 or 2800),
     label = autoLabel or ("BOX " .. tostring(newIdx)),
     caller = autoCaller
   })
@@ -572,7 +572,7 @@ function RiverView:layout(x, y, w, h)
 
   -- Position SignalBoxes across the canvas
   for _, box in ipairs(self.signalBoxes or {}) do
-    local bw = box.bandwidth or 3500
+    local bw = box.bandwidth or 2800
     local cFreq = box.carrierFreq or ((self.freqMin + self.freqMax) / 2)
 
     local lowFreq = (box.mode == "LSB") and (cFreq - bw) or cFreq
@@ -611,7 +611,7 @@ function RiverView:drawSelf()
   end
 
   local fMinNorm, fMaxNorm = self:getNormalizedFreqRange()
-  local riverEngine = _G.river
+  local riverEngine = _G.river or _G.waterfall
   local ox, oy = state.getOffset()
 
   -- Fill river canvas background to ensure clean appearance outside hardware capture bandwidth

@@ -41,7 +41,7 @@ constexpr uint16_t hsBulkMps = 512U;
 constexpr uint16_t fsBulkMps = 64U;
 
 constexpr size_t streamPoolCount = 8U;
-constexpr size_t streamPoolBufSize = 4096U; // Fits 32B IQPacketHeader + 384*8B (3104B)
+constexpr size_t streamPoolBufSize = 6400U; // Fits 32B IQPacketHeader + 192*8*4B (6176B)
 constexpr size_t ctrlOutPoolCount = 4U;
 constexpr size_t ctrlInPoolCount = 4U;
 constexpr size_t ctrlInPoolBufSize = 2048U;

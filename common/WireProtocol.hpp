@@ -124,21 +124,33 @@ static_assert(sizeof(ControlPacketHeader) == 28, "ControlPacketHeader must be 28
 struct IQPacketHeader {
   static constexpr uint32_t MAGIC = makeControlId("NXRQ");
   static constexpr uint16_t VERSION = 2u;
+  static constexpr uint8_t STREAM_BASEBAND_IQ = 0u;
+  static constexpr uint8_t STREAM_RAW_OSD8 = 1u;
   static constexpr uint8_t FLAG_FOUR_PHASE = (1u << 0);
   static constexpr uint8_t FLAG_ADC_CLIP = (1u << 1);
   static constexpr uint32_t MAX_FRAMES_PER_PACKET = 1024u;
   static constexpr size_t BYTES_PER_FRAME = 2u * sizeof(int32_t);
+  static constexpr size_t RAW8_CHANNELS = 8u;
+  static constexpr size_t BYTES_PER_RAW8_FRAME = RAW8_CHANNELS * sizeof(int32_t);
 
   uint32_t magic;        /* "NXRQ" */
   uint16_t version;      /* 2 */
-  uint8_t streamId;      /* 0 = Primary Baseband I/Q */
+  uint8_t streamId;      /* 0 = Primary Baseband I/Q, 1 = Raw 8-ch OSD ADC */
   uint8_t flags;         /* Mode & status flags */
   uint32_t sequence;     /* Monotonic packet sequence number */
   uint64_t timestampNS;  /* Nanoseconds since boot/start */
-  uint32_t frameCount;   /* Number of [int32_t I, int32_t Q] frames following */
+  uint32_t frameCount;   /* Number of frames following */
   uint32_t overrunCount; /* Cumulative MCU/DMA/USB ring overrun count */
   uint16_t payloadCRC16; /* Optional payload CRC-16 (0 when skipped) */
   uint16_t headerCRC16;  /* CRC-16-CCITT over header bytes prior to headerCRC16 */
+
+  size_t bytesPerFrame() const {
+    return (streamId == STREAM_RAW_OSD8) ? BYTES_PER_RAW8_FRAME : BYTES_PER_FRAME;
+  }
+
+  size_t payloadByteLength() const {
+    return static_cast<size_t>(frameCount) * bytesPerFrame();
+  }
 
   uint16_t computeHeaderCRC() const {
     return computeCRC16(reinterpret_cast<const uint8_t*>(this),
@@ -150,7 +162,7 @@ struct IQPacketHeader {
     version = VERSION;
     payloadCRC16 = (computePayloadCRC && frameCount > 0 && payload != nullptr)
                      ? computeCRC16(reinterpret_cast<const uint8_t*>(payload),
-                                    static_cast<size_t>(frameCount) * BYTES_PER_FRAME)
+                                    payloadByteLength())
                      : 0u;
     headerCRC16 = computeHeaderCRC();
   }
@@ -158,6 +170,7 @@ struct IQPacketHeader {
   bool isHeaderValid() const {
     return magic == MAGIC &&
            version == VERSION &&
+           (streamId == STREAM_BASEBAND_IQ || streamId == STREAM_RAW_OSD8) &&
            frameCount <= MAX_FRAMES_PER_PACKET &&
            headerCRC16 == computeHeaderCRC();
   }
@@ -363,7 +376,7 @@ private:
         continue;
       }
 
-      size_t payloadBytes = static_cast<size_t>(hdr.frameCount) * IQPacketHeader::BYTES_PER_FRAME;
+      size_t payloadBytes = hdr.payloadByteLength();
       size_t totalLen = sizeof(IQPacketHeader) + payloadBytes;
       if (totalLen > MAX_BUF) {
         std::memmove(buf, buf + 1, used - 1);

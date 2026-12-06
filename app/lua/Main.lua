@@ -36,7 +36,7 @@ local Button = require("ui.Button")
 local Slider = require("ui.Slider")
 local FrequencyDisplay = require("ui.FrequencyDisplay")
 local Label = require("ui.Label")
-local River = require("ui.River")
+local Waterfall = require("ui.Waterfall")
 local Spectrum = require("ui.Spectrum")
 local RiverView = require("ui.RiverView")
 local FrequencyRuler = require("ui.FrequencyRuler")
@@ -46,7 +46,7 @@ local GutterLeft = require("ui.GutterLeft")
 _G.lowestFreq = 100.0e3
 _G.highestFreq = 30.0e6
 _G.sampleRate = 96.0e3
-local usableSpan = _G.sampleRate * (75.0 / 96.0)
+local usableSpan = _G.sampleRate * (300.0 / 384.0)
 local halfBand = usableSpan * 0.5
 _G.lastSpectrumData = {}
 local frameCount = 0
@@ -63,6 +63,9 @@ local lastSyncedFwOsdSel = nil
 local lastDiagSnapshot = nil
 local lastFwStateSnapshot = nil
 local lastCmdLogSnapshot = nil
+local lastDumpStatus = nil
+local dumpWasActive = false
+local dumpDoneDisplayTimer = 0.0
 
 local function refreshDiagSnapshots(forceState)
   if not hw then return end
@@ -191,8 +194,8 @@ local function drawOverlays(width, height)
     y = y + lineH
 
     local osdSelLabel = (st.osdSel == 1) and "OSD0" or ((st.osdSel == 2) and "OSD1" or "Both")
-    System.drawText(string.format("Capture: Stream=%s  Sel=%s  DMAHalves=%s  USB_TX=%s/%s  Ovr=%s",
-      tostring(st.streaming), osdSelLabel, tostring(st.dmaHalves),
+    System.drawText(string.format("Capture: Stream=%s  Raw=%s  Sel=%s  DMA=%s  USB=%s/%s  Ovr=%s",
+      tostring(st.streaming), tostring(st.rawStream), osdSelLabel, tostring(st.dmaHalves),
       tostring(st.usbTxOk), tostring(st.usbTxErr), tostring(st.overruns)),
       x0, y, 11, {0.82, 0.9, 0.98, 0.95})
     y = y + lineH
@@ -212,6 +215,14 @@ local function drawOverlays(width, height)
       System.drawText(string.format("OSD DSP: ClkErr=%+.2f ppm  Phase=%+.1f deg  Coh=%.2f",
         st.clkErrPpm or 0.0, st.osdPhaseDeg or 0.0, st.osdCoherence or 0.0),
         x0, y, 11, {0.68, 0.92, 0.85, 0.95})
+      y = y + lineH
+    end
+    if lastDumpStatus and lastDumpStatus.state ~= "idle" then
+      System.drawText(string.format("Raw Dump: %s  %s  %u frames  Drop=%u  Ovr=%u/%u",
+        tostring(lastDumpStatus.state), tostring(lastDumpStatus.filePath or ""),
+        lastDumpStatus.framesWritten or 0, lastDumpStatus.droppedPkts or 0,
+        lastDumpStatus.queueOverruns or 0, lastDumpStatus.fwOverruns or 0),
+        x0, y, 11, {0.95, 0.85, 0.65, 0.95})
       y = y + lineH
     end
     y = y + 4
@@ -520,7 +531,7 @@ function init()
    local hostTarget = _G.connectHost or "auto"
    if hw.connect(hostTarget, 5000, 5001) then 
       Hardware.enableHardware() 
-      Hardware.enableRiver()
+      Hardware.enableWaterfall()
       AppController.markAllDirty()
    else
       Hardware.disableHardware()
@@ -528,12 +539,12 @@ function init()
    refreshDiagSnapshots(true)
    
    if audio.isInitialized() then audio.start() end
-   local riverEngine = _G.river
+   local riverEngine = _G.river or _G.waterfall
    if riverEngine and riverEngine.init then
       riverEngine.init(1024, 1800)
-      riverEngine.setRange(Model.river.minDB:get(), Model.river.maxDB:get())
-      if _G.colormaps and _G.colormaps[Model.river.colormap:get()] then 
-         riverEngine.setColormapData(_G.colormaps[Model.river.colormap:get()]) 
+      riverEngine.setRange(Model.waterfall.minDB:get(), Model.waterfall.maxDB:get())
+      if _G.colormaps and _G.colormaps[Model.waterfall.colormap:get()] then 
+         riverEngine.setColormapData(_G.colormaps[Model.waterfall.colormap:get()]) 
       end
    end
 
@@ -549,7 +560,7 @@ function init()
       autoMode, autoBw, autoLabel, autoCaller = RiverView:getAutoSignalDef(initialVFO)
    else
       autoMode = (initialVFO >= 8.0e6) and "USB" or "LSB"
-      autoBw = 3500
+      autoBw = 2800
       autoLabel = autoMode
       autoCaller = nil
    end
@@ -569,7 +580,7 @@ function init()
             index = 1,
             mode = autoMode or Model.rx.selectedMode:get() or "USB",
             carrierFreq = initialVFO,
-            bandwidth = autoBw or 3500,
+            bandwidth = autoBw or 2800,
             label = autoLabel or "CQ",
             caller = autoCaller
          }
@@ -685,7 +696,7 @@ function init()
          _G.rx.setModeId(modeId)
       end
 
-      local bw = activeBox.bandwidth or 3500
+      local bw = activeBox.bandwidth or 2800
       local center = 0.0
       if mode == "USB" then
          center = bw * 0.5
@@ -966,7 +977,7 @@ function init()
          local ok = hw and hw.reconnect and hw.reconnect() or false
          if ok then
             Hardware.enableHardware()
-            Hardware.enableRiver()
+            Hardware.enableWaterfall()
             AppController.markAllDirty()
          else
             Hardware.disableHardware()
@@ -1063,6 +1074,46 @@ function init()
       end
    }
 
+   local topBarDumpBtn = Button{
+      id = "id-raw-dump",
+      text = "Dump 10s",
+      fontSize = 11,
+      borderRadius = 4,
+      metrics = { stick = Stick.R, prefW = 74, prefH = 24, margin = { right = 4, top = 8 } },
+      onClick = function()
+         if not hw or not hw.getRawDumpStatus then
+            print("[RawDump] ERROR: hw.getRawDumpStatus unavailable (rebuild C++ app binary)")
+            return
+         end
+         local st = hw.getRawDumpStatus()
+         if st and st.active then
+            if hw.stopRawDump then hw.stopRawDump() end
+         else
+            local diag = (hw.getDiagnostics and hw.getDiagnostics()) or lastDiagSnapshot
+            if not diag or not diag.connected or diag.mode ~= "USB" then
+               print("[RawDump] Ignored click: connected=" .. tostring(diag and diag.connected) .. " mode=" .. tostring(diag and diag.mode))
+            elseif hw.startRawDump then
+               local fw = lastFwStateSnapshot
+               local vfo = (fw and fw.vfo) or (Model.spectrumCenterFreq and Model.spectrumCenterFreq:peek()) or 0
+               local osdOff = (Model.OSD and Model.OSD.offsetK and Model.OSD.offsetK:peek()) or 12
+               local pga = (fw and fw.pga) or (Model.rx and Model.rx.RF and Model.rx.RF.gainDB and Model.rx.RF.gainDB:peek()) or 0
+               local att = (fw and fw.atten) or (Model.rx and Model.rx.RF and Model.rx.RF.attenuationDB and Model.rx.RF.attenuationDB:peek()) or 0
+               local bpf = (fw and fw.bpfIndex) or -1
+               local hpfByp = (fw and fw.hpfBypass ~= nil) and tostring(fw.hpfBypass) or "unknown"
+               local isgEn = (fw and fw.isgEn ~= nil) and tostring(fw.isgEn) or "false"
+               local isgFreq = (fw and fw.isgFreq) or 0
+               local fourPh = (fw and fw.fourPhase ~= nil) and tostring(fw.fourPhase) or "false"
+               local meta = string.format("vfo=%.0f osdOff=%.1fkHz pga=%sdB att=%sdB bpf=%s hpfByp=%s isg=%s(%.0fHz) 4ph=%s osdSel=%d",
+                  vfo, osdOff, tostring(pga), tostring(att), tostring(bpf), hpfByp, isgEn, isgFreq, fourPh, osdSelectMode)
+               if not hw.startRawDump(10.0, meta) then
+                  print("[RawDump] startRawDump returned false")
+               end
+            end
+         end
+         if _G._updateTopBarIndicators then _G._updateTopBarIndicators() end
+      end
+   }
+
    local topBarDiagBtn = Button{
       id = "id-diag-toggle",
       text = "Diag",
@@ -1090,6 +1141,7 @@ function init()
    table.insert(topBarKids, FrequencyDisplay{ id = "id-isg-freq", fontSize = 15, valueObs = Model.ISG.frequencyHz, metrics = {stick = Stick.L, prefW = 112, prefH = 26, margin = {right = 4, top = 7}} })
 
    table.insert(topBarKids, Widget.Spacer{ name = "top-bar-spacer", metrics = { stick = Stick.L, flexW = 1 } })
+   table.insert(topBarKids, topBarDumpBtn)
    table.insert(topBarKids, topBarOsdBtn)
    table.insert(topBarKids, topBarDiagBtn)
    table.insert(topBarKids, Widget.Label{ text = "Vol:", fontSize = 12, metrics = {stick = Stick.R, prefW = 24, margin = {right = 2, top = 13}} })
@@ -1204,6 +1256,41 @@ function init()
       topBarDiagBtn.props.border = diagOpen and "#fbbf24" or "#334155"
       topBarDiagBtn.props.foreground = "#ffffff"
 
+      lastDumpStatus = (hw and hw.getRawDumpStatus) and hw.getRawDumpStatus() or nil
+      local usbReady = (diag ~= nil and diag.connected and diag.mode == "USB")
+      if lastDumpStatus and lastDumpStatus.active then
+         local rem = math.max(0.0, (lastDumpStatus.targetSec or 10.0) - (lastDumpStatus.elapsedSec or 0.0))
+         topBarDumpBtn.props.text = string.format("Rec %.1fs", rem)
+         topBarDumpBtn.props.background = "#dc2626"
+         topBarDumpBtn.props.border = "#f87171"
+         topBarDumpBtn.props.foreground = "#ffffff"
+         topBarDumpBtn.props.selected = true
+      elseif dumpDoneDisplayTimer > 0.0 and lastDumpStatus and lastDumpStatus.state == "saved" then
+         topBarDumpBtn.props.text = "Saved!"
+         topBarDumpBtn.props.background = "#15803d"
+         topBarDumpBtn.props.border = "#4ade80"
+         topBarDumpBtn.props.foreground = "#ffffff"
+         topBarDumpBtn.props.selected = false
+      elseif dumpDoneDisplayTimer > 0.0 and lastDumpStatus and lastDumpStatus.state == "error" then
+         topBarDumpBtn.props.text = "Dump Err"
+         topBarDumpBtn.props.background = "#b45309"
+         topBarDumpBtn.props.border = "#fbbf24"
+         topBarDumpBtn.props.foreground = "#ffffff"
+         topBarDumpBtn.props.selected = false
+      elseif usbReady then
+         topBarDumpBtn.props.text = "Dump 10s"
+         topBarDumpBtn.props.background = "#1e293b"
+         topBarDumpBtn.props.border = "#334155"
+         topBarDumpBtn.props.foreground = "#ffffff"
+         topBarDumpBtn.props.selected = false
+      else
+         topBarDumpBtn.props.text = "Dump 10s"
+         topBarDumpBtn.props.background = "#0f172a"
+         topBarDumpBtn.props.border = "#1e293b"
+         topBarDumpBtn.props.foreground = "#64748b"
+         topBarDumpBtn.props.selected = false
+      end
+
       local rfAgcEn = Model.rx.AGC and Model.rx.AGC.enabled and Model.rx.AGC.enabled:peek() or false
       local rfAgcMode = rfAgcEn and math.floor((Model.rx.AGC.mode:peek() or 3) + 0.5) or 3
       if rfAgcMode == 0 then
@@ -1270,6 +1357,15 @@ function update(dt)
    if (_G.frameCount % 6) == 0 then
       refreshDiagSnapshots(false)
    end
+   local curDump = (hw and hw.getRawDumpStatus) and hw.getRawDumpStatus() or nil
+   local curDumpActive = (curDump ~= nil and curDump.active == true)
+   if dumpWasActive and not curDumpActive then
+      dumpDoneDisplayTimer = 3.0
+   end
+   dumpWasActive = curDumpActive
+   if dumpDoneDisplayTimer > 0.0 then
+      dumpDoneDisplayTimer = math.max(0.0, dumpDoneDisplayTimer - (dt or 0.0))
+   end
    if _G._updateTopBarIndicators then
       _G._updateTopBarIndicators()
    end
@@ -1287,14 +1383,16 @@ function update(dt)
       if _G.frameCount % 10 == 0 then AppController.pollState() end
    end
 
-   local riverEngine = _G.river
+   local riverEngine = _G.river or _G.waterfall
    local stepDt = dt or (1.0 / 60.0)
    if stepDt > 0.2 then stepDt = 0.2 end
    spectrumTimer = spectrumTimer + stepDt
 
    while spectrumTimer >= spectrumInterval do
       spectrumTimer = spectrumTimer - spectrumInterval
-      if Hardware.isHardwareEnabled() then
+      if curDumpActive then
+         -- Pause River updates while raw 8-channel USB dump is active
+      elseif Hardware.isHardwareEnabled() then
          local hwSpec = Hardware.getSpectrum()
          if hwSpec and #hwSpec > 0 then 
             _G.lastSpectrumData = hwSpec

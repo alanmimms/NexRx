@@ -18,7 +18,9 @@ public:
   static constexpr size_t samplesPerHalf = 192; /* 2.0 ms at 96 ksps -> 500 pkt/s, 1568 B/pkt */
   static constexpr size_t tdmSlotsPerSample = 4; /* 4 differential channels per OSD */
   static constexpr size_t channelCount = 2;      /* Interleaved I/Q */
+  static constexpr size_t rawChannelCount = 8;   /* 4 TDM slots x 2 OSDs */
   static constexpr size_t packetSize = sizeof(IQPacketHeader) + (samplesPerHalf * channelCount * sizeof(int32_t));
+  static constexpr size_t rawPacketSize = sizeof(IQPacketHeader) + (samplesPerHalf * rawChannelCount * sizeof(int32_t));
 
   static void init();
   static void start();
@@ -28,6 +30,8 @@ public:
   static void notifyRetune();
   static void setOSDSelect(OSDSelect sel);
   static OSDSelect getOSDSelect();
+  static void setRawStreamEnabled(bool enabled);
+  static bool isRawStreamEnabled();
   static bool setPGAGain(uint8_t gainDB);
 
   static void onDMABufferComplete(uint8_t halfIndex);
@@ -46,6 +50,7 @@ public:
     uint32_t sai2ACr1;
     uint32_t sai2ASr;
     bool streaming;
+    bool rawStream;
     uint8_t osdSelect;
     float clockErrPpm;
     float phaseAlignDeg;
@@ -68,12 +73,15 @@ private:
 
   static_assert(sizeof(IQPacketHeader) % alignof(int32_t) == 0u,
                 "IQPacketHeader size must preserve int32_t payload alignment");
-  alignas(32) static uint8_t usbBufferA[packetSize];
-  alignas(32) static uint8_t usbBufferB[packetSize];
+  alignas(32) static uint8_t usbBufferA[rawPacketSize];
+  alignas(32) static uint8_t usbBufferB[rawPacketSize];
 
   static uint32_t currentSequence;
+  static uint32_t rawSequence;
   static uint32_t totalOverruns;
   static bool streamingActive;
+  static volatile bool rawStreamEnabled;
+  static volatile bool rawStreamResetPending;
   static bool fourPhaseMode;
   static volatile uint32_t targetOffsetHz;
   static volatile bool retunePending;

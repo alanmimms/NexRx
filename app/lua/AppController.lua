@@ -165,7 +165,7 @@ function AppController.registerHandlers()
         -- Calculate frequency change based on pixels moved
         -- Need spectrum width and span
         local specW = widget and widget.bounds.w or 1000
-        local zoom = Model.river.zoom:get() or 1.0
+        local zoom = Model.waterfall.zoom:get() or 1.0
         local span = _G.sampleRate / zoom
         local hzPerPx = span / specW
         

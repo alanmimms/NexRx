@@ -71,7 +71,7 @@ function LiveTrace:drawSelf()
   end
 
   -- Render vertical phosphor trace via RiverRenderer
-  local riverEngine = _G.river
+  local riverEngine = _G.river or _G.waterfall
   local data = _G.lastSpectrumData
   if riverEngine and riverEngine.renderLiveTrace and data and #data > 0 then
     local ox, oy = state.getOffset()

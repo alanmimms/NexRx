@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -19,6 +20,8 @@ namespace nexrx {
  */
 class USBStreamClient : public StreamTransport {
 public:
+  using RawPacketCallback = std::function<void(const IQPacketHeader&, const int32_t*)>;
+
   static constexpr int numAsyncTransfers = 16;
   static constexpr int transferBufferBytes = 16384;
 
@@ -54,6 +57,8 @@ public:
   [[nodiscard]] uint64_t framesDropped() const override { return framesDroppedCount.load(); }
   [[nodiscard]] uint64_t bufferOverruns() const override { return bufferOverrunsCount.load(); }
 
+  void setRawPacketCallback(RawPacketCallback cb);
+
 private:
   struct TransferSlot {
     USBStreamClient* owner = nullptr;
@@ -85,6 +90,9 @@ private:
   std::atomic<uint64_t> framesReceivedCount{0};
   std::atomic<uint64_t> framesDroppedCount{0};
   std::atomic<uint64_t> bufferOverrunsCount{0};
+
+  std::mutex rawCallbackMutex;
+  RawPacketCallback rawPacketCallback;
 };
 
 } // namespace nexrx
