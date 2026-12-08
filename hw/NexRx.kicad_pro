@@ -48,7 +48,7 @@
         "silk_text_thickness": 0.15,
         "silk_text_upright": true,
         "zones": {
-          "min_clearance": 0.0
+          "min_clearance": 0.25
         }
       },
       "diff_pair_dimensions": [
@@ -147,17 +147,17 @@
         "min_copper_edge_clearance": 0.2,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.2,
-        "min_hole_to_hole": 0.45,
+        "min_hole_to_hole": 0.5,
         "min_microvia_diameter": 0.0,
         "min_microvia_drill": 0.0,
         "min_resolved_spokes": 2,
         "min_silk_clearance": 0.15,
         "min_text_height": 0.8,
         "min_text_thickness": 0.15,
-        "min_through_hole_diameter": 0.2,
+        "min_through_hole_diameter": 0.15,
         "min_track_width": 0.1,
         "min_via_annular_width": 0.125,
-        "min_via_diameter": 0.2,
+        "min_via_diameter": 0.35,
         "solder_mask_to_copper_clearance": 0.005,
         "use_height_for_length_calcs": true
       },
@@ -253,7 +253,7 @@
           "drill": 0.0
         },
         {
-          "diameter": 0.25,
+          "diameter": 0.4,
           "drill": 0.15
         },
         {
@@ -568,6 +568,14 @@
         ""
       ],
       [
+        "multiple_net_names|1384300|1689100|f2b13167-d0c3-42f7-8656-d48534f849a5|b1a1500b-3133-41b0-b348-a9e8f36d65d9|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
+        ""
+      ],
+      [
+        "multiple_net_names|1397000|1574800|efea9f2c-e73c-4f0f-8512-01a046001013|a7c55e06-5f98-4792-ac78-bbdaf3c289db|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
+        ""
+      ],
+      [
         "multiple_net_names|1663700|1574800|22031725-34ed-4ff4-ba64-51c8288c6b22|140c78b6-c9ff-442c-8f78-1efb29758733|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
         ""
       ],
@@ -593,6 +601,10 @@
       ],
       [
         "multiple_net_names|2133600|292100|a532490c-f1ac-4038-99cf-f508185ea1ce|19ee6598-4f8c-48a9-a61e-61c63f630ddf|/8ae46c04-d01a-4756-8774-512b694bfaff/cbf7569b-90aa-4e1a-84a7-d4153f6242b6|/8ae46c04-d01a-4756-8774-512b694bfaff/cbf7569b-90aa-4e1a-84a7-d4153f6242b6|/8ae46c04-d01a-4756-8774-512b694bfaff/cbf7569b-90aa-4e1a-84a7-d4153f6242b6",
+        ""
+      ],
+      [
+        "multiple_net_names|2171700|241300|fc6c7d35-1532-4d08-9982-10ed34e8b174|3831d96e-9c0a-4ae2-9bcc-9dc7204e08c5|/8ae46c04-d01a-4756-8774-512b694bfaff/cbf7569b-90aa-4e1a-84a7-d4153f6242b6|/8ae46c04-d01a-4756-8774-512b694bfaff/cbf7569b-90aa-4e1a-84a7-d4153f6242b6|/8ae46c04-d01a-4756-8774-512b694bfaff/cbf7569b-90aa-4e1a-84a7-d4153f6242b6",
         ""
       ],
       [
@@ -629,6 +641,10 @@
       ],
       [
         "multiple_net_names|558800|698500|29a030a5-de64-4bfe-a984-be9001b96b0f|b40173ab-2e74-4168-940f-2095452d87a4|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
+        ""
+      ],
+      [
+        "multiple_net_names|939800|1739900|b82366c9-446a-4914-818f-8555d2b6e161|125c0590-e389-4d75-8ef2-9785b443cfb0|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
         ""
       ],
       [
@@ -993,7 +1009,13 @@
       "+5VA": [
         "rf50"
       ],
+      "+MCU3V3D": [
+        "Power"
+      ],
       "+SDCARDVDD": [
+        "Power"
+      ],
+      "/ADC/adc5VA": [
         "Power"
       ],
       "/ADC/local5VA": [
@@ -1153,7 +1175,13 @@
       "/Power/VBUSsw": [
         "Power"
       ],
+      "/Power/bias3VA": [
+        "Power"
+      ],
       "/Power/local3VA": [
+        "Power"
+      ],
+      "/RF LNA + Hybrid/lna5VA": [
         "Power"
       ],
       "/RF LNA + Hybrid/local5VA": [
@@ -1458,6 +1486,12 @@
       "/osd0/local5VA": [
         "Power"
       ],
+      "/osd0/osd3VD": [
+        "Power"
+      ],
+      "/osd0/osd5VA": [
+        "Power"
+      ],
       "/osd1/Dual Diff Amp0/in0N": [
         "rf39-inner-layer"
       ],
@@ -1486,6 +1520,12 @@
         "Power"
       ],
       "/osd1/local5VA": [
+        "Power"
+      ],
+      "/osd1/osd3VD": [
+        "Power"
+      ],
+      "/osd1/osd5VA": [
         "Power"
       ],
       "GND": [
@@ -2426,16 +2466,16 @@
       "Net-(D1502-A-Pad1)": [
         "Power"
       ],
-      "Net-(D1504-A)": [
+      "Net-(D1506-A)": [
         "Power"
       ],
-      "Net-(D1504-K)": [
+      "Net-(D1506-K)": [
         "Power"
       ],
-      "Net-(D1505-A)": [
+      "Net-(D1507-A)": [
         "Power"
       ],
-      "Net-(D1505-K)": [
+      "Net-(D1507-K)": [
         "Power"
       ],
       "Net-(D1601-A-Pad1)": [
@@ -2549,13 +2589,16 @@
       "Net-(FB2001-Pad2)": [
         "Power"
       ],
-      "Net-(FB202-Pad2)": [
-        "Power"
-      ],
       "Net-(FB2101-Pad2)": [
         "Power"
       ],
       "Net-(FB2201-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB2301-Pad2)": [
+        "Power"
+      ],
+      "Net-(FB2401-Pad2)": [
         "Power"
       ],
       "Net-(IC2001-DRVSET)": [
@@ -3095,6 +3138,9 @@
       "Net-(U1201-SW)": [
         "Power"
       ],
+      "Net-(U1201-VDD)": [
+        "Power"
+      ],
       "Net-(U1202-COM1)": [
         "fine"
       ],
@@ -3111,6 +3157,9 @@
         "rf50"
       ],
       "Net-(U1202-SW)": [
+        "Power"
+      ],
+      "Net-(U1202-VDD)": [
         "Power"
       ],
       "Net-(U1204-SW)": [
@@ -3566,6 +3615,9 @@
       "Net-(U2202-J2)": [
         "rf200"
       ],
+      "Net-(U2301-EN)": [
+        "Power"
+      ],
       "Net-(U2301-HS_DAP)": [
         "PowerH"
       ],
@@ -3579,6 +3631,9 @@
         "PowerH"
       ],
       "Net-(U2401-4-VCCPLL)": [
+        "Power"
+      ],
+      "Net-(U2401-EN)": [
         "Power"
       ],
       "Net-(U2401-VDD1A)": [
@@ -4661,6 +4716,9 @@
       "Net-(U903-4B)": [
         "rf39-inner-layer"
       ],
+      "VBUS": [
+        "Power"
+      ],
       "Veer": [
         "PowerRF"
       ],
@@ -4882,11 +4940,27 @@
       },
       {
         "netclass": "Power",
-        "pattern": "*local3V3A"
+        "pattern": "*+MCU3V3D"
       },
       {
         "netclass": "Power",
-        "pattern": "*local3V3D"
+        "pattern": "*+ADC3V3D"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*+OSD3V3D"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*+TCXO3V3D"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*mcu3VA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+VBAT"
       }
     ]
   },
@@ -5461,6 +5535,14 @@
     [
       "8e487f7f-cb96-4dcc-9641-deaba620bfd1",
       "Quiet LDO 5VA"
+    ],
+    [
+      "081af822-91bd-4c08-b999-0d07e15f14c1",
+      "Quiet LDO 3.3"
+    ],
+    [
+      "cf50c719-9683-4b00-83de-58bd31e32750",
+      "Quiet LDO 3.3"
     ],
     [
       "3c5dc706-ab93-42c9-b03a-5d0494c1a111",

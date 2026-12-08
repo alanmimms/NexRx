@@ -1924,7 +1924,7 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 121.92) (xy 41.91 123.19)
+			(xy 127 142.24) (xy 127 143.51)
 		)
 		(stroke
 			(width 0)
@@ -2084,7 +2084,7 @@
 	)
 	(wire
 		(pts
-			(xy 62.23 127) (xy 67.31 127)
+			(xy 147.32 147.32) (xy 152.4 147.32)
 		)
 		(stroke
 			(width 0)
@@ -2304,7 +2304,7 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 123.19) (xy 49.53 123.19)
+			(xy 127 143.51) (xy 134.62 143.51)
 		)
 		(stroke
 			(width 0)
@@ -2342,7 +2342,7 @@
 		)
 		(uuid "ff4d3253-c194-4910-b525-f95f5e288654")
 	)
-	(label "local5VA"
+	(label "lna5VA"
 		(at 102.87 63.5 90)
 		(effects
 			(font
@@ -2352,8 +2352,8 @@
 		)
 		(uuid "40998ec1-88aa-443b-91f0-f21d5c9f43d7")
 	)
-	(label "local5VA"
-		(at 67.31 127 0)
+	(label "lna5VA"
+		(at 152.4 147.32 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2362,7 +2362,7 @@
 		)
 		(uuid "5c299dfd-7470-4992-b95c-d672763cca5f")
 	)
-	(label "local5VA"
+	(label "lna5VA"
 		(at 119.38 63.5 90)
 		(effects
 			(font
@@ -3208,7 +3208,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3VA")
-		(at 41.91 121.92 0)
+		(at 127 142.24 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3216,7 +3216,7 @@
 		(dnp no)
 		(uuid "4691eb9b-453c-4030-8309-bcddcd916286")
 		(property "Reference" "#PWR01906"
-			(at 41.91 125.73 0)
+			(at 127 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3225,7 +3225,7 @@
 			)
 		)
 		(property "Value" "+5V5BOOST"
-			(at 41.656 118.618 0)
+			(at 126.746 138.938 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3233,7 +3233,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 41.91 121.92 0)
+			(at 127 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3242,7 +3242,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 41.91 121.92 0)
+			(at 127 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3251,7 +3251,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V5BOOST\""
-			(at 41.91 121.92 0)
+			(at 127 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3260,7 +3260,7 @@
 			)
 		)
 		(property "cap-type" ""
-			(at 41.91 121.92 0)
+			(at 127 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3268,7 +3268,7 @@
 			)
 		)
 		(property "r-power" ""
-			(at 41.91 121.92 0)
+			(at 127 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3276,7 +3276,7 @@
 			)
 		)
 		(property "label" ""
-			(at 41.91 121.92 0)
+			(at 127 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5410,7 +5410,7 @@
 		)
 	)
 	(sheet
-		(at 49.53 120.65)
+		(at 134.62 140.97)
 		(size 12.7 10.16)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5425,7 +5425,7 @@
 		)
 		(uuid "85941a88-f062-4ec3-ada0-0ba59998e7d5")
 		(property "Sheetname" "Quiet LDO"
-			(at 49.53 119.9384 0)
+			(at 134.62 140.2584 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5434,7 +5434,7 @@
 			)
 		)
 		(property "Sheetfile" "quiet-ldo.kicad_sch"
-			(at 49.53 131.3946 0)
+			(at 134.62 151.7146 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5444,7 +5444,7 @@
 			)
 		)
 		(property "LDOPN" "TPS7A2050PDBVR"
-			(at 56.134 132.334 0)
+			(at 141.224 152.654 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5452,7 +5452,7 @@
 			)
 		)
 		(pin "powerIn" input
-			(at 49.53 123.19 180)
+			(at 134.62 143.51 180)
 			(uuid "d3dab2b7-030b-4ebe-8021-52117e5082e2")
 			(effects
 				(font
@@ -5462,7 +5462,7 @@
 			)
 		)
 		(pin "powerOut" output
-			(at 62.23 127 0)
+			(at 147.32 147.32 0)
 			(uuid "4055c004-611a-4902-ac2f-d8d70d570897")
 			(effects
 				(font

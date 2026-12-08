@@ -1013,6 +1013,131 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:VBUS"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "VBUS"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"VBUS\""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "VBUS_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "VBUS_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(bus_alias "ADC4Ch"
 		(members "in0P" "in0N" "in1P" "in1N" "in2P" "in2N" "in3P" "in3N")
@@ -3379,7 +3504,7 @@
 		)
 		(uuid "08706c34-c672-41e6-8bb8-928ff204b3bb")
 	)
-	(label "local5VA"
+	(label "osd5VA"
 		(at 142.24 173.99 0)
 		(effects
 			(font
@@ -3398,6 +3523,16 @@
 			(justify right bottom)
 		)
 		(uuid "29934d4a-0606-4a3c-8c9f-e47acbb1ac73")
+	)
+	(label "osd3VD"
+		(at 67.31 30.48 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "43a2416f-e433-412e-b6c6-b99ef6a9d6bd")
 	)
 	(label "osd.nPh4"
 		(at 55.88 161.29 180)
@@ -3418,6 +3553,16 @@
 			(justify right bottom)
 		)
 		(uuid "470e1279-3bde-4518-8cc4-48fdfd2e6283")
+	)
+	(label "osd3VD"
+		(at 64.77 143.51 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "509c9874-c75c-4e7b-aed6-19f9fba7fc97")
 	)
 	(label "adc.in2N"
 		(at 175.26 95.25 0)
@@ -3458,6 +3603,16 @@
 			(justify left bottom)
 		)
 		(uuid "6743b3c3-42d1-42b4-9f4d-c22230a7e310")
+	)
+	(label "osd3VD"
+		(at 64.77 68.58 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6e81ac64-b2ba-412f-b465-efabeed6099b")
 	)
 	(label "osd.nPh3"
 		(at 55.88 57.15 180)
@@ -3519,6 +3674,16 @@
 		)
 		(uuid "84ba59a5-eb7b-43d3-bba5-021d3a4e8bfb")
 	)
+	(label "osd3VD"
+		(at 64.77 107.95 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "939ea269-b6dc-4c2f-99fd-88817fba6c86")
+	)
 	(label "osd.nPh6"
 		(at 55.88 91.44 180)
 		(effects
@@ -3539,7 +3704,7 @@
 		)
 		(uuid "adbafe10-ff85-49b9-8312-f00957673bab")
 	)
-	(label "local5VA"
+	(label "osd5VA"
 		(at 175.26 80.01 0)
 		(effects
 			(font
@@ -3559,6 +3724,16 @@
 		)
 		(uuid "b9502c83-0bb8-431c-a60c-cb76b4e3011c")
 	)
+	(label "osd3VD"
+		(at 142.24 191.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c0e6c39e-84b2-40c3-ae8f-09542521aac6")
+	)
 	(label "osd.nPh1"
 		(at 55.88 52.07 180)
 		(effects
@@ -3569,7 +3744,7 @@
 		)
 		(uuid "c13fcf53-695a-47ed-8933-6dd731aa6934")
 	)
-	(label "local5VA"
+	(label "osd5VA"
 		(at 175.26 107.95 0)
 		(effects
 			(font
@@ -3641,39 +3816,6 @@
 		)
 		(uuid "51188a89-8462-46f0-946c-1657ab8a8ef3")
 	)
-	(hierarchical_label "local3VA"
-		(shape input)
-		(at 64.77 143.51 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "58bc35d6-7aeb-4d26-b721-9adefa5fc547")
-	)
-	(hierarchical_label "local3VA"
-		(shape input)
-		(at 64.77 107.95 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "5a501be3-e987-47d5-a9e3-4351fdd87bbb")
-	)
-	(hierarchical_label "local3VA"
-		(shape input)
-		(at 64.77 68.58 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "6ec3f360-f6bf-4c3a-b25c-744fb5a24054")
-	)
 	(hierarchical_label "adc{ADC4Ch}"
 		(shape output)
 		(at 243.84 19.05 0)
@@ -3695,28 +3837,6 @@
 			(justify right)
 		)
 		(uuid "8d6b57dd-f979-4a97-ba46-d660ea3fe8a3")
-	)
-	(hierarchical_label "local3VA"
-		(shape input)
-		(at 67.31 30.48 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "b5fe3ce1-54c4-430d-bb47-f40ddcc27613")
-	)
-	(hierarchical_label "local3VA"
-		(shape input)
-		(at 142.24 191.77 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "e2e35d8b-f1bd-4678-875d-92199a0654b6")
 	)
 	(rule_area
 		(polyline
@@ -9504,6 +9624,76 @@
 		)
 	)
 	(symbol
+		(lib_id "power:VBUS")
+		(at 116.84 186.69 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b6c17b0d-ab2b-457f-89ab-08db0eca3a7e")
+		(property "Reference" "#PWR0815"
+			(at 116.84 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "VBUS"
+			(at 116.84 181.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 116.84 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 116.84 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VBUS\""
+			(at 116.84 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "86221d2e-3962-4dc9-a39d-b3842f3d6359")
+		)
+		(instances
+			(project "NexRx"
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/78a8603e-e916-4f21-a27d-f37985357e50"
+					(reference "#PWR0915")
+					(unit 1)
+				)
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/b1d18b09-925c-4b08-b727-6db371b003ee"
+					(reference "#PWR0815")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R_US")
 		(at 34.29 74.93 90)
 		(mirror x)
@@ -10411,99 +10601,6 @@
 				)
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/b1d18b09-925c-4b08-b727-6db371b003ee"
 					(reference "#PWR0805")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3.3VA")
-		(at 116.84 186.69 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c668bdee-2ad0-4692-a18f-91baa13b662f")
-		(property "Reference" "#PWR0815"
-			(at 116.84 190.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V5BOOST"
-			(at 116.586 183.388 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 116.84 186.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 116.84 186.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V5BOOST\""
-			(at 116.84 186.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "cap-type" ""
-			(at 116.84 186.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "r-power" ""
-			(at 116.84 186.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "label" ""
-			(at 116.84 186.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7a8f9e86-3f79-4c66-88f4-0bf21fe7a822")
-		)
-		(instances
-			(project "NexRx"
-				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/78a8603e-e916-4f21-a27d-f37985357e50"
-					(reference "#PWR0915")
-					(unit 1)
-				)
-				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/b1d18b09-925c-4b08-b727-6db371b003ee"
-					(reference "#PWR0815")
 					(unit 1)
 				)
 			)
@@ -12746,7 +12843,7 @@
 				(justify right)
 			)
 		)
-		(pin "local5VA" input
+		(pin "osd5VA" input
 			(at 173.99 80.01 0)
 			(uuid "015b6b65-4c9e-45de-ba8a-6810726fd72d")
 			(effects
@@ -12952,7 +13049,7 @@
 				(justify right)
 			)
 		)
-		(pin "local5VA" input
+		(pin "osd5VA" input
 			(at 173.99 107.95 0)
 			(uuid "4926f2ac-db67-4deb-a4a0-e42c4c10ab22")
 			(effects

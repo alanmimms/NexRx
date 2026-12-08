@@ -30128,7 +30128,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "U"
-			(at 0 16.51 0)
+			(at 0 34.29 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -30136,14 +30136,14 @@
 			)
 		)
 		(property "Value" "PADS127L18IRSHR"
-			(at 0 13.97 0)
+			(at 0 31.75 0)
 			(effects
 				(font
 					(size 1.524 1.524)
 				)
 			)
 		)
-		(property "Footprint" "VQFN56_RSH_TEX"
+		(property "Footprint" "Library:VQFN56_RSH_TEX"
 			(at -8.89 -33.02 0)
 			(effects
 				(font
@@ -30642,7 +30642,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 17.78 180)
 				(length 2.54)
 				(name "DOUT2/GPIO2"
@@ -30660,7 +30660,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 15.24 180)
 				(length 2.54)
 				(name "DOUT3/GPIO3"
@@ -30678,7 +30678,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 12.7 180)
 				(length 2.54)
 				(name "DOUT4/DIN3/GPIO4"
@@ -30696,7 +30696,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 10.16 180)
 				(length 2.54)
 				(name "DOUT5/DIN2/GPIO5"
@@ -30714,7 +30714,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 7.62 180)
 				(length 2.54)
 				(name "DOUT6/DIN1/GPIO6"
@@ -30732,7 +30732,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 5.08 180)
 				(length 2.54)
 				(name "DOUT7/DIN0/GPIO7"
@@ -30786,7 +30786,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 -3.81 180)
 				(length 2.54)
 				(name "GPIO0/TDM"
@@ -30804,7 +30804,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 16.51 -6.35 180)
 				(length 2.54)
 				(name "GPIO1/HDR"
@@ -31033,7 +31033,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -10.16 1.27 0)
 				(length 2.54)
 				(name "CAPA"
@@ -31051,7 +31051,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -10.16 -1.27 0)
 				(length 2.54)
 				(name "CAPA"
@@ -31105,7 +31105,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -10.16 -11.43 0)
 				(length 2.54)
 				(name "CAPD"
@@ -53869,7 +53869,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at -10.16 6.35 0)
 				(length 2.54)
 				(name "IN"
@@ -53995,7 +53995,7 @@
 					)
 				)
 			)
-			(pin power_out line
+			(pin passive line
 				(at 10.16 6.35 180)
 				(length 2.54)
 				(name "OUT"
@@ -57765,7 +57765,7 @@
 				)
 			)
 		)
-		(property "Value" "TXV0106BQBR"
+		(property "Value" "Library:TXV0106BQBR"
 			(at 0 11.43 0)
 			(effects
 				(font
@@ -57800,14 +57800,6 @@
 					(size 1.27 1.27)
 				)
 				(hide yes)
-			)
-		)
-		(property "ki_locked" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
 			)
 		)
 		(property "ki_keywords" "TXV0106BQBR"
@@ -58130,7 +58122,7 @@
 					)
 				)
 			)
-			(pin unspecified line
+			(pin passive line
 				(at 0 -12.7 90)
 				(length 2.54)
 				(name "TP"
