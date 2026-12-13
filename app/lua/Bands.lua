@@ -81,6 +81,21 @@ function Bands._loadFromSetBox()
     end)
 end
 
+--- Get list of bands we have defined.
+function Bands.getList()
+  local names = {}
+  local count = 0
+  local bd = Bands.definitions
+
+  for k,v in pairs(bd) do
+    count = count + 1
+    names[count] = bd[k].name
+  end
+
+  return names
+end
+
+
 --- Set the current frequency and update band tag if changed
 -- @param freqHz frequency in Hz
 function Bands.setCurrent(freqHz)

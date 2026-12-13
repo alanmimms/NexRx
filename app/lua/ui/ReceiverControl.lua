@@ -11,6 +11,7 @@ local Slider = require("ui.Slider")
 local Button = require("ui.Button")
 local Label = require("ui.Label")
 local Model = require("Model")
+local Bands = require("Bands")
 
 local ReceiverControl = Widget.mkType("ReceiverControl", Panel)
 
@@ -98,7 +99,7 @@ function ReceiverControl:init(def)
 
     self.bandButtons = {}
     local bandKids = {}
-    local bands = { "160m", "80m", "40m", "20m", "15m", "10m" }
+    local bands = Bands.getList()
     for _, b in ipairs(bands) do
         local btn = Button({
             id = self.id .. "-b-" .. b,

@@ -36,10 +36,10 @@ void AppLuaBridge::registerWithLua(sol::state& lua, GUIEngine* engine) {
   system["drawText"] = &AppLuaBridge::drawText;
   system["measureText"] = &AppLuaBridge::measureText;
   system["traceLog"] = &AppLuaBridge::traceLog;
-  
+
   // Window info
   system["getWindowSize"] = [engine]() { return std::make_tuple(GetScreenWidth(), GetScreenHeight()); };
-  
+
   lua["System"] = system;
 
   lua.set("drawRect", [](float x, float y, float w, float h, float r, float g, float b, float a) {

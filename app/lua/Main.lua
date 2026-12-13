@@ -5,6 +5,9 @@
 io.stdout:setvbuf("no")
 print("[Main] Script loading...")
 
+-- Self-installing global _G.utf8 if not already defined.
+require("UTF8Shim")
+
 -- Core systems
 require("SetBox")
 local R = require("Reactive")
@@ -34,6 +37,9 @@ local ActiveTags = require("ui.ActiveTags")
 local SignalBox = require("ui.SignalBox")
 local Button = require("ui.Button")
 local Slider = require("ui.Slider")
+local Popover = require("ui.Popover")
+local TextInput = require("ui.TextInput")
+local Divider = require("ui.Divider")
 local FrequencyDisplay = require("ui.FrequencyDisplay")
 local Label = require("ui.Label")
 local River = require("ui.River")
