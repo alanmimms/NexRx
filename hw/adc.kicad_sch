@@ -10290,7 +10290,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:Texas_S-PDSO-G8_3x3mm_P0.65mm"
+		(property "Footprint" "Library:Texas_S-PDSO-G8_3x3mm_P0.65mm"
 			(at 74.93 91.44 0)
 			(effects
 				(font

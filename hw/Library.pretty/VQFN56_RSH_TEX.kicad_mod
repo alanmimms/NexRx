@@ -3233,4 +3233,15 @@
 		(uuid "19cd3c27-53a7-4b86-80a8-b3aaff8a2ce1")
 	)
 	(embedded_fonts no)
+	(model "/home/alan/ham/NexRx/symbols/RSH0056G.stp"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

@@ -184,7 +184,7 @@
 		(uuid "977d5399-157c-4da0-a708-5a214a9dc199")
 	)
 	(embedded_fonts no)
-	(model "/home/alan/ham/NexRx/symbols/WL-SFCD_0606.step"
+	(model "/home/alan/ham/NexRx/symbols/WL-SFCD_0606.stp"
 		(offset
 			(xyz 0 0 0)
 		)
