@@ -1,0 +1,280 @@
+(footprint "L_Coilcraft_2929SQ-331-keepout"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Inductor, Coilcraft, 2929SQ-331, 10.29x7.49x7.24mm, (https://www.coilcraft.com/getmedia/a4eed406-a97e-4630-9d8e-771bb470867f/1515sq.pdf), generated with kicad-footprint-generator gen_inductor.py")
+	(tags "sq")
+	(property "Reference" "REF**"
+		(at 0 -5.08 0)
+		(layer "F.SilkS")
+		(uuid "86525e69-9466-4737-adc2-710956755ff5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Coilcraft_2929SQ-331-keepout"
+		(at 0 5.08 0)
+		(layer "F.Fab")
+		(uuid "c97ee275-0b91-4830-b83b-ad5ca66c80f5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fa0b8f11-3cdc-406a-bf29-cff8440bbdef")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "27d86abe-20e9-4bd7-8dc2-56fc12966940")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -5.255 -4.39)
+		(end 5.255 -4.39)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6089bf53-d3c0-4836-974c-b43c315b8459")
+	)
+	(fp_line
+		(start 5.255 4.39)
+		(end -5.255 4.39)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ee596d31-f3d7-461f-a400-9cf124914da0")
+	)
+	(fp_line
+		(start -6.16 -4.38)
+		(end -3.36 -4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "217152d9-10ec-494c-b5c6-7f5b20678893")
+	)
+	(fp_line
+		(start -6.16 4.38)
+		(end -6.16 -4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "1721148c-af97-4296-9eb0-721d2a087008")
+	)
+	(fp_line
+		(start -3.36 -4.38)
+		(end -3.36 -4)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "cd1017bf-6986-45b3-947c-5075cdd6eaea")
+	)
+	(fp_line
+		(start -3.36 -4)
+		(end 3.36 -4)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "8c639049-3086-4d3a-b3b4-5e372d61e159")
+	)
+	(fp_line
+		(start -3.36 4)
+		(end -3.36 4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "6ef0a15b-0c28-42d4-97fb-7e8a8cf1019a")
+	)
+	(fp_line
+		(start -3.36 4.38)
+		(end -6.16 4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "4dd24668-e249-41e1-a854-2ed1fdc7cb9a")
+	)
+	(fp_line
+		(start 3.36 -4.38)
+		(end 6.16 -4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "8001d0e4-5288-4d90-af9a-54bdf14d503a")
+	)
+	(fp_line
+		(start 3.36 -4)
+		(end 3.36 -4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "490808f2-b1c8-4910-a759-cd24ec9b100b")
+	)
+	(fp_line
+		(start 3.36 4)
+		(end -3.36 4)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "c1cb4ab0-bbd8-41b9-8f0a-85826dc7fea6")
+	)
+	(fp_line
+		(start 3.36 4.38)
+		(end 3.36 4)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7f8789f2-0c76-461b-be4a-294df22d207e")
+	)
+	(fp_line
+		(start 6.16 -4.38)
+		(end 6.16 4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "8b18829f-6629-438c-a5bd-e9da6b38bf8d")
+	)
+	(fp_line
+		(start 6.16 4.38)
+		(end 3.36 4.38)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "73aa8c92-f610-4a78-8d85-176dfeb937a4")
+	)
+	(fp_rect
+		(start -5.145 -3.745)
+		(end 5.145 3.745)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "097d40aa-d7a2-4989-86ce-d4207972ab24")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "236092f8-0e17-4165-b4d4-faf3ba486c93")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -4.765 0)
+		(size 2.29 8.26)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.10917)
+		(uuid "804981cb-f978-4ab9-aecc-a97ea65a2402")
+	)
+	(pad "2" smd roundrect
+		(at 4.765 0)
+		(size 2.29 8.26)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.10917)
+		(uuid "9ea0217e-a4ad-4731-84ea-62ff9fad6de3")
+	)
+	(zone
+		(net 0)
+		(net_name "")
+		(layers "In1.Cu" "In2.Cu" "In3.Cu" "In4.Cu" "In5.Cu" "In6.Cu" "In7.Cu"
+			"In8.Cu" "In9.Cu" "In10.Cu" "In11.Cu" "In12.Cu" "In13.Cu" "In14.Cu" "In15.Cu"
+			"In16.Cu" "In17.Cu" "In18.Cu" "In19.Cu" "In20.Cu" "In21.Cu" "In22.Cu"
+			"In23.Cu" "In24.Cu" "In25.Cu" "In26.Cu" "In27.Cu" "In28.Cu" "In29.Cu"
+			"In30.Cu"
+		)
+		(uuid "a7441630-90d9-407a-8d60-106fd4fe9c45")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(keepout
+			(tracks not_allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+		)
+		(polygon
+			(pts
+				(xy -6.15 -4.4) (xy 6.15 -4.4) (xy 6.15 4.4) (xy -6.15 4.39)
+			)
+		)
+	)
+	(embedded_fonts no)
+	(model "${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_2929SQ-331.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

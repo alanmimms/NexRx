@@ -3271,6 +3271,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 92.71 115.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "717688c3-72d5-43a9-9235-2ea4ca794766")
 		)
@@ -3439,6 +3448,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 92.71 118.11 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "793d7080-6afb-4fc8-8eab-a00e913670f2")
 		)
@@ -3590,7 +3608,7 @@
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/18e3a9cf-6c9a-40ce-8c7f-a4f543fd7641"
-					(reference "#PWR01405")
+					(reference "#PWR01404")
 					(unit 1)
 				)
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/d4526fc6-bbf8-441d-8ff0-555c73258576"
@@ -3716,6 +3734,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 127 119.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 127 119.38 0)
 			(effects
 				(font
@@ -4070,6 +4097,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 157.48 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "8fda42c8-6691-40fb-a8f6-5c5548909c80")
 		)
@@ -4301,6 +4337,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 157.48 120.65 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 157.48 120.65 90)
 			(effects
 				(font
@@ -4684,6 +4729,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 111.76 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "aca1c404-7a9c-4766-855b-574f305e1ed1")
 		)
@@ -5059,6 +5113,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 83.82 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "f0f80c8c-c176-4ebe-9376-c9506ba59288")
 		)
@@ -5125,6 +5188,15 @@
 			)
 		)
 		(property "Description" "CPLD test points"
+			(at 45.72 118.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 45.72 118.11 0)
 			(effects
 				(font
@@ -5582,6 +5654,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 99.06 97.79 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "be7e8d9f-f2f2-48ac-acfa-eed39e4013d4")
 		)
@@ -5734,6 +5815,15 @@
 			)
 		)
 		(property "Description" "CPLD test points"
+			(at 54.61 118.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 54.61 118.11 0)
 			(effects
 				(font
@@ -6114,6 +6204,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 83.82 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "5dbd95f5-9ab1-4138-bab4-3330937e971e")
 		)
@@ -6452,6 +6551,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 92.71 125.73 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "b6e939fc-4f75-40f4-9fc8-0df2accbaca2")
 		)
@@ -6547,7 +6655,7 @@
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/18e3a9cf-6c9a-40ce-8c7f-a4f543fd7641"
-					(reference "#PWR01407")
+					(reference "#PWR01406")
 					(unit 1)
 				)
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/d4526fc6-bbf8-441d-8ff0-555c73258576"
@@ -6778,6 +6886,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 120.65 147.32 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "74f4c21a-7aaa-4831-8c6c-2c8f1bb9850e")
 		)
@@ -6840,7 +6957,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 10V, 20%, 4.7uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 20%, 4.7uF, 0402"
 			(at 144.78 63.5 0)
 			(effects
 				(font
@@ -7128,6 +7245,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 144.78 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 144.78 63.5 0)
 			(effects
 				(font
@@ -7581,6 +7707,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 132.08 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "3e676370-98f7-4410-9a3f-241330e0b693")
 		)
@@ -7956,6 +8091,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 111.76 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "fc52e28c-2acf-4377-ab49-4e67c8d6a4c5")
 		)
@@ -8036,7 +8180,7 @@
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/18e3a9cf-6c9a-40ce-8c7f-a4f543fd7641"
-					(reference "#PWR01406")
+					(reference "#PWR01405")
 					(unit 1)
 				)
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/d4526fc6-bbf8-441d-8ff0-555c73258576"
@@ -8266,6 +8410,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 157.48 118.11 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "a905d758-a152-4540-ae7e-f75d384b8fd3")
 		)
@@ -8469,7 +8622,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 10V, 20%, 4.7uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 20%, 4.7uF, 0402"
 			(at 92.71 97.79 0)
 			(effects
 				(font
@@ -8765,6 +8918,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 92.71 97.79 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "b7f54dab-6e7c-4c13-9dbf-c516276d22d7")
 		)
@@ -8933,6 +9095,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 157.48 128.27 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "8cf187cd-65e5-4522-86da-34c89adb4f94")
 		)
@@ -9093,6 +9264,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 92.71 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 92.71 113.03 90)
 			(effects
 				(font
@@ -9468,6 +9648,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 132.08 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 132.08 50.8 0)
 			(effects
 				(font

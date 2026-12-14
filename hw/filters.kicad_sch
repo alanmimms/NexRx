@@ -3271,7 +3271,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 181.61 53.34 0)
 			(effects
 				(font
@@ -3412,6 +3412,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 181.61 53.34 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "fdfb28bd-93c8-4bfb-8d2f-f7e1ec2314f6")
 		)
@@ -3542,6 +3551,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 232.41 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 232.41 96.52 0)
 			(effects
 				(font
@@ -3749,6 +3767,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 68.58 97.79 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "e38c6dbc-d8dd-4ddd-884f-87afc487b963")
 		)
@@ -3900,6 +3927,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 189.23 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 189.23 142.24 0)
 			(effects
 				(font
@@ -4248,6 +4284,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 38.1 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "4"
 			(uuid "59246b9d-e23d-445e-8391-0e2a632cb944")
 		)
@@ -4425,6 +4470,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 176.53 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 176.53 85.09 0)
 			(effects
 				(font
@@ -4742,6 +4796,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 189.23 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "92ae0672-6baa-4c25-91ec-962e7b9778dc")
 		)
@@ -4782,7 +4845,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 181.61 80.01 0)
 			(effects
 				(font
@@ -4923,6 +4986,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 181.61 80.01 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "b7ecdf27-b015-43fa-acd7-a17f752db11c")
 		)
@@ -5030,7 +5102,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 195.58 53.34 0)
 			(effects
 				(font
@@ -5163,6 +5235,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 195.58 53.34 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 195.58 53.34 90)
 			(effects
 				(font
@@ -5352,6 +5433,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 181.61 110.49 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "85a5c314-6295-4361-ae74-cf38a1710e75")
 		)
@@ -5533,6 +5623,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 195.58 110.49 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "39fae96c-f6b0-47ae-963b-8f2ca2517b3d")
 		)
@@ -5697,6 +5796,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 201.93 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 201.93 115.57 0)
 			(effects
 				(font
@@ -6011,6 +6119,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 82.55 97.79 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "a3345920-2fc3-432d-bd2a-e8cae0de2abc")
 		)
@@ -6207,6 +6324,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 151.13 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 151.13 95.25 0)
 			(effects
 				(font
@@ -6415,6 +6541,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 176.53 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "baca813c-02fe-45db-b61f-30c2a9dc2d12")
 		)
@@ -6587,6 +6722,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 201.93 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "5bce5565-c334-46ca-9ff2-8656dc95a7cf")
 		)
@@ -6738,6 +6882,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 189.23 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 189.23 115.57 0)
 			(effects
 				(font
@@ -6910,6 +7063,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 201.93 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 201.93 85.09 0)
 			(effects
 				(font
@@ -7258,6 +7420,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 111.76 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "4"
 			(uuid "a3abe442-ddae-4ab5-a1a5-ed6a914b9e9e")
 		)
@@ -7380,7 +7551,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 73.66 104.14 0)
 			(effects
 				(font
@@ -7513,6 +7684,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 73.66 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 73.66 104.14 0)
 			(effects
 				(font
@@ -7672,6 +7852,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 189.23 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 189.23 58.42 0)
 			(effects
 				(font
@@ -7920,6 +8109,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 176.53 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "b97edbef-2024-455e-9658-399d524f2968")
 		)
@@ -7963,7 +8161,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 87.63 104.14 0)
 			(effects
 				(font
@@ -8104,6 +8302,24 @@
 				(hide yes)
 			)
 		)
+		(property "Class" "L2clear"
+			(at 87.63 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
+			(at 87.63 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "8d655aa6-41c9-4a27-b10a-ef36325b7e4e")
 		)
@@ -8144,7 +8360,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Coilcraft_2929SQ-331"
+		(property "Footprint" "Library:L_Coilcraft_2929SQ-331-keepout"
 			(at 195.58 137.16 0)
 			(effects
 				(font
@@ -8277,6 +8493,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 195.58 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 195.58 137.16 90)
 			(effects
 				(font
@@ -8449,6 +8674,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 96.52 97.79 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 96.52 97.79 90)
 			(effects
 				(font
@@ -8697,6 +8931,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 176.53 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "998f4db1-17de-450b-9a57-5155d69a2c9d")
 		)
@@ -8804,7 +9047,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Coilcraft_2929SQ-331"
+		(property "Footprint" "Library:L_Coilcraft_2929SQ-331-keepout"
 			(at 181.61 137.16 0)
 			(effects
 				(font
@@ -8945,6 +9188,15 @@
 				(hide yes)
 			)
 		)
+		(property "Component Class" ""
+			(at 181.61 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "af1bd19c-9730-4aff-98d5-29a58c0c62ed")
 		)
@@ -9052,7 +9304,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 195.58 80.01 0)
 			(effects
 				(font
@@ -9185,6 +9437,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 195.58 80.01 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 195.58 80.01 90)
 			(effects
 				(font
@@ -9370,7 +9631,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1812_4532Metric"
+		(property "Footprint" "Library:L_1812_4532Metric-keepout"
 			(at 58.42 104.14 0)
 			(effects
 				(font
@@ -9503,6 +9764,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 58.42 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 58.42 104.14 0)
 			(effects
 				(font
@@ -9675,6 +9945,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 201.93 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 201.93 142.24 0)
 			(effects
 				(font
@@ -10048,6 +10327,15 @@
 			)
 		)
 		(property "UsedIn" ""
+			(at 53.34 97.79 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
 			(at 53.34 97.79 90)
 			(effects
 				(font

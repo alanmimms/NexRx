@@ -232,7 +232,7 @@
 		(uuid "fe39416f-c0fc-4a60-b0e0-e8c7887a97fc")
 	)
 	(embedded_fonts no)
-	(model "SKY13322-375LF.stp"
+	(model "/home/alan/ham/NexRx/symbols/SKY13322-375LF/3D/SKY13322-375LF.stp"
 		(offset
 			(xyz 0 0 0)
 		)
