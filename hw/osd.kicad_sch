@@ -3957,7 +3957,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at -30.48 232.41 0)
 			(effects
 				(font
@@ -4243,6 +4243,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 25.4 149.86 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "9d6a82f6-190f-4dbe-b1f2-f4c66e0646f8")
 		)
@@ -4365,6 +4374,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 67.31 158.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 67.31 158.75 0)
 			(effects
 				(font
@@ -4750,7 +4768,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 77.47 90)
 			(effects
 				(font
@@ -4769,6 +4787,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 77.47 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 77.47 90)
 			(effects
 				(font
@@ -4985,7 +5012,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 10k, 0402"
+		(property "Description" "Resistor, 1%, 10k, thin film, 0402"
 			(at 39.37 137.16 0)
 			(effects
 				(font
@@ -5236,6 +5263,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 39.37 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 39.37 137.16 0)
 			(effects
 				(font
@@ -5585,7 +5621,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 67.31 90)
 			(effects
 				(font
@@ -5604,6 +5640,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 67.31 90)
 			(effects
 				(font
@@ -5834,7 +5879,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 10k, 0402"
+		(property "Description" "Resistor, 1%, 10k, thin film, 0402"
 			(at 39.37 62.23 0)
 			(effects
 				(font
@@ -6093,6 +6138,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 39.37 62.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "1847ba9d-ba50-496a-9a43-bd7865d0a077")
 		)
@@ -6185,7 +6239,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 181.61 354.33 0)
 			(effects
 				(font
@@ -6464,6 +6518,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 58.42 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 58.42 109.22 0)
 			(effects
 				(font
@@ -6794,7 +6857,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 181.61 389.89 0)
 			(effects
 				(font
@@ -7073,6 +7136,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 58.42 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 58.42 144.78 0)
 			(effects
 				(font
@@ -7173,7 +7245,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 181.61 314.96 0)
 			(effects
 				(font
@@ -7452,6 +7524,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 58.42 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 58.42 69.85 0)
 			(effects
 				(font
@@ -7944,7 +8025,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 52.07 90)
 			(effects
 				(font
@@ -7963,6 +8044,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 52.07 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 52.07 90)
 			(effects
 				(font
@@ -8383,7 +8473,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 72.39 90)
 			(effects
 				(font
@@ -8402,6 +8492,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 72.39 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 72.39 90)
 			(effects
 				(font
@@ -8751,7 +8850,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 57.15 90)
 			(effects
 				(font
@@ -8770,6 +8869,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 57.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 57.15 90)
 			(effects
 				(font
@@ -9212,7 +9320,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 82.55 90)
 			(effects
 				(font
@@ -9231,6 +9339,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 82.55 90)
 			(effects
 				(font
@@ -9331,7 +9448,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 115.57 67.31 0)
 			(effects
 				(font
@@ -9573,6 +9690,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 33.02 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "5b401b98-6fb1-4b79-9571-e57e49e18e88")
 		)
@@ -9695,6 +9821,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 67.31 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 67.31 83.82 0)
 			(effects
 				(font
@@ -10133,6 +10268,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 34.29 74.93 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "854b164d-cb76-4abd-bcf0-dfb8c3eb09b8")
 		)
@@ -10224,7 +10368,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -62.23 276.86 0)
 			(effects
 				(font
@@ -10511,6 +10655,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 60.96 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "3634d731-7980-4283-a72a-6e4c33d83d2f")
 		)
@@ -10633,6 +10786,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 67.31 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 67.31 123.19 0)
 			(effects
 				(font
@@ -10839,7 +11001,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at -30.48 157.48 0)
 			(effects
 				(font
@@ -11117,6 +11279,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 25.4 74.93 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 25.4 74.93 90)
 			(effects
 				(font
@@ -11466,7 +11637,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 87.63 90)
 			(effects
 				(font
@@ -11485,6 +11656,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 87.63 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 87.63 90)
 			(effects
 				(font
@@ -11711,6 +11891,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 67.31 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 67.31 46.99 0)
 			(effects
 				(font
@@ -12096,7 +12285,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C97908"
+		(property "LCSC_PN" "C1864699"
 			(at 120.65 62.23 90)
 			(effects
 				(font
@@ -12115,6 +12304,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 120.65 62.23 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 120.65 62.23 90)
 			(effects
 				(font
@@ -12447,6 +12645,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 34.29 149.86 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "076259a0-a15b-4051-8182-96970931ff1e")
 		)
@@ -12610,7 +12817,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 115.57 -7.62 0)
 			(effects
 				(font
@@ -12852,6 +13059,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 33.02 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "38b9d87e-582d-4451-a7de-0dc62f57b455")
 		)
@@ -12911,6 +13127,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "LCSC_PN" "C2862740"
+			(at 124.46 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "powerIn" input
@@ -13117,6 +13342,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "LCSC_PN" "C45367200"
+			(at 124.46 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "powerIn" input

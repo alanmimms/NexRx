@@ -2528,6 +2528,33 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 96.52 64.77 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "working-voltage" "50V"
+			(at 96.52 64.77 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1567"
+			(at 96.52 64.77 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "9c64a9f3-a1ec-48cf-9d88-65e7ef26bb1a")
 		)
@@ -2598,7 +2625,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 97.79 137.16 0)
 			(effects
 				(font
@@ -2608,6 +2635,51 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 97.79 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 97.79 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C11702"
+			(at 97.79 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 97.79 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RP0402FRE071KL"
+			(at 97.79 137.16 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 97.79 137.16 90)
 			(effects
 				(font
@@ -2721,6 +2793,33 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 97.79 140.97 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 97.79 140.97 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "working-voltage" "50V"
+			(at 97.79 140.97 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1567"
 			(at 97.79 140.97 90)
 			(effects
 				(font
@@ -2896,6 +2995,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 93.98 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1849432"
+			(at 93.98 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "fd759ee5-59d1-4e08-9643-8a231200e724")
 		)
@@ -3011,7 +3128,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 97.79 115.57 0)
 			(effects
 				(font
@@ -3021,6 +3138,51 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 97.79 115.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 97.79 115.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C11702"
+			(at 97.79 115.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 97.79 115.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RP0402FRE071KL"
+			(at 97.79 115.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 97.79 115.57 90)
 			(effects
 				(font
@@ -3260,7 +3422,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 390, 0402"
 			(at 72.39 62.23 0)
 			(effects
 				(font
@@ -3270,6 +3432,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 72.39 62.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 72.39 62.23 0)
 			(effects
 				(font
@@ -3358,6 +3529,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 93.98 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 93.98 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1849432"
 			(at 93.98 54.61 0)
 			(effects
 				(font
@@ -3484,7 +3673,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 390, 0402"
 			(at 73.66 116.84 0)
 			(effects
 				(font
@@ -3494,6 +3683,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 73.66 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 73.66 116.84 0)
 			(effects
 				(font
@@ -3555,7 +3753,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 77.7748 176.53 0)
 			(effects
 				(font
@@ -3573,7 +3771,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 25V, 20%, 10uF, 0603"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -3842,7 +4040,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
+		(property "Mouser Part Number" "187-CL05A106MP6NUN8"
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -3896,7 +4094,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL10A106MA8NRWC"
+		(property "MPN" "CL05A106MP6NUN8"
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -3905,7 +4103,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76614"
+		(property "LCSC_PN" "C106256"
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -3924,6 +4122,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 78.74 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -4032,7 +4239,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" ""
+		(property "LCSC_PN" "C39122"
 			(at -21.59 53.34 0)
 			(effects
 				(font
@@ -4273,6 +4480,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 138.43 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "1604ed91-83e0-44ac-b814-411921b0eae1")
 		)
@@ -4425,7 +4641,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 118.11 124.46 0)
 			(effects
 				(font
@@ -4443,7 +4659,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "MCS04020C1000FE000"
+		(property "MPN" "560112110216"
 			(at -55.88 55.88 0)
 			(effects
 				(font
@@ -4452,7 +4668,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C332259"
+		(property "LCSC_PN" "C25092"
 			(at -55.88 55.88 0)
 			(effects
 				(font
@@ -4648,7 +4864,7 @@
 				)
 			)
 		)
-		(property "MFG" "Vishay"
+		(property "MFG" "Wurth Electronik"
 			(at 118.11 124.46 90)
 			(effects
 				(font
@@ -4657,7 +4873,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "594-MCS04020C1000FE0"
+		(property "Mouser Part Number" "710-560112110216"
 			(at 118.11 124.46 90)
 			(effects
 				(font
@@ -4676,6 +4892,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 118.11 124.46 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 118.11 124.46 90)
 			(effects
 				(font
@@ -4797,6 +5022,33 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 97.79 119.38 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "working-voltage" "50V"
+			(at 97.79 119.38 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1567"
+			(at 97.79 119.38 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "0413b195-50fd-4134-90fa-f8c746271454")
 		)
@@ -4877,6 +5129,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 95.25 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 95.25 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1849432"
 			(at 95.25 130.81 0)
 			(effects
 				(font
@@ -5043,6 +5313,33 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 96.52 86.36 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "working-voltage" "50V"
+			(at 96.52 86.36 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1567"
+			(at 96.52 86.36 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "7ef6f65e-3f2a-4441-818a-6362f0487a34")
 		)
@@ -5143,7 +5440,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" ""
+		(property "LCSC_PN" "C39122"
 			(at -31.75 53.34 0)
 			(effects
 				(font
@@ -5384,6 +5681,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 128.27 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "3b2e48f8-536d-4c3d-a740-b7d2349c2798")
 		)
@@ -5457,7 +5763,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 118.11 114.3 0)
 			(effects
 				(font
@@ -5475,7 +5781,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "MCS04020C1000FE000"
+		(property "MPN" "560112110216"
 			(at -55.88 45.72 0)
 			(effects
 				(font
@@ -5484,7 +5790,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C332259"
+		(property "LCSC_PN" "C25092"
 			(at -55.88 45.72 0)
 			(effects
 				(font
@@ -5680,7 +5986,7 @@
 				)
 			)
 		)
-		(property "MFG" "Vishay"
+		(property "MFG" "Wurth Electronik"
 			(at 118.11 114.3 90)
 			(effects
 				(font
@@ -5689,7 +5995,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "594-MCS04020C1000FE0"
+		(property "Mouser Part Number" "710-560112110216"
 			(at 118.11 114.3 90)
 			(effects
 				(font
@@ -5708,6 +6014,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 118.11 114.3 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 118.11 114.3 90)
 			(effects
 				(font
@@ -5796,6 +6111,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 95.25 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 95.25 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1849432"
 			(at 95.25 109.22 0)
 			(effects
 				(font
@@ -5919,7 +6252,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 96.52 60.96 0)
 			(effects
 				(font
@@ -5929,6 +6262,51 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 96.52 60.96 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 96.52 60.96 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C11702"
+			(at 96.52 60.96 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 96.52 60.96 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RP0402FRE071KL"
+			(at 96.52 60.96 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 96.52 60.96 90)
 			(effects
 				(font
@@ -6115,7 +6493,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C2167434"
+		(property "LCSC_PN" "C22413910"
 			(at -60.96 -7.62 0)
 			(effects
 				(font
@@ -6356,6 +6734,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 119.38 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "34afe87c-1652-4687-8739-f0d97d8ee363")
 		)
@@ -6439,6 +6826,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 97.79 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 97.79 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C1849432"
 			(at 97.79 172.72 0)
 			(effects
 				(font
@@ -6644,7 +7049,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 113.03 71.12 0)
 			(effects
 				(font
@@ -6662,7 +7067,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "MCS04020C1000FE000"
+		(property "MPN" "560112110216"
 			(at -60.96 2.54 0)
 			(effects
 				(font
@@ -6671,7 +7076,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C332259"
+		(property "LCSC_PN" "C25092"
 			(at -60.96 2.54 0)
 			(effects
 				(font
@@ -6867,7 +7272,7 @@
 				)
 			)
 		)
-		(property "MFG" "Vishay"
+		(property "MFG" "Wurth Electronik"
 			(at 113.03 71.12 90)
 			(effects
 				(font
@@ -6876,7 +7281,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "594-MCS04020C1000FE0"
+		(property "Mouser Part Number" "710-560112110216"
 			(at 113.03 71.12 90)
 			(effects
 				(font
@@ -6895,6 +7300,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 113.03 71.12 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 113.03 71.12 90)
 			(effects
 				(font
@@ -7002,7 +7416,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 334.01 295.91 0)
 			(effects
 				(font
@@ -7289,6 +7703,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 88.9 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "cc54c814-20e8-44e8-b56a-af4f4763b056")
 		)
@@ -7438,7 +7861,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 96.52 82.55 0)
 			(effects
 				(font
@@ -7448,6 +7871,51 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 96.52 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 96.52 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C11702"
+			(at 96.52 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 96.52 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RP0402FRE071KL"
+			(at 96.52 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 96.52 82.55 90)
 			(effects
 				(font
@@ -7529,7 +7997,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 113.03 60.96 0)
 			(effects
 				(font
@@ -7547,7 +8015,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "MCS04020C1000FE000"
+		(property "MPN" "560112110216"
 			(at -60.96 -7.62 0)
 			(effects
 				(font
@@ -7556,7 +8024,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C332259"
+		(property "LCSC_PN" "C25092"
 			(at -60.96 -7.62 0)
 			(effects
 				(font
@@ -7752,7 +8220,7 @@
 				)
 			)
 		)
-		(property "MFG" "Vishay"
+		(property "MFG" "Wurth Electronik"
 			(at 113.03 60.96 90)
 			(effects
 				(font
@@ -7761,7 +8229,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "594-MCS04020C1000FE0"
+		(property "Mouser Part Number" "710-560112110216"
 			(at 113.03 60.96 90)
 			(effects
 				(font
@@ -7780,6 +8248,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 113.03 60.96 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 113.03 60.96 90)
 			(effects
 				(font
@@ -7887,7 +8364,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C2167434"
+		(property "LCSC_PN" "C22413910"
 			(at -55.88 45.72 0)
 			(effects
 				(font
@@ -8128,6 +8605,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 124.46 119.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "178751e6-8780-406b-8402-882dd8e8faa9")
 		)
@@ -8228,7 +8714,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" ""
+		(property "LCSC_PN" "C39122"
 			(at -36.83 0 0)
 			(effects
 				(font
@@ -8461,6 +8947,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 123.19 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 123.19 76.2 0)
 			(effects
 				(font
@@ -8569,7 +9064,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" ""
+		(property "LCSC_PN" "C39122"
 			(at -26.67 0 0)
 			(effects
 				(font
@@ -8802,6 +9297,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 133.35 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 133.35 76.2 0)
 			(effects
 				(font

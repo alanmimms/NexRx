@@ -2567,7 +2567,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at 180.34 5.08 0)
 			(effects
 				(font
@@ -2853,6 +2853,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 95.25 82.55 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "bb25a28b-1d70-4537-8f90-04b4d191060c")
 		)
@@ -2913,7 +2922,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 130.81 68.58 0)
 			(effects
 				(font
@@ -2923,6 +2932,51 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 130.81 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 130.81 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C11702"
+			(at 130.81 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 130.81 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RP0402FRE071KL"
+			(at 130.81 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 130.81 68.58 0)
 			(effects
 				(font
@@ -2992,7 +3046,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "NPN transistor, base/collector/emitter"
+		(property "Description" "NPN 1.2W 100mA 12V 1uA 3V 400mV 50 6.5GHz NPN SOT-89-3 Bipolar (BJT) ROHS"
 			(at 116.84 85.09 0)
 			(effects
 				(font
@@ -3044,6 +3098,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 116.84 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 116.84 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C2987041"
 			(at 116.84 85.09 0)
 			(effects
 				(font
@@ -3116,7 +3188,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1.2k, 0402"
 			(at 102.87 68.58 0)
 			(effects
 				(font
@@ -3126,6 +3198,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 102.87 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 102.87 68.58 0)
 			(effects
 				(font
@@ -3194,7 +3275,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "200 ohm, 1%, 0402, thin film"
+		(property "Description" "Resistor, 1%, 200, thin film, 0402"
 			(at 158.75 77.47 0)
 			(effects
 				(font
@@ -3228,6 +3309,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 158.75 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 158.75 77.47 0)
 			(effects
 				(font
@@ -3413,7 +3503,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at 218.44 0 0)
 			(effects
 				(font
@@ -3699,6 +3789,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 133.35 77.47 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "2c6c9186-d7b9-4693-95d1-450ecc603372")
 		)
@@ -3759,7 +3858,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 33, 0402"
 			(at 128.27 95.25 0)
 			(effects
 				(font
@@ -3769,6 +3868,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 128.27 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 128.27 95.25 0)
 			(effects
 				(font
@@ -3865,7 +3973,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at 29.21 152.4 0)
 			(effects
 				(font
@@ -4143,6 +4251,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 114.3 74.93 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 114.3 74.93 90)
 			(effects
 				(font
@@ -4440,7 +4557,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at 50.8 17.78 0)
 			(effects
 				(font
@@ -4726,6 +4843,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 128.27 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "fac77263-32e7-44b8-a222-2a4583c030ff")
 		)
@@ -4787,7 +4913,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 1.1k, 0402"
 			(at 102.87 91.44 0)
 			(effects
 				(font
@@ -4797,6 +4923,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 102.87 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 102.87 91.44 0)
 			(effects
 				(font
@@ -4825,7 +4960,7 @@
 		(at 172.72 90.17 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
@@ -4898,6 +5033,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 172.72 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 172.72 90.17 0)
 			(effects
 				(font
@@ -5033,6 +5177,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 119.38 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C22428098"
+			(at 119.38 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "fa653d8a-f35f-4a9d-a32a-83bd1fad0606")
 		)
@@ -5053,7 +5215,7 @@
 		(at 172.72 64.77 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
@@ -5134,6 +5296,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 172.72 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "3"
 			(uuid "116ca338-3c24-4bb8-9b51-a9c6276cb780")
 		)
@@ -5200,7 +5371,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 33, 0402"
 			(at 119.38 95.25 0)
 			(effects
 				(font
@@ -5210,6 +5381,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 119.38 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 119.38 95.25 0)
 			(effects
 				(font
@@ -5345,7 +5525,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 240, 0402"
 			(at 106.68 74.93 0)
 			(effects
 				(font
@@ -5355,6 +5535,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 106.68 74.93 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 106.68 74.93 90)
 			(effects
 				(font
@@ -5421,7 +5610,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 4.7, 0402"
 			(at 107.95 85.09 0)
 			(effects
 				(font
@@ -5431,6 +5620,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 107.95 85.09 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 107.95 85.09 90)
 			(effects
 				(font
@@ -5459,7 +5657,7 @@
 		(at 147.32 77.47 270)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "fe1130b4-b8ef-474e-9da4-c8fd2ce2a732")
@@ -5541,6 +5739,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 147.32 77.47 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "386a31f2-cafd-47a4-abdd-97658a7c2956")
 		)
@@ -5602,6 +5809,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "LCSC_PN" "C45367200"
+			(at 134.62 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "powerIn" input

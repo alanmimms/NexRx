@@ -3878,7 +3878,7 @@
 		)
 		(uuid "c634c522-0005-444e-a114-09c8bd783490")
 	)
-	(text "+3.3V doubler to LDO to get clean, noise free +5VA"
+	(text "Quiet +3.3V doubler to LDO to get clean, noise free +5VA"
 		(exclude_from_sim no)
 		(at 160.782 150.876 0)
 		(effects
@@ -7345,6 +7345,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 237.49 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "8fed3238-95c5-490e-b791-4376eb41a865")
 		)
@@ -8464,6 +8473,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 31.75 181.61 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "9256f2a1-274f-40da-813d-3968a5c0639a")
 		)
@@ -8592,7 +8610,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 0.1%, 1k, 0402"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 237.49 162.56 0)
 			(effects
 				(font
@@ -8896,6 +8914,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 237.49 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "63978413-9a43-4aba-938e-f8d013ffd87e")
 		)
@@ -8957,7 +8984,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, small US symbol"
+		(property "Description" "Resistor, 1%, 390, 0402"
 			(at 121.92 100.33 0)
 			(effects
 				(font
@@ -8967,6 +8994,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 121.92 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 121.92 100.33 0)
 			(effects
 				(font
@@ -9170,7 +9206,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 167.64 129.54 0)
 			(effects
 				(font
@@ -9483,6 +9519,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 167.64 129.54 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "38b5f305-590a-487e-b236-b4fd5c2db57a")
 		)
@@ -9569,7 +9614,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C23733"
+		(property "LCSC_PN" "C6119795"
 			(at 387.35 39.37 0)
 			(effects
 				(font
@@ -9775,7 +9820,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 154.94 137.16 0)
 			(effects
 				(font
@@ -9839,6 +9884,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 154.94 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 154.94 137.16 0)
 			(effects
 				(font
@@ -10099,6 +10153,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 22.86 22.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "cce2f6a9-e25f-4424-9a79-b20829d36cbe")
 		)
@@ -10207,7 +10270,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 260.0452 100.33 0)
 			(effects
 				(font
@@ -10225,7 +10288,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 25V, 20%, 10uF, 0603"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 259.08 96.52 0)
 			(effects
 				(font
@@ -10243,7 +10306,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL10A106MA8NRWC"
+		(property "MPN" "CL05A106MP6NUN8"
 			(at 213.36 59.69 0)
 			(effects
 				(font
@@ -10252,7 +10315,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76614"
+		(property "LCSC_PN" "C106256"
 			(at 213.36 59.69 0)
 			(effects
 				(font
@@ -10511,7 +10574,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
+		(property "Mouser Part Number" "187-CL05A106MP6NUN8"
 			(at 259.08 96.52 0)
 			(effects
 				(font
@@ -10530,6 +10593,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 259.08 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 259.08 96.52 0)
 			(effects
 				(font
@@ -10902,6 +10974,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 237.49 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "86f958ec-b684-4dc6-b552-ebe170379bdb")
 		)
@@ -11012,6 +11093,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 124.46 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 124.46 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C304492"
 			(at 124.46 100.33 0)
 			(effects
 				(font
@@ -11134,6 +11233,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 59.69 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 59.69 182.88 0)
 			(effects
 				(font
@@ -11306,7 +11414,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C307418"
 			(at -101.6 1.27 0)
 			(effects
 				(font
@@ -11566,7 +11674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "81-GCM155R71H104KE2D"
+		(property "Mouser Part Number" "963-TMK105CBJ225MV-F"
 			(at 43.18 170.18 0)
 			(effects
 				(font
@@ -11585,6 +11693,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 43.18 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 43.18 170.18 0)
 			(effects
 				(font
@@ -11886,7 +12003,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -92.71 1.27 0)
 			(effects
 				(font
@@ -12173,6 +12290,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 52.07 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "635dec42-fcc8-4505-b9f1-edbe5320bdfe")
 		)
@@ -12334,6 +12460,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 85.09 57.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 85.09 57.15 90)
 			(effects
 				(font
@@ -12533,7 +12668,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 74.93 182.88 0)
 			(effects
 				(font
@@ -12838,6 +12973,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 74.93 182.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 74.93 182.88 90)
 			(effects
 				(font
@@ -13291,6 +13435,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 110.49 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "bffe4c96-3461-46a6-b34c-84cadbe41281")
 		)
@@ -13350,7 +13503,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 95.25 113.03 0)
 			(effects
 				(font
@@ -13663,6 +13816,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 95.25 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "9d5e6148-eef2-4055-8226-d27d4465aa90")
 		)
@@ -13722,7 +13884,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X7R, 25V, 10%, 10uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 105.41 118.11 0)
 			(effects
 				(font
@@ -13965,7 +14127,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 105.41 118.11 90)
 			(effects
 				(font
@@ -14055,7 +14217,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76991"
+		(property "LCSC_PN" "C106256"
 			(at 105.41 118.11 0)
 			(effects
 				(font
@@ -14074,6 +14236,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 105.41 118.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 105.41 118.11 0)
 			(effects
 				(font
@@ -14483,7 +14654,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C52923"
 			(at 214.63 30.48 0)
 			(effects
 				(font
@@ -14502,6 +14673,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 214.63 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 214.63 30.48 0)
 			(effects
 				(font
@@ -14598,7 +14778,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C52923"
 			(at -3.81 -7.62 0)
 			(effects
 				(font
@@ -14884,6 +15064,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 251.46 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "e486c911-d522-4184-9a64-fb2b1a8dc53b")
 		)
@@ -14944,7 +15133,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 0.1%, 1k, 0402"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 119.38 41.91 0)
 			(effects
 				(font
@@ -15248,6 +15437,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 119.38 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "81bb1472-68dd-4651-ae0b-113cf03ac00a")
 		)
@@ -15436,6 +15634,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 86.36 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C710361"
+			(at 86.36 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d91f1612-29ee-4097-8a60-463306db3b79")
 		)
@@ -15596,6 +15812,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 119.38 57.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 119.38 57.15 90)
 			(effects
 				(font
@@ -15894,7 +16119,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 17.78 -31.75 0)
 			(effects
 				(font
@@ -16181,6 +16406,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 162.56 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "f4511afc-7726-47d4-9607-02b90f5752c9")
 		)
@@ -16221,7 +16455,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 205.4352 100.33 0)
 			(effects
 				(font
@@ -16239,7 +16473,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 25V, 20%, 10uF, 0603"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 204.47 96.52 0)
 			(effects
 				(font
@@ -16257,7 +16491,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL10A106MA8NRWC"
+		(property "MPN" "CL05A106MP6NUN8"
 			(at 158.75 59.69 0)
 			(effects
 				(font
@@ -16266,7 +16500,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76614"
+		(property "LCSC_PN" "C106256"
 			(at 158.75 59.69 0)
 			(effects
 				(font
@@ -16525,7 +16759,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
+		(property "Mouser Part Number" "187-CL05A106MP6NUN8"
 			(at 204.47 96.52 0)
 			(effects
 				(font
@@ -16544,6 +16778,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 204.47 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 204.47 96.52 0)
 			(effects
 				(font
@@ -17058,6 +17301,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 234.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "5"
 			(uuid "04ff531d-a56e-4cc3-bc33-b86a59b6587b")
 		)
@@ -17110,7 +17362,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 30.7848 33.02 0)
 			(effects
 				(font
@@ -17128,7 +17380,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 25V, 20%, 10uF, 0603"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 31.75 29.21 0)
 			(effects
 				(font
@@ -17146,7 +17398,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL10A106MA8NRWC"
+		(property "MPN" "CL05A106MP6NUN8"
 			(at -10.16 -73.66 0)
 			(effects
 				(font
@@ -17155,7 +17407,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76614"
+		(property "LCSC_PN" "C106256"
 			(at -10.16 -73.66 0)
 			(effects
 				(font
@@ -17414,7 +17666,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
+		(property "Mouser Part Number" "187-CL05A106MP6NUN8"
 			(at 31.75 29.21 0)
 			(effects
 				(font
@@ -17433,6 +17685,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 31.75 29.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 31.75 29.21 0)
 			(effects
 				(font
@@ -17499,7 +17760,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X7R, 25V, 10%, 10uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 194.31 137.16 0)
 			(effects
 				(font
@@ -17741,7 +18002,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 194.31 137.16 90)
 			(effects
 				(font
@@ -17831,7 +18092,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76991"
+		(property "LCSC_PN" "C106256"
 			(at 194.31 137.16 0)
 			(effects
 				(font
@@ -17858,6 +18119,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 194.31 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 194.31 137.16 0)
 			(effects
 				(font
@@ -17951,7 +18221,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -134.62 20.32 0)
 			(effects
 				(font
@@ -18238,6 +18508,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 78.74 118.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "943e5bd4-871b-4fe8-b4fb-a513653ef5b8")
 		)
@@ -18447,7 +18726,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TMK105CBJ225MV-F"
+		(property "MPN" "GCM155R71H104KE02D"
 			(at 102.87 31.75 0)
 			(effects
 				(font
@@ -18456,7 +18735,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C12530"
+		(property "LCSC_PN" "C307418"
 			(at 102.87 31.75 0)
 			(effects
 				(font
@@ -18706,7 +18985,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "TAIYO YUDEN"
+		(property "MFG" "muRata"
 			(at 41.91 186.69 0)
 			(effects
 				(font
@@ -18734,6 +19013,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 41.91 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 41.91 186.69 0)
 			(effects
 				(font
@@ -19094,7 +19382,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 95.25 119.38 0)
 			(effects
 				(font
@@ -19407,6 +19695,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 95.25 119.38 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "e76eb967-8725-41c2-b284-c355f3b0b357")
 		)
@@ -19467,7 +19764,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "MOSFET complementary pair 20V 2A Nch, 1.5A Pch SOT-563F"
+		(property "Description" "MOSFET complementary pair 20V 2A Nch, 1.5A Pch SOT-563F/SC-89-6"
 			(at 140.97 130.81 0)
 			(effects
 				(font
@@ -19551,6 +19848,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 130.81 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 130.81 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C727293"
 			(at 130.81 115.57 0)
 			(effects
 				(font
@@ -19767,7 +20082,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 184.15 129.54 0)
 			(effects
 				(font
@@ -20080,6 +20395,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 184.15 129.54 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "eceb3eb9-58d8-4616-9d01-b8d46b43ac1e")
 		)
@@ -20141,7 +20465,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X7R, 25V, 10%, 10nF, 0402"
+		(property "Description" "Capacitor, MLCC, X7R, 50V, 10%, 10nF, 0402"
 			(at 49.53 186.69 0)
 			(effects
 				(font
@@ -20159,7 +20483,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CC0402KRX5R8BB103"
+		(property "MPN" "GCM155R71H104KE02D"
 			(at -95.25 17.78 0)
 			(effects
 				(font
@@ -20168,7 +20492,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C15195"
+		(property "LCSC_PN" "C1524"
 			(at -95.25 17.78 0)
 			(effects
 				(font
@@ -20419,7 +20743,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "YAGEO"
+		(property "MFG" "muRata"
 			(at 49.53 186.69 0)
 			(effects
 				(font
@@ -20428,7 +20752,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "603-CC0402KRX5R8BB10"
+		(property "Mouser Part Number" "81-GCM155R71H104KE2D"
 			(at 49.53 186.69 0)
 			(effects
 				(font
@@ -20447,6 +20771,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 49.53 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 49.53 186.69 0)
 			(effects
 				(font
@@ -20609,7 +20942,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 33.02 -31.75 0)
 			(effects
 				(font
@@ -20896,6 +21229,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 177.8 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "a0cc20a1-ed38-480b-be6e-4be85867905f")
 		)
@@ -20954,7 +21296,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X7R, 25V, 10%, 10uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 170.18 137.16 0)
 			(effects
 				(font
@@ -21196,7 +21538,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 170.18 137.16 90)
 			(effects
 				(font
@@ -21286,7 +21628,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76991"
+		(property "LCSC_PN" "C106256"
 			(at 170.18 137.16 0)
 			(effects
 				(font
@@ -21313,6 +21655,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 170.18 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 170.18 137.16 0)
 			(effects
 				(font
@@ -21540,7 +21891,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C15195"
+		(property "LCSC_PN" "C1523"
 			(at 339.09 -50.8 0)
 			(effects
 				(font
@@ -21818,6 +22169,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 218.44 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 218.44 106.68 0)
 			(effects
 				(font
@@ -22225,6 +22585,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 26.67 176.53 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "774fba16-643c-4528-a27e-593e7cef2991")
 		)
@@ -22245,7 +22614,7 @@
 		(at 161.29 27.94 270)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
@@ -22320,6 +22689,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 161.29 27.94 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 161.29 27.94 90)
 			(effects
 				(font
@@ -22484,7 +22862,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 41.91 -31.75 0)
 			(effects
 				(font
@@ -22771,6 +23149,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 186.69 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d942b6cd-5549-4d3b-b03b-0ea699a04d76")
 		)
@@ -22848,7 +23235,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TMK105CBJ225MV-F"
+		(property "MPN" "GCM155R71H104KE02D"
 			(at -17.78 180.34 0)
 			(effects
 				(font
@@ -22857,7 +23244,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C12530"
+		(property "LCSC_PN" "C307418"
 			(at -17.78 180.34 0)
 			(effects
 				(font
@@ -23100,7 +23487,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "TAIYO YUDEN"
+		(property "MFG" "muRata"
 			(at 133.35 129.54 0)
 			(effects
 				(font
@@ -23128,6 +23515,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 133.35 129.54 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 133.35 129.54 90)
 			(effects
 				(font
@@ -23196,7 +23592,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 0.1%, 100k, 0402"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 252.73 106.68 0)
 			(effects
 				(font
@@ -23214,7 +23610,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "RP0402BRD07100KL"
+		(property "MPN" "RP0402FRE071KL"
 			(at 359.41 69.85 0)
 			(effects
 				(font
@@ -23223,7 +23619,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C25741"
+		(property "LCSC_PN" "C11702"
 			(at 359.41 69.85 0)
 			(effects
 				(font
@@ -23457,7 +23853,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "603-RP0402BRD07100KL "
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 252.73 106.68 0)
 			(effects
 				(font
@@ -23476,6 +23872,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 252.73 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 252.73 106.68 0)
 			(effects
 				(font
@@ -23822,6 +24227,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 45.72 55.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "SH1"
 			(uuid "54622457-2b57-4de7-9ac1-af76e09cb43c")
 		)
@@ -23985,7 +24399,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X7R, 25V, 10%, 10uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 254 138.43 0)
 			(effects
 				(font
@@ -24228,7 +24642,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 254 138.43 90)
 			(effects
 				(font
@@ -24318,7 +24732,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C76991"
+		(property "LCSC_PN" "C106256"
 			(at 254 138.43 0)
 			(effects
 				(font
@@ -24337,6 +24751,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 254 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 254 138.43 0)
 			(effects
 				(font
@@ -24475,7 +24898,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 0.1%, 1k, 0402"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 237.49 153.67 0)
 			(effects
 				(font
@@ -24779,6 +25202,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 237.49 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "c3233793-1e38-4d4f-af7a-90f73643c9f7")
 		)
@@ -25030,6 +25462,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 146.05 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C304492"
+			(at 146.05 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "6d6cfaa9-fd04-4340-a9d3-dbd130dcb3d2")
 		)
@@ -25168,6 +25618,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 214.63 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 214.63 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C2878140"
 			(at 214.63 138.43 0)
 			(effects
 				(font
@@ -25348,6 +25816,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 229.87 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C2878140"
+			(at 229.87 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "9"
 			(uuid "4c894ae9-2c31-41bb-b98f-7464e7786537")
 		)
@@ -25461,7 +25947,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C15195"
+		(property "LCSC_PN" "C1523"
 			(at -36.83 30.48 0)
 			(effects
 				(font
@@ -25747,6 +26233,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 83.82 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "5dfc9b6d-d7c0-477e-8813-d58199f14de8")
 		)
@@ -25835,7 +26330,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 58.42 -22.86 0)
 			(effects
 				(font
@@ -26114,6 +26609,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 203.2 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 203.2 146.05 0)
 			(effects
 				(font
@@ -26556,6 +27060,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 93.98 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "33685bd5-63d9-4c75-abb2-718a7601b372")
 		)
@@ -26957,7 +27470,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C52923"
 			(at 214.63 64.77 0)
 			(effects
 				(font
@@ -26976,6 +27489,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 214.63 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 214.63 64.77 0)
 			(effects
 				(font
@@ -27327,6 +27849,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 234.95 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "5"
 			(uuid "cf54e8a1-927f-4b90-8f76-3112c325224c")
 		)
@@ -27491,7 +28022,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C52923"
 			(at -3.81 26.67 0)
 			(effects
 				(font
@@ -27777,6 +28308,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 251.46 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "0689cef3-3db5-4fc1-9703-cfcff3ff6c8b")
 		)
@@ -27963,6 +28503,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 139.7 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C304492"
+			(at 139.7 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "9a622731-fe1a-4535-bd43-6c5ddcf59950")
 		)
@@ -28091,7 +28649,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "200 ohm, 1%, 0402, thin film"
+		(property "Description" "Resistor, 1%, 200, thin film, 0402"
 			(at 143.51 100.33 0)
 			(effects
 				(font
@@ -28125,6 +28683,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 143.51 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 143.51 100.33 0)
 			(effects
 				(font
@@ -28221,7 +28788,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 101.6 -30.48 0)
 			(effects
 				(font
@@ -28508,6 +29075,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 246.38 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d04361c4-d464-436f-9436-1062aad1343d")
 		)
@@ -28717,7 +29293,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 0.1%, 1k, 0402"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 93.98 41.91 0)
 			(effects
 				(font
@@ -29013,6 +29589,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 93.98 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 93.98 41.91 0)
 			(effects
 				(font
@@ -29420,6 +30005,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 26.67 186.69 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "5d396235-94d3-4dd0-9937-87d7c4db5dd4")
 		)
@@ -29630,7 +30224,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 0.1%, 100k, 0402"
+		(property "Description" "Resistor, 1%, 3125, 0402"
 			(at 252.73 96.52 0)
 			(effects
 				(font
@@ -29910,6 +30504,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 252.73 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 252.73 96.52 0)
 			(effects
 				(font
@@ -30307,6 +30910,24 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 124.46 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C304492"
+			(at 124.46 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "98de6bb8-a2d2-4f8c-b140-7b29390c4c38")
 		)
@@ -30461,7 +31082,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 257.81 -50.8 0)
 			(effects
 				(font
@@ -30748,6 +31369,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 113.03 118.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "9c630d36-4f6d-4d0e-8367-6d1029213072")
 		)
@@ -30803,6 +31433,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "LCSC_PN" "C2862740"
+			(at 30.48 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "powerIn" input

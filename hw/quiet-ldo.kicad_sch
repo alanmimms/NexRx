@@ -1835,7 +1835,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C52923"
 			(at 165.1 90.17 0)
 			(effects
 				(font
@@ -1854,6 +1854,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 165.1 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 165.1 90.17 0)
 			(effects
 				(font
@@ -1951,7 +1960,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 1uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
 			(at 130.81 91.44 0)
 			(effects
 				(font
@@ -2228,7 +2237,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "81-GRM155R61E105MA2D"
+		(property "Mouser Part Number" "187-CL05A106MP6NUN8"
 			(at 130.81 91.44 0)
 			(effects
 				(font
@@ -2273,7 +2282,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "muRata"
+		(property "MFG" "Samsung"
 			(at 130.81 91.44 0)
 			(effects
 				(font
@@ -2282,7 +2291,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "GRM155R61E105MA12D"
+		(property "MPN" "CL05A106MP6NUN8"
 			(at 130.81 91.44 0)
 			(effects
 				(font
@@ -2291,7 +2300,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C106256"
 			(at 130.81 91.44 0)
 			(effects
 				(font
@@ -2310,6 +2319,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 130.81 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 130.81 91.44 0)
 			(effects
 				(font
@@ -2546,6 +2564,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 113.03 85.09 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "33931fe2-5dc9-4cab-95e8-39293d8e95e3")
 		)
@@ -2730,7 +2757,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 125.73 85.09 0)
 			(effects
 				(font
@@ -3035,6 +3062,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 125.73 85.09 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 125.73 85.09 90)
 			(effects
 				(font
@@ -3663,7 +3699,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C77009"
+		(property "LCSC_PN" "C52923"
 			(at 138.43 91.44 0)
 			(effects
 				(font
@@ -3682,6 +3718,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 138.43 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 138.43 91.44 0)
 			(effects
 				(font
@@ -4011,6 +4056,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 151.13 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 151.13 90.17 0)
 			(effects
 				(font

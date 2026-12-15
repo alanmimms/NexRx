@@ -150,157 +150,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:FerriteBead_Small"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "FB"
-				(at 1.905 1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "FerriteBead_Small"
-				(at 1.905 -1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at -1.778 0 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Ferrite bead, small symbol"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "L ferrite bead inductor filter"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Inductor_* L_* *Ferrite*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "FerriteBead_Small_0_1"
-				(polyline
-					(pts
-						(xy -1.8288 0.2794) (xy -1.1176 1.4986) (xy 1.8288 -0.2032) (xy 1.1176 -1.4224) (xy -1.8288 0.2794)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0.889) (xy 0 1.2954)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 -0.7874)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "FerriteBead_Small_1_1"
-				(pin passive line
-					(at 0 2.54 270)
-					(length 1.27)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -2.54 90)
-					(length 1.27)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:R_Small_US"
 			(pin_numbers
 				(hide yes)
@@ -1587,12 +1436,6 @@
 		(uuid "47b4f131-44c9-4a1c-9e58-7748476381ce")
 	)
 	(junction
-		(at 81.28 95.25)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "4fc85488-f934-4847-9067-0552126d6103")
-	)
-	(junction
 		(at 181.61 45.72)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1614,7 +1457,7 @@
 		(at 77.47 45.72)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "689d356f-fcb4-4f76-b664-eea85b55f153")
+		(uuid "687fbd54-9b40-45f4-b8d0-49e7fb8a707a")
 	)
 	(junction
 		(at 132.08 95.25)
@@ -1633,6 +1476,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "78ae2e27-3613-4197-a40f-5025a8d3bb40")
+	)
+	(junction
+		(at 81.28 95.25)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7d906513-1ae4-49ea-8647-fa908126eec8")
 	)
 	(junction
 		(at 171.45 45.72)
@@ -1954,6 +1803,16 @@
 	)
 	(wire
 		(pts
+			(xy 76.2 95.25) (xy 81.28 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "17e30373-f7f0-4b0e-b0df-dcc34d233a1c")
+	)
+	(wire
+		(pts
 			(xy 137.16 133.35) (xy 179.07 133.35)
 		)
 		(stroke
@@ -2031,16 +1890,6 @@
 			(type default)
 		)
 		(uuid "20f51f1b-c5c5-447d-a440-88d51fa4849d")
-	)
-	(wire
-		(pts
-			(xy 73.66 95.25) (xy 81.28 95.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "23ccb95d-0a8a-469e-8d40-8a8b18b3a751")
 	)
 	(wire
 		(pts
@@ -2164,16 +2013,6 @@
 	)
 	(wire
 		(pts
-			(xy 67.31 45.72) (xy 77.47 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4081727c-8484-453a-935c-89c2e50e4431")
-	)
-	(wire
-		(pts
 			(xy 102.87 72.39) (xy 104.14 72.39)
 		)
 		(stroke
@@ -2231,26 +2070,6 @@
 			(type default)
 		)
 		(uuid "46e2b7dd-fd98-40f3-93a0-2fca4212883a")
-	)
-	(wire
-		(pts
-			(xy 22.86 67.31) (xy 25.4 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "478937d8-5cf6-4f24-ba0a-7028e66e6dde")
-	)
-	(wire
-		(pts
-			(xy 22.86 60.96) (xy 22.86 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "48444d2d-73be-4318-a905-ca68e3b60b6e")
 	)
 	(wire
 		(pts
@@ -2444,6 +2263,16 @@
 	)
 	(wire
 		(pts
+			(xy 22.86 67.31) (xy 22.86 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "723681ff-28a2-4f3a-ba25-a8ed4e824079")
+	)
+	(wire
+		(pts
 			(xy 58.42 69.85) (xy 58.42 71.12)
 		)
 		(stroke
@@ -2561,6 +2390,16 @@
 			(type default)
 		)
 		(uuid "87c78a64-e625-418c-860e-0ad49b3fdf06")
+	)
+	(wire
+		(pts
+			(xy 24.13 67.31) (xy 22.86 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b8e7a60-ce84-44e9-b642-bd9067b3b417")
 	)
 	(wire
 		(pts
@@ -2994,7 +2833,7 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 67.31) (xy 35.56 67.31)
+			(xy 31.75 67.31) (xy 35.56 67.31)
 		)
 		(stroke
 			(width 0)
@@ -3011,6 +2850,16 @@
 			(type default)
 		)
 		(uuid "e6211a75-4359-4bd0-903d-1c49b2ccf9a3")
+	)
+	(wire
+		(pts
+			(xy 69.85 45.72) (xy 77.47 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e69307e8-2d8e-4be5-bd1f-4010f100ad8e")
 	)
 	(wire
 		(pts
@@ -3441,189 +3290,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:FerriteBead_Small")
-		(at 64.77 45.72 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "049116b9-28c6-4551-8b31-0388f09e68c1")
-		(property "Reference" "FB1201"
-			(at 64.7319 39.37 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "120"
-			(at 64.7319 41.91 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
-			(at 64.77 47.498 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 64.77 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Ferrite Beads 120ohms 100MHz 3A Monolithic 0603 SMD"
-			(at 64.77 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Laird Technologies"
-			(at -154.94 -45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" "BLM18SG121TN1D"
-			(at -154.94 -45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC_PN" ""
-			(at -154.94 -45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Mouser_PN" "81-BLM18SG121TN1D "
-			(at -154.94 -45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "cap-type" ""
-			(at 64.77 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "r-power" ""
-			(at 64.77 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Core" ""
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "label" ""
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Winding" ""
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MFG" "Laird"
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "875-MI0603J601R-10"
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "UsedIn" ""
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Component Class" ""
-			(at 64.77 45.72 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "19785113-1d8d-4124-8b68-053096921a89")
-		)
-		(pin "1"
-			(uuid "e5634180-9430-4744-a6fe-b89422d8a714")
-		)
-		(instances
-			(project "NexRx"
-				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/54a1b66b-2e18-4097-9838-d6ffa2faf921"
-					(reference "FB1201")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 181.61 67.31 180)
 		(unit 1)
@@ -3693,7 +3359,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 0 -29.21 0)
 			(effects
 				(font
@@ -3972,6 +3638,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 181.61 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 181.61 67.31 0)
 			(effects
 				(font
@@ -4065,7 +3740,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -10.16 -22.86 0)
 			(effects
 				(font
@@ -4344,6 +4019,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 171.45 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 171.45 73.66 0)
 			(effects
 				(font
@@ -4438,7 +4122,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 368.3 -35.56 0)
 			(effects
 				(font
@@ -4717,6 +4401,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 186.69 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 186.69 60.96 0)
 			(effects
 				(font
@@ -4810,7 +4503,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -20.32 -16.51 0)
 			(effects
 				(font
@@ -5089,6 +4782,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 161.29 80.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 161.29 80.01 0)
 			(effects
 				(font
@@ -5528,6 +5230,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 80.01 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "9a82317d-bbe8-49ef-873a-8716d002a1cf")
 		)
@@ -5681,7 +5392,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C170182"
+		(property "LCSC_PN" "C2940749"
 			(at 118.11 55.88 0)
 			(effects
 				(font
@@ -5967,6 +5678,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 203.2 133.35 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "b59cac90-c95b-4f3e-bdd6-5f2ab01e13ef")
 		)
@@ -6050,6 +5770,335 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_US")
+		(at 72.39 95.25 90)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2bf2ce13-c00c-4fe6-a4e5-239f110293d2")
+		(property "Reference" "R1217"
+			(at 75.946 92.964 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10"
+			(at 73.66 97.536 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 72.644 96.266 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 72.39 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, 1%, 10 ohm, 0402"
+			(at 72.39 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RE0402FRE0710RL"
+			(at 2.54 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C25077"
+			(at 2.54 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser_PN" ""
+			(at 2.54 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Availability" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Check_prices" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description_1" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MANUFACTURER" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MAXIMUM_PACKAGE_HEIGHT" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "PARTREV" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Package" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part Number" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Price" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "STANDARD" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "SnapEDA_Link" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Specifications" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser-part-number" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Core" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "label" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "cap-type" ""
+			(at 72.39 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "r-power" ""
+			(at 72.39 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Winding" ""
+			(at 72.39 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RE0402FRE0710RL"
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "UsedIn" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 72.39 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "66f3da2c-ab0e-4cbe-a2ae-67b15b28ce14")
+		)
+		(pin "1"
+			(uuid "8e7ea26b-43e1-4589-a7d2-623569bf35f4")
+		)
+		(instances
+			(project "NexRx"
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/54a1b66b-2e18-4097-9838-d6ffa2faf921"
+					(reference "R1217")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 99.06 52.07 0)
 		(unit 1)
@@ -6119,7 +6168,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -125.73 -45.72 0)
 			(effects
 				(font
@@ -6406,6 +6455,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 99.06 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "e5f58a14-7f7b-4e74-bcdc-04c8d3c08249")
 		)
@@ -6489,6 +6547,335 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_US")
+		(at 27.94 67.31 90)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "384fd835-f274-4f13-836c-b98fe6bc7d4f")
+		(property "Reference" "R1216"
+			(at 31.496 65.024 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10"
+			(at 29.21 69.596 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 28.194 68.326 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 27.94 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, 1%, 10 ohm, 0402"
+			(at 27.94 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RE0402FRE0710RL"
+			(at -41.91 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C25077"
+			(at -41.91 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser_PN" ""
+			(at -41.91 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Availability" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Check_prices" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description_1" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MANUFACTURER" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MAXIMUM_PACKAGE_HEIGHT" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "PARTREV" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Package" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part Number" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Price" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "STANDARD" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "SnapEDA_Link" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Specifications" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser-part-number" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Core" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "label" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "cap-type" ""
+			(at 27.94 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "r-power" ""
+			(at 27.94 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Winding" ""
+			(at 27.94 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "YAGEO"
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser Part Number" "603-RE0402FRE0710RL"
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "UsedIn" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 27.94 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "6e8f758e-992a-4ab1-a48b-4325f951dae1")
+		)
+		(pin "1"
+			(uuid "82cc35e4-5e11-4472-8b6e-6377c68c4186")
+		)
+		(instances
+			(project "NexRx"
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/54a1b66b-2e18-4097-9838-d6ffa2faf921"
+					(reference "R1216")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 161.29 123.19 0)
 		(mirror x)
@@ -6559,7 +6946,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 342.9 26.67 0)
 			(effects
 				(font
@@ -6846,6 +7233,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 161.29 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "af9dfaa6-ac2b-4daf-a4a4-269f06f608f4")
 		)
@@ -6931,7 +7327,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -115.57 2.54 0)
 			(effects
 				(font
@@ -7218,6 +7614,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 109.22 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "aee89e8a-e426-430c-bf4b-ca31b0779ce4")
 		)
@@ -7276,7 +7681,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 10k, 0402"
+		(property "Description" "Resistor, 1%, 10k, thin film, 0402"
 			(at 194.31 133.35 0)
 			(effects
 				(font
@@ -7564,6 +7969,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 194.31 133.35 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "2052ac7f-8742-4927-9cf2-c20eb686e3eb")
 		)
@@ -7622,7 +8036,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 135.89 71.12 0)
 			(effects
 				(font
@@ -7729,6 +8143,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 135.89 71.12 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 135.89 71.12 90)
 			(effects
 				(font
@@ -8101,6 +8524,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 77.47 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d7d45b1a-4e85-41ca-a411-78a1fcf76b9f")
 		)
@@ -8159,7 +8591,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 134.62 139.7 0)
 			(effects
 				(font
@@ -8274,6 +8706,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 134.62 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "164aa286-752b-4fca-8cb6-7b0e1239238f")
 		)
@@ -8368,6 +8809,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 115.57 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 115.57 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C3608712"
 			(at 115.57 129.54 0)
 			(effects
 				(font
@@ -8612,7 +9071,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 64.77 67.31 0)
 			(effects
 				(font
@@ -8719,6 +9178,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 64.77 67.31 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 64.77 67.31 90)
 			(effects
 				(font
@@ -8879,7 +9347,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 330.2 12.7 0)
 			(effects
 				(font
@@ -9158,6 +9626,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 148.59 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 148.59 109.22 0)
 			(effects
 				(font
@@ -9399,7 +9876,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at -49.53 7.62 0)
 			(effects
 				(font
@@ -9678,6 +10155,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 132.08 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 132.08 104.14 0)
 			(effects
 				(font
@@ -10090,6 +10576,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 50.165 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "881e0b19-eae6-44bd-9533-ce60deb20c92")
 		)
@@ -10236,7 +10731,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 135.89 64.77 0)
 			(effects
 				(font
@@ -10343,6 +10838,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 135.89 64.77 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 135.89 64.77 90)
 			(effects
 				(font
@@ -10565,7 +11069,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 134.62 127 0)
 			(effects
 				(font
@@ -10680,6 +11184,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 134.62 127 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "12cc7413-b82a-4ca8-9ca1-07df2a9d7a4d")
 		)
@@ -10774,6 +11287,24 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 116.84 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 116.84 67.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C3608712"
 			(at 116.84 67.31 0)
 			(effects
 				(font
@@ -10915,7 +11446,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 5.08 -66.04 0)
 			(effects
 				(font
@@ -11194,6 +11725,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 41.91 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 41.91 76.2 0)
 			(effects
 				(font
@@ -11633,6 +12173,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 81.28 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "c1d61c35-74c3-44c1-ae64-485ad89db2bc")
 		)
@@ -11719,7 +12268,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C23733"
+		(property "LCSC_PN" "C6119795"
 			(at 336.55 2.54 0)
 			(effects
 				(font
@@ -11925,7 +12474,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 104.14 100.33 0)
 			(effects
 				(font
@@ -11997,6 +12546,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 104.14 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "f4de1e65-85df-4fae-9926-4f7fd6e0c894")
 		)
@@ -12055,7 +12613,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 134.62 133.35 0)
 			(effects
 				(font
@@ -12162,6 +12720,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 134.62 133.35 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 134.62 133.35 90)
 			(effects
 				(font
@@ -12361,7 +12928,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 135.89 58.42 0)
 			(effects
 				(font
@@ -12476,6 +13043,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 135.89 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "11503640-bf5e-4d21-a27b-ff19f5522711")
 		)
@@ -12562,7 +13138,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C23733"
+		(property "LCSC_PN" "C6119795"
 			(at 326.39 -45.72 0)
 			(effects
 				(font
@@ -12768,7 +13344,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 93.98 52.07 0)
 			(effects
 				(font
@@ -12832,6 +13408,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 93.98 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 93.98 52.07 0)
 			(effects
 				(font
@@ -13197,6 +13782,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 83.82 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 83.82 100.33 0)
 			(effects
 				(font
@@ -13621,7 +14215,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C307331"
+		(property "LCSC_PN" "C105883"
 			(at 350.52 45.72 0)
 			(effects
 				(font
@@ -13908,6 +14502,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 168.91 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "f88c8f63-50f4-4041-8232-038eda414be1")
 		)
@@ -13966,7 +14569,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thick Film, 1%, 22 ohm, 0402"
+		(property "Description" "Resistor, 1%, 22, 0402"
 			(at 135.89 77.47 0)
 			(effects
 				(font
@@ -14073,6 +14676,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 135.89 77.47 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 135.89 77.47 90)
 			(effects
 				(font
@@ -14245,189 +14857,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:FerriteBead_Small")
-		(at 27.94 67.31 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d2b34175-2f30-48b7-add1-b182a62f1041")
-		(property "Reference" "FB1202"
-			(at 27.9019 60.96 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "120"
-			(at 27.9019 63.5 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
-			(at 27.94 69.088 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 27.94 67.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Ferrite Beads 120ohms 100MHz 3A Monolithic 0603 SMD"
-			(at 27.94 67.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Laird Technologies"
-			(at -191.77 -24.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" "BLM18SG121TN1D"
-			(at -191.77 -24.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC_PN" ""
-			(at -191.77 -24.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Mouser_PN" "81-BLM18SG121TN1D "
-			(at -191.77 -24.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "cap-type" ""
-			(at 27.94 67.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "r-power" ""
-			(at 27.94 67.31 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Core" ""
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "label" ""
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Winding" ""
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MFG" "Laird"
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Mouser Part Number" "875-MI0603J601R-10"
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "UsedIn" ""
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Component Class" ""
-			(at 27.94 67.31 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "587df549-e870-409a-9beb-ba83ddd4d473")
-		)
-		(pin "1"
-			(uuid "0bd7f583-5871-4fc6-a722-a0364de04552")
-		)
-		(instances
-			(project "NexRx"
-				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/54a1b66b-2e18-4097-9838-d6ffa2faf921"
-					(reference "FB1202")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 99.06 57.15 0)
 		(unit 1)
@@ -14511,7 +14940,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "330"
+		(property "Value" "1k"
 			(at 185.674 136.144 90)
 			(effects
 				(font
@@ -14538,7 +14967,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 1%, 330 ohm, 0402"
+		(property "Description" "Resistor, 1%, 1k, 0402"
 			(at 187.96 138.43 0)
 			(effects
 				(font
@@ -14754,7 +15183,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "RC0402JR-7D330RL"
+		(property "MPN" "RP0402FRE071KL"
 			(at 187.96 138.43 90)
 			(effects
 				(font
@@ -14763,7 +15192,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "603-RC0402JR-7D330RL "
+		(property "Mouser Part Number" "603-RP0402FRE071KL"
 			(at 187.96 138.43 90)
 			(effects
 				(font
@@ -14772,7 +15201,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C25104"
+		(property "LCSC_PN" "C11702"
 			(at 187.96 138.43 90)
 			(effects
 				(font
@@ -14791,6 +15220,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 187.96 138.43 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 187.96 138.43 90)
 			(effects
 				(font
@@ -14857,7 +15295,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, Thin Film, 0.1%, 10k, 0402"
+		(property "Description" "Resistor, 1%, 10k, thin film, 0402"
 			(at 182.88 133.35 0)
 			(effects
 				(font
@@ -15145,6 +15583,15 @@
 				(hide yes)
 			)
 		)
+		(property "NOTE" ""
+			(at 182.88 133.35 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "9f85a779-283f-41e7-877d-eb25df16f7fa")
 		)
@@ -15231,7 +15678,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C23733"
+		(property "LCSC_PN" "C6119795"
 			(at 267.97 -21.59 0)
 			(effects
 				(font
@@ -15437,7 +15884,7 @@
 				(hide yes)
 			)
 		)
-		(property "working-voltage" "10V"
+		(property "working-voltage" "25V"
 			(at 35.56 76.2 0)
 			(effects
 				(font
@@ -15501,6 +15948,15 @@
 			)
 		)
 		(property "Component Class" ""
+			(at 35.56 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
 			(at 35.56 76.2 0)
 			(effects
 				(font
@@ -15792,33 +16248,35 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:FerriteBead_Small")
-		(at 71.12 95.25 90)
+		(lib_id "Device:R_US")
+		(at 66.04 45.72 90)
+		(mirror x)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f7687600-a2ec-40aa-ac1b-f95c40faa3ac")
-		(property "Reference" "FB1203"
-			(at 71.0819 88.9 90)
+		(uuid "f8d01a27-1143-4ba6-884a-80a459c4e988")
+		(property "Reference" "R1218"
+			(at 69.596 43.434 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "120"
-			(at 71.0819 91.44 90)
+		(property "Value" "10"
+			(at 67.31 48.006 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
-			(at 71.12 97.028 90)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 66.294 46.736 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15827,7 +16285,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 71.12 95.25 0)
+			(at 66.04 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15835,8 +16293,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ferrite Beads 120ohms 100MHz 3A Monolithic 0603 SMD"
-			(at 71.12 95.25 0)
+		(property "Description" "Resistor, 1%, 10 ohm, 0402"
+			(at 66.04 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15844,8 +16302,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Laird Technologies"
-			(at -148.59 3.81 0)
+		(property "Manufacturer" ""
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15853,8 +16311,8 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BLM18SG121TN1D"
-			(at -148.59 3.81 0)
+		(property "MPN" "RE0402FRE0710RL"
+			(at -3.81 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15862,8 +16320,8 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" ""
-			(at -148.59 3.81 0)
+		(property "LCSC_PN" "C25077"
+			(at -3.81 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15871,8 +16329,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser_PN" "81-BLM18SG121TN1D "
-			(at -148.59 3.81 0)
+		(property "Mouser_PN" ""
+			(at -3.81 121.92 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15880,24 +16338,143 @@
 				(hide yes)
 			)
 		)
-		(property "cap-type" ""
-			(at 71.12 95.25 0)
+		(property "Availability" ""
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 			)
 		)
-		(property "r-power" ""
-			(at 71.12 95.25 0)
+		(property "Check_prices" ""
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
+			)
+		)
+		(property "Description_1" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MANUFACTURER" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MAXIMUM_PACKAGE_HEIGHT" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "PARTREV" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Package" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part Number" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Price" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "STANDARD" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "SnapEDA_Link" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Specifications" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser-part-number" ""
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(property "Core" ""
-			(at 71.12 95.25 90)
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15906,16 +16483,32 @@
 			)
 		)
 		(property "label" ""
-			(at 71.12 95.25 90)
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(hide yes)
+			)
+		)
+		(property "cap-type" ""
+			(at 66.04 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "r-power" ""
+			(at 66.04 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Winding" ""
-			(at 71.12 95.25 90)
+			(at 66.04 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15923,8 +16516,8 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "Laird"
-			(at 71.12 95.25 90)
+		(property "MFG" "YAGEO"
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15932,8 +16525,8 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "875-MI0603J601R-10"
-			(at 71.12 95.25 90)
+		(property "Mouser Part Number" "603-RE0402FRE0710RL"
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15942,7 +16535,7 @@
 			)
 		)
 		(property "UsedIn" ""
-			(at 71.12 95.25 90)
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15951,7 +16544,16 @@
 			)
 		)
 		(property "Component Class" ""
-			(at 71.12 95.25 90)
+			(at 66.04 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 66.04 45.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15960,15 +16562,15 @@
 			)
 		)
 		(pin "2"
-			(uuid "eaf8e779-db11-4d2a-8f41-c9b84bc5cb35")
+			(uuid "5fd2e2c5-0848-4ddc-a7fc-b2d3ac61a861")
 		)
 		(pin "1"
-			(uuid "7e2fcb00-2c42-4b55-bbf3-40083b5aef4b")
+			(uuid "b44a84c8-6fb6-4c72-9694-48f29d850242")
 		)
 		(instances
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/54a1b66b-2e18-4097-9838-d6ffa2faf921"
-					(reference "FB1203")
+					(reference "R1218")
 					(unit 1)
 				)
 			)
