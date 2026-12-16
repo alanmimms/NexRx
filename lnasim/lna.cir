@@ -1,0 +1,145 @@
+* NexRx DVT6 LNA and Hybrid/Matching Network Simulation
+* Includes 8 nH collector trace inductance + AC Gain & Input SWR plots
+* Nodes: rfIn, lna5VA, osd0p, osd0n, osd1p, osd1n
+
+.param V_SUP = 5.0
+.param V_IN_PK = 0
+.param F1 = 14.000Meg
+.param F2 = 14.010Meg
+
+* ==============================================================================
+* 1. POWER SUPPLY & 50-OHM STIMULUS
+* ==============================================================================
+Vlna5VA lna5VA 0 DC {V_SUP}
+
+Vtone1 src1 0 DC 0 AC 2 SIN(0 {V_IN_PK} {F1})
+Vtone2 src2 src1 DC 0 AC 0 SIN(0 {V_IN_PK} {F2})
+Rsrc   src2 rfIn 50
+
+* ==============================================================================
+* 2. LNA STAGE (Q1901 = 2SC3357) - TUNED VALUES + 8nH COLLECTOR TRACE
+* ==============================================================================
+C1903 rfIn nBaseBus 100n
+R1901 lna5VA nBaseBus 1.6k
+R1906 nBaseBus 0 1.6k
+R1905 nBaseBus nBasePin 4.7
+
+* Collector-Base shunt feedback
+R1903 nBaseBus nFbCap 270
+C1901 nFbCap nColl 100n
+
+* Collector choke (47uH), de-Q resistor, & 10mm (~8nH) collector trace
+L1901 lna5VA nL1901_int 47u
+Rl1901_dcr nL1901_int nColl 0.5
+R1902 lna5VA nColl 2.2k
+Lcoll_trace nColl_q nColl 8n
+
+* Active device: Q1901 (Pin order: 7=Base, 8=Collector, 9=Emitter)
+XQ1901 nBasePin nColl_q nEmit q2SC3357_v13
+
+* Emitter degeneration & AC bypass
+R1907 nEmit 0 27
+R1908 nEmit nEmitCap 7.5
+C1904 nEmitCap 0 100n
+
+* ==============================================================================
+* 3. HYBRID SPLITTER & 50:25 IMPEDANCE TRANSFORMERS (BN-43-2402)
+* ==============================================================================
+C1902 nColl nHybIn 100n
+
+XTH1901 nHybIn nHybOut0 nHybOut1 nHybIn bn43_hybrid_7t
+R1904 nHybOut0 nHybOut1 200
+
+XT1901 nHybOut0 0 osd0p osd0n bn43_xfmr_6to3
+XT1902 nHybOut1 0 osd1p osd1n bn43_xfmr_6to3
+
+* ==============================================================================
+* 4. DIFFERENTIAL 25-OHM OSD LOADS
+* ==============================================================================
+Rosd0 osd0p osd0n 25
+Rosd1 osd1p osd1n 25
+Rosd0_ref osd0n 0 10Meg
+Rosd1_ref osd1n 0 10Meg
+
+* ==============================================================================
+* 5. SUBCIRCUIT DEFINITIONS
+* ==============================================================================
+.SUBCKT q2SC3357_v13 7 8 9
+ Ccb  2 5 250e-15
+ Cce  2 6 80e-15
+ Cbe  7 9 150e-15
+ Cb   1 2 50e-15
+ Ce   2 3 50e-15
+ Lb   5 7 1.25e-9
+ Lc   2 8 0.5e-9
+ Le   6 9 1.6e-9
+ Lb2  1 5 0.01e-9
+ Le2  3 6 0.01e-9
+ Qnpn 2 1 3 q2SC3357_v13_M
+.MODEL q2SC3357_v13_M NPN
++(IS=684.2e-18 BF=161.1 NF=1.0 VAF=51
++ IKF=574.6e-3 BR=10.71 NR=1.0 VAR=2.1
++ IKR=28.05e-3 ISE=1.0e-18 NE=1.193 ISC=6.211e-18
++ NC=1.1 RB=3.0 IRB=75.9e-5 RBM=1.0
++ RE=2.67 RC=3.5 CJE=1.847e-12 VJE=1.014
++ MJE=464.8e-3 CJC=1.086e-12 VJC=617.4e-3 MJC=353.8e-3
++ XCJC=0.1 CJS=0 VJS=0.75 MJS=0
++ FC=0.50 TF=23e-12 XTF=0.39 VTF=0.668
++ ITF=0.06 TR=0 PTF=20 EG=1.11
++ XTI=3.0 XTB=0)
+.ENDS q2SC3357_v13
+
+.SUBCKT bn43_hybrid_7t p2 p1 p4 p3
+ L1 p2 n1_int 108u
+ Rs1 n1_int p1 0.15
+ L2 p4 n2_int 108u
+ Rs2 n2_int p3 0.15
+ K12 L1 L2 0.9995
+ Rcore1 p2 p1 8k
+ Rcore2 p4 p3 8k
+ Cw1 p2 p4 1.5p
+ Cw2 p1 p3 1.5p
+.ENDS bn43_hybrid_7t
+
+.SUBCKT bn43_xfmr_6to3 p_dot p_non s_dot s_non
+ Lp p_dot np_int 79u
+ Rsp np_int p_non 0.15
+ Ls s_dot ns_int 19.8u
+ Rss ns_int s_non 0.1
+ Kps Lp Ls 0.9985
+ Rcore p_dot p_non 6k
+ Cw1 p_dot s_dot 1.5p
+ Cw2 p_non s_non 1.5p
+.ENDS bn43_xfmr_6to3
+
+* ==============================================================================
+* 6. INITIAL CONDITIONS & AC GAIN / SWR CONTROL BLOCK
+* ==============================================================================
+.nodeset v(nbasebus)=2.0 v(ncoll_q)=4.9 v(nemit)=1.3
+
+.options plotwinsize=0 reltol=1e-4 abstol=1e-11 vntol=1e-8
+
+.control
+  * 1) DC Operating Point
+  op
+  print v(lna5va) v(nbasebus) v(ncoll_q) v(ncoll) v(nemit) i(vlna5va)
+
+  * 2) Small-signal AC Bandwidth & Input SWR (1 MHz to 60 MHz)
+  ac dec 200 1Meg 60Meg
+
+  let zin = 50 * v(rfin) / (2 - v(rfin))
+  let gamma = (zin - 50) / (zin + 50)
+  let swr = (1 + mag(gamma)) / (1 - mag(gamma))
+
+  let v_diff0 = v(osd0p) - v(osd0n)
+  let v_diff1 = v(osd1p) - v(osd1n)
+  let m_diff0 = mag(v_diff0)
+  let m_diff1 = mag(v_diff1)
+  let gain_osd0_db = 10 * log10( 2 * m_diff0 * m_diff0 )
+  let gain_osd1_db = 10 * log10( 2 * m_diff1 * m_diff1 )
+
+  plot gain_osd0_db gain_osd1_db ylimit 6 10 title 'NexRx DVT6 Gain (dB) per OSD Port (with 8nH Collector Trace)'
+  plot swr ylimit 1 2 title 'NexRx DVT6 Input SWR (50 ohm, with 8nH Collector Trace)'
+.endc
+
+.end
