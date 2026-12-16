@@ -25,7 +25,7 @@ R1906 nBaseBus 0 1.6k
 R1905 nBaseBus nBasePin 4.7
 
 * Collector-Base shunt feedback
-R1903 nBaseBus nFbCap 270
+R1903 nBaseBus nFbCap 240
 C1901 nFbCap nColl 100n
 
 * Collector choke (47uH), de-Q resistor, & 10mm (~8nH) collector trace
