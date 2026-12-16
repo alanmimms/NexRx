@@ -1703,6 +1703,12 @@
 		(uuid "0085226c-b1e3-40eb-a81d-648ae9107299")
 	)
 	(junction
+		(at 156.21 85.09)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0d5943ea-92a5-4d97-9c79-a3078c2652c2")
+	)
+	(junction
 		(at 119.38 64.77)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1727,22 +1733,16 @@
 		(uuid "875dc556-0308-4a0a-ba43-ae6abcb6ac1c")
 	)
 	(junction
-		(at 158.75 71.12)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8919b6cc-9300-4193-9d9a-445fcf3b635a")
-	)
-	(junction
-		(at 158.75 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "95da95a2-036b-4e90-b793-b291f0aa9cc8")
-	)
-	(junction
 		(at 119.38 74.93)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "95eafc56-a024-4342-85e0-fe872ba1bc57")
+	)
+	(junction
+		(at 156.21 71.12)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a159be58-53ae-4786-a431-67f6eca83785")
 	)
 	(junction
 		(at 119.38 77.47)
@@ -1794,7 +1794,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 85.09) (xy 158.75 85.09)
+			(xy 152.4 85.09) (xy 156.21 85.09)
 		)
 		(stroke
 			(width 0)
@@ -1824,6 +1824,16 @@
 	)
 	(wire
 		(pts
+			(xy 156.21 85.09) (xy 167.64 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "107d7559-ac5b-413f-aadd-9afea5e3127a")
+	)
+	(wire
+		(pts
 			(xy 119.38 77.47) (xy 119.38 80.01)
 		)
 		(stroke
@@ -1844,7 +1854,7 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 59.69) (xy 167.64 59.69)
+			(xy 156.21 59.69) (xy 167.64 59.69)
 		)
 		(stroke
 			(width 0)
@@ -1944,7 +1954,7 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 80.01) (xy 158.75 85.09)
+			(xy 156.21 80.01) (xy 156.21 85.09)
 		)
 		(stroke
 			(width 0)
@@ -2004,7 +2014,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 71.12) (xy 158.75 71.12)
+			(xy 152.4 71.12) (xy 156.21 71.12)
 		)
 		(stroke
 			(width 0)
@@ -2014,7 +2024,7 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 71.12) (xy 158.75 74.93)
+			(xy 156.21 71.12) (xy 156.21 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2234,16 +2244,6 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 85.09) (xy 167.64 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d38863ca-2d7d-4b3a-a47c-aab56a5a887f")
-	)
-	(wire
-		(pts
 			(xy 119.38 63.5) (xy 119.38 64.77)
 		)
 		(stroke
@@ -2324,7 +2324,7 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 71.12) (xy 158.75 59.69)
+			(xy 156.21 71.12) (xy 156.21 59.69)
 		)
 		(stroke
 			(width 0)
@@ -2895,7 +2895,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "2.2k"
 			(at 131.064 70.358 0)
 			(effects
 				(font
@@ -2922,7 +2922,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 1%, 1k, 0402"
+		(property "Description" "Resistor, 1%, 2.2k, 0402"
 			(at 130.81 68.58 0)
 			(effects
 				(font
@@ -2949,7 +2949,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C11702"
+		(property "LCSC_PN" ""
 			(at 130.81 68.58 0)
 			(effects
 				(font
@@ -3161,7 +3161,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.2k"
+		(property "Value" "1.6k"
 			(at 105.41 69.8499 0)
 			(effects
 				(font
@@ -3188,7 +3188,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 1%, 1.2k, 0402"
+		(property "Description" "Resistor, 1%, 1.6k, 0402"
 			(at 102.87 68.58 0)
 			(effects
 				(font
@@ -3232,7 +3232,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
-		(at 158.75 77.47 0)
+		(at 156.21 77.47 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3240,7 +3240,7 @@
 		(dnp no)
 		(uuid "387bf01d-de52-4fbe-ab08-ac6fc370339c")
 		(property "Reference" "R1904"
-			(at 159.004 74.93 0)
+			(at 156.464 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3249,7 +3249,7 @@
 			)
 		)
 		(property "Value" "200"
-			(at 159.004 79.248 0)
+			(at 156.464 79.248 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3258,7 +3258,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3267,7 +3267,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3276,7 +3276,7 @@
 			)
 		)
 		(property "Description" "Resistor, 1%, 200, thin film, 0402"
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3285,7 +3285,7 @@
 			)
 		)
 		(property "cap-type" ""
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3293,7 +3293,7 @@
 			)
 		)
 		(property "r-power" ""
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3301,7 +3301,7 @@
 			)
 		)
 		(property "label" ""
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3309,7 +3309,7 @@
 			)
 		)
 		(property "Component Class" ""
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3318,7 +3318,7 @@
 			)
 		)
 		(property "NOTE" ""
-			(at 158.75 77.47 0)
+			(at 156.21 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3831,7 +3831,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "7.5"
 			(at 129.286 96.266 0)
 			(effects
 				(font
@@ -3858,7 +3858,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 1%, 33, 0402"
+		(property "Description" "Resistor, 1%, 7.5, 0402"
 			(at 128.27 95.25 0)
 			(effects
 				(font
@@ -4886,7 +4886,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.1k"
+		(property "Value" "1.6k"
 			(at 105.41 92.7099 0)
 			(effects
 				(font
@@ -4913,7 +4913,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 1%, 1.1k, 0402"
+		(property "Description" "Resistor, 1%, 1.6k, 0402"
 			(at 102.87 91.44 0)
 			(effects
 				(font
@@ -4973,7 +4973,7 @@
 				)
 			)
 		)
-		(property "Value" "impedance transformer"
+		(property "Value" "50:25 impedance transformer"
 			(at 172.72 82.55 0)
 			(effects
 				(font
@@ -5090,7 +5090,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uH"
+		(property "Value" "47uH"
 			(at 121.92 69.8499 0)
 			(effects
 				(font
@@ -5117,7 +5117,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Inductor,SMT,Power,DCR<1ohm,22uH"
+		(property "Description" "Inductor,SMT,Power,DCR<1ohm,47uH"
 			(at 119.38 68.58 0)
 			(effects
 				(font
@@ -5150,7 +5150,7 @@
 				)
 			)
 		)
-		(property "MPN" "ME3220-223KLC"
+		(property "MPN" "ME3220-473KLC"
 			(at 119.38 68.58 0)
 			(effects
 				(font
@@ -5186,7 +5186,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C22428098"
+		(property "LCSC_PN" ""
 			(at 119.38 68.58 0)
 			(effects
 				(font
@@ -5228,7 +5228,7 @@
 				)
 			)
 		)
-		(property "Value" "impedance transformer"
+		(property "Value" "50:25 impedance transformer"
 			(at 172.72 57.15 0)
 			(effects
 				(font
@@ -5344,7 +5344,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "27"
 			(at 120.65 96.266 0)
 			(effects
 				(font
@@ -5371,7 +5371,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Resistor, 1%, 33, 0402"
+		(property "Description" "Resistor, 1%, 27, 0402"
 			(at 119.38 95.25 0)
 			(effects
 				(font
@@ -5550,6 +5550,30 @@
 					(size 1.27 1.27)
 				)
 				(hide yes)
+			)
+		)
+		(property "cap-type" ""
+			(at 106.68 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "r-power" ""
+			(at 106.68 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "label" ""
+			(at 106.68 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "2"
