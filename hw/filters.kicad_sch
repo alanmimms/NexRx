@@ -2723,7 +2723,7 @@
 	(rule_area
 		(polyline
 			(pts
-				(xy 168.91 105.41) (xy 168.91 120.65) (xy 209.55 120.65) (xy 209.55 105.41)
+				(xy 153.67 35.56) (xy 237.49 35.56) (xy 237.49 158.75) (xy 153.67 158.75)
 			)
 			(stroke
 				(width 0)
@@ -2732,13 +2732,13 @@
 			(fill
 				(type none)
 			)
-			(uuid 4f4d8e58-ffa2-4c0a-a398-a4aed5997fd1)
+			(uuid 35ef1ff9-4ca5-4545-bfe2-eebff1dd5be5)
 		)
 	)
 	(rule_area
 		(polyline
 			(pts
-				(xy 45.72 90.17) (xy 45.72 107.315) (xy 104.14 107.315) (xy 104.14 90.17)
+				(xy 36.83 90.17) (xy 36.83 113.03) (xy 114.3 113.03) (xy 114.3 90.17)
 			)
 			(stroke
 				(width 0)
@@ -2747,58 +2747,13 @@
 			(fill
 				(type none)
 			)
-			(uuid 5a62bc66-8801-4b33-8dab-31182c0d5004)
-		)
-	)
-	(rule_area
-		(polyline
-			(pts
-				(xy 168.91 74.93) (xy 168.91 90.17) (xy 209.55 90.17) (xy 209.55 74.93)
-			)
-			(stroke
-				(width 0)
-				(type dash)
-			)
-			(fill
-				(type none)
-			)
-			(uuid 6db88349-f25c-424f-9631-a194be12e24c)
-		)
-	)
-	(rule_area
-		(polyline
-			(pts
-				(xy 168.91 48.26) (xy 168.91 63.5) (xy 209.55 63.5) (xy 209.55 48.26)
-			)
-			(stroke
-				(width 0)
-				(type dash)
-			)
-			(fill
-				(type none)
-			)
-			(uuid 88ec0265-d32d-4e04-8268-3e6c654e3445)
-		)
-	)
-	(rule_area
-		(polyline
-			(pts
-				(xy 168.91 132.08) (xy 168.91 147.32) (xy 209.55 147.32) (xy 209.55 132.08)
-			)
-			(stroke
-				(width 0)
-				(type dash)
-			)
-			(fill
-				(type none)
-			)
-			(uuid ac99bff9-a8f8-4ff1-8f8c-685e8dcc90cd)
+			(uuid c863200c-9efa-4169-9cb5-0e0ac67d40ff)
 		)
 	)
 	(netclass_flag ""
 		(length 2.54)
 		(shape diamond)
-		(at 25.4 95.25 0)
+		(at 106.68 113.03 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2806,18 +2761,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "80b5f08b-4317-416f-96c5-f199fc11ecf9")
+		(uuid "56de0972-10ed-4734-8044-de915578b9f9")
 		(property "Netclass" "rf50"
-			(at 24.1935 92.71 0)
+			(at 107.8865 110.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Component Class" ""
-			(at 29.21 33.02 0)
+			(at 110.49 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2830,7 +2785,7 @@
 	(netclass_flag ""
 		(length 2.54)
 		(shape diamond)
-		(at 49.53 90.17 0)
+		(at 158.75 158.75 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2838,9 +2793,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8e3a3276-8eb5-453b-8838-89e1ca42b586")
+		(uuid "8ec76e0b-1f61-40f5-9106-590af94669aa")
 		(property "Netclass" "rf50"
-			(at 50.7365 87.63 0)
+			(at 159.9565 156.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2849,167 +2804,13 @@
 			)
 		)
 		(property "Component Class" ""
-			(at 45.72 27.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-	)
-	(netclass_flag ""
-		(length 2.54)
-		(shape diamond)
-		(at 209.55 90.17 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a825ff4d-1ec6-4698-9bdf-0bb310efcb98")
-		(property "Netclass" "rf50"
-			(at 212.09 88.9635 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Component Class" ""
-			(at 205.74 27.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-	)
-	(netclass_flag ""
-		(length 2.54)
-		(shape diamond)
-		(at 256.54 96.52 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ae4791b5-d349-401f-bdaa-b6e6909676c6")
-		(property "Netclass" "rf50"
-			(at 254.254 91.948 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Component Class" ""
-			(at 194.31 92.71 90)
+			(at 162.56 96.52 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 					(italic yes)
 				)
 				(justify left)
-			)
-		)
-	)
-	(netclass_flag ""
-		(length 2.54)
-		(shape diamond)
-		(at 209.55 120.65 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "afb27ea1-8ecc-408e-9206-61b987a598ec")
-		(property "Netclass" "rf50"
-			(at 212.09 119.4435 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Component Class" ""
-			(at 205.74 58.42 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-	)
-	(netclass_flag ""
-		(length 2.54)
-		(shape diamond)
-		(at 209.55 147.32 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ba0b8b74-174b-493e-8317-6712a3607c2b")
-		(property "Netclass" "rf50"
-			(at 212.09 146.1135 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Component Class" ""
-			(at 205.74 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-			)
-		)
-	)
-	(netclass_flag ""
-		(length 2.54)
-		(shape diamond)
-		(at 209.55 63.5 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e0330f54-c914-4597-9beb-2f80443028b9")
-		(property "Netclass" "rf50"
-			(at 212.09 62.2935 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Component Class" ""
-			(at 205.74 1.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
 			)
 		)
 	)

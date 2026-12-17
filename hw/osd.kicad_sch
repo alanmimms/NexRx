@@ -3841,6 +3841,21 @@
 	(rule_area
 		(polyline
 			(pts
+				(xy 171.45 54.61) (xy 171.45 115.57) (xy 187.96 115.57) (xy 187.96 54.61)
+			)
+			(stroke
+				(width 0)
+				(type dash)
+			)
+			(fill
+				(type none)
+			)
+			(uuid 2784f857-234a-4768-8496-95640b81fcd7)
+		)
+	)
+	(rule_area
+		(polyline
+			(pts
 				(xy 92.71 35.56) (xy 92.71 160.02) (xy 151.13 160.02) (xy 151.13 35.56)
 			)
 			(stroke
@@ -3883,6 +3898,37 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+	)
+	(netclass_flag ""
+		(length 2.54)
+		(shape round)
+		(at 185.42 54.61 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4cdd9915-fb45-4372-8612-6505bd75b3dc")
+		(property "Netclass" "rf50"
+			(at 186.1185 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Component Class" ""
+			(at 330.2 16.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
 			)
 		)
 	)

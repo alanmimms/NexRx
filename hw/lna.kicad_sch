@@ -2427,6 +2427,52 @@
 		)
 		(uuid "be9523b7-f803-44b6-a31f-a7a55b136046")
 	)
+	(rule_area
+		(polyline
+			(pts
+				(xy 91.44 68.58) (xy 91.44 107.95) (xy 172.72 107.315) (xy 172.72 52.07) (xy 154.94 52.07) (xy 137.16 68.58)
+			)
+			(stroke
+				(width 0)
+				(type dash)
+			)
+			(fill
+				(type none)
+			)
+			(uuid 26021683-d8b9-49e0-a156-94e284379e68)
+		)
+	)
+	(netclass_flag ""
+		(length 2.54)
+		(shape round)
+		(at 92.71 107.95 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "aecc396e-2abe-4c07-9c87-8a23418a2069")
+		(property "Netclass" "rf50"
+			(at 93.4085 105.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Component Class" ""
+			(at 41.91 34.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "power:GND")
 		(at 166.37 71.12 0)

@@ -1021,6 +1021,54 @@
       "/ADC/local5VA": [
         "Power"
       ],
+      "/ADC/osd0.in0N": [
+        "rf50"
+      ],
+      "/ADC/osd0.in0P": [
+        "rf50"
+      ],
+      "/ADC/osd0.in1N": [
+        "rf50"
+      ],
+      "/ADC/osd0.in1P": [
+        "rf50"
+      ],
+      "/ADC/osd0.in2N": [
+        "rf50"
+      ],
+      "/ADC/osd0.in2P": [
+        "rf50"
+      ],
+      "/ADC/osd0.in3N": [
+        "rf50"
+      ],
+      "/ADC/osd0.in3P": [
+        "rf50"
+      ],
+      "/ADC/osd1.in0N": [
+        "rf50"
+      ],
+      "/ADC/osd1.in0P": [
+        "rf50"
+      ],
+      "/ADC/osd1.in1N": [
+        "rf50"
+      ],
+      "/ADC/osd1.in1P": [
+        "rf50"
+      ],
+      "/ADC/osd1.in2N": [
+        "rf50"
+      ],
+      "/ADC/osd1.in2P": [
+        "rf50"
+      ],
+      "/ADC/osd1.in3N": [
+        "rf50"
+      ],
+      "/ADC/osd1.in3P": [
+        "rf50"
+      ],
       "/Antenna Tuner, TR Relay, BPFs/AntTx": [
         "PowerRF"
       ],
@@ -1456,6 +1504,30 @@
       "/USB/C-USBVBUS": [
         "Power"
       ],
+      "/atten.12dB": [
+        "rf50"
+      ],
+      "/atten.24dB": [
+        "rf50"
+      ],
+      "/atten.3dB": [
+        "rf50"
+      ],
+      "/atten.6dB": [
+        "rf50"
+      ],
+      "/attenN.12dB": [
+        "rf50"
+      ],
+      "/attenN.24dB": [
+        "rf50"
+      ],
+      "/attenN.3dB": [
+        "rf50"
+      ],
+      "/attenN.6dB": [
+        "rf50"
+      ],
       "/intSigGen": [
         "rf50"
       ],
@@ -1490,7 +1562,8 @@
         "Power"
       ],
       "/osd0/osd5VA": [
-        "Power"
+        "Power",
+        "rf50"
       ],
       "/osd1/Dual Diff Amp0/in0N": [
         "rf39-inner-layer"
@@ -1526,7 +1599,8 @@
         "Power"
       ],
       "/osd1/osd5VA": [
-        "Power"
+        "Power",
+        "rf50"
       ],
       "GND": [
         "Power",
@@ -2921,6 +2995,9 @@
       ],
       "Net-(R1003-Pad1)": [
         "rf200"
+      ],
+      "Net-(R101-Pad1)": [
+        "rf50"
       ],
       "Net-(R1101-Pad1)": [
         "rf50"
@@ -4871,6 +4948,12 @@
       ],
       "unconnected-(K7726-Pad3)": [
         "pwr200"
+      ],
+      "unconnected-(U303-N{slash}C-Pad3)": [
+        "rf50"
+      ],
+      "unconnected-(U304-N{slash}C-Pad3)": [
+        "rf50"
       ]
     },
     "netclass_patterns": [
