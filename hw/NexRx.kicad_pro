@@ -218,6 +218,7 @@
         0.6,
         0.75,
         1.0,
+        1.5,
         2.0,
         3.0
       ],
@@ -1226,6 +1227,12 @@
       "/Power/bias3VA": [
         "Power"
       ],
+      "/Power/boostIN": [
+        "Power"
+      ],
+      "/Power/boostSW": [
+        "Power"
+      ],
       "/Power/local3VA": [
         "Power"
       ],
@@ -1603,7 +1610,6 @@
         "rf50"
       ],
       "GND": [
-        "Power",
         "rf39-inner-layer",
         "rf50"
       ],
@@ -5044,6 +5050,10 @@
       {
         "netclass": "Power",
         "pattern": "+VBAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+6VBOOST"
       }
     ]
   },
