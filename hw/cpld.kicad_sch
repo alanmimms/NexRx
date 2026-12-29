@@ -2900,7 +2900,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 132.08 40.894 0)
 			(effects
 				(font
@@ -3055,7 +3055,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 83.82 66.294 0)
 			(effects
 				(font
@@ -3908,7 +3908,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 132.08 61.214 0)
 			(effects
 				(font
@@ -5311,7 +5311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 111.76 40.894 0)
 			(effects
 				(font
@@ -5781,7 +5781,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 111.76 61.214 0)
 			(effects
 				(font
@@ -6434,7 +6434,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 83.82 45.974 0)
 			(effects
 				(font
@@ -6706,7 +6706,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VCPLDIO"
+		(property "Value" "+3V3CPLDIO"
 			(at 144.78 53.34 0)
 			(effects
 				(font

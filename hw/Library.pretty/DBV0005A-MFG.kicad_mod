@@ -84,8 +84,8 @@
 		(uuid "5679f531-2312-4f76-8d66-a120694f54d8")
 	)
 	(fp_circle
-		(center -2.45 -0.950001)
-		(end -2.324999 -0.950001)
+		(center -1.95 -1.5)
+		(end -1.824999 -1.5)
 		(stroke
 			(width 0.25)
 			(type solid)

@@ -6,7 +6,7 @@
 	(descr "DFN, 10 Pin (http://www.ti.com/lit/ds/symlink/tps7a91.pdf#page=30), generated with kicad-footprint-generator ipc_noLead_generator.py")
 	(tags "DFN NoLead")
 	(property "Reference" "REF**"
-		(at 0 -2.2 0)
+		(at 0 2.3 0)
 		(layer "F.SilkS")
 		(uuid "5cd53a1c-d670-4231-983a-2dd8fa672695")
 		(effects
@@ -17,7 +17,7 @@
 		)
 	)
 	(property "Value" "Texas_S-PDSO-N10_EP1.2x2mm"
-		(at 0 2.2 0)
+		(at 0 3.75 0)
 		(layer "F.Fab")
 		(uuid "bad65ed9-5978-4194-aee8-13013570753f")
 		(effects
@@ -74,7 +74,7 @@
 	)
 	(fp_poly
 		(pts
-			(xy -1.89 -1) (xy -2.22 -0.76) (xy -2.22 -1.24)
+			(xy -1.533253 -1.350652) (xy -1.863253 -1.110652) (xy -1.863253 -1.590652)
 		)
 		(stroke
 			(width 0.12)

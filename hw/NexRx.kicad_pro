@@ -70,11 +70,55 @@
       ],
       "drc_exclusions": [
         [
-          "silk_over_copper|175130000|123030000|64f17c6a-8454-4e5c-b3db-be96ea1dbc2b|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|101993666|122327894|ce1b801d-cf9b-46a5-9011-c647462723a2|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
-          "silk_over_copper|175193857|114090000|d79f576e-3846-4c4d-8a6c-38421c1607d7|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|109858167|38437962|4e718fc1-7e31-40ae-b98d-e1f4a80ba8d8|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|118378865|41095936|607273d3-7d02-43e6-b8eb-2a5a22c744bd|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|121260235|74745798|4c4727cb-3201-4c31-90f8-924d49c45d38|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|122255000|119142719|a7c9bbec-44e8-4052-9fa5-cafe106f31f1|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|122283666|63622894|331c7f1c-6189-4813-b15a-7679b19222c1|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|123733666|125452895|284c0a65-092c-4d2a-a1ec-92ad626b555a|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|124583665|45622893|a7bb6d58-8f8b-4c60-8c73-ad3adc356006|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|125178865|112495937|adff60e3-dbfd-4b27-8de4-51b6dab45172|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|126313666|84340393|926fc48d-9689-49f1-998d-d17b71d3ad87|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|175130000|100836193|d79f576e-3846-4c4d-8a6c-38421c1607d7|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|175130000|109776193|64f17c6a-8454-4e5c-b3db-be96ea1dbc2b|00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          "silk_over_copper|87083666|94072894|b5c5a3ed-2429-42d8-a3db-89857df3beec|00000000-0000-0000-0000-000000000000",
           ""
         ]
       ],
@@ -147,7 +191,7 @@
         "min_copper_edge_clearance": 0.2,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.2,
-        "min_hole_to_hole": 0.5,
+        "min_hole_to_hole": 0.4,
         "min_microvia_diameter": 0.0,
         "min_microvia_drill": 0.0,
         "min_resolved_spokes": 2,
@@ -573,7 +617,15 @@
         ""
       ],
       [
+        "multiple_net_names|1397000|1549400|b82366c9-446a-4914-818f-8555d2b6e161|f4298c93-225b-4723-b52b-e7bdccc46211|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
+        ""
+      ],
+      [
         "multiple_net_names|1397000|1574800|efea9f2c-e73c-4f0f-8512-01a046001013|a7c55e06-5f98-4792-ac78-bbdaf3c289db|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
+        ""
+      ],
+      [
+        "multiple_net_names|1397000|1600200|f2b13167-d0c3-42f7-8656-d48534f849a5|f08be51f-4377-40f5-8809-73df614afa2d|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543|/8ae46c04-d01a-4756-8774-512b694bfaff/c32f5700-dc71-4705-afb9-ca83a93b0543",
         ""
       ],
       [
@@ -1001,6 +1053,9 @@
       "+3.3V": [
         "Power"
       ],
+      "+3V3CPLDIO": [
+        "Power"
+      ],
       "+5V": [
         "pwr200"
       ],
@@ -1211,6 +1266,9 @@
       ],
       "/Filters/out": [
         "rf50"
+      ],
+      "/Power/5V5IN": [
+        "Power"
       ],
       "/Power/Tx EER Envelope Buck-Boost/PA_SENSE": [
         "Power"
@@ -1873,6 +1931,18 @@
       ],
       "Net-(C1820-Pad1)": [
         "Power"
+      ],
+      "Net-(C1901-Pad2)": [
+        "rf50"
+      ],
+      "Net-(C1902-Pad2)": [
+        "rf50"
+      ],
+      "Net-(C1903-Pad2)": [
+        "rf50"
+      ],
+      "Net-(C1904-Pad2)": [
+        "rf50"
       ],
       "Net-(C2001-Pad1)": [
         "PowerRF"
@@ -2681,6 +2751,9 @@
       "Net-(FB2401-Pad2)": [
         "Power"
       ],
+      "Net-(FB2501-Pad2)": [
+        "Power"
+      ],
       "Net-(IC2001-DRVSET)": [
         "Power"
       ],
@@ -2969,6 +3042,15 @@
       "Net-(Q1802-S-Pad1)": [
         "GND"
       ],
+      "Net-(Q1901-B)": [
+        "rf50"
+      ],
+      "Net-(Q1901-C)": [
+        "rf50"
+      ],
+      "Net-(Q1901-E)": [
+        "rf50"
+      ],
       "Net-(Q1902-D)": [
         "Power"
       ],
@@ -3016,6 +3098,12 @@
       ],
       "Net-(R1903-Pad1)": [
         "rf200"
+      ],
+      "Net-(R1904-Pad1)": [
+        "rf50"
+      ],
+      "Net-(R1904-Pad2)": [
+        "rf50"
       ],
       "Net-(R2203-Pad1)": [
         "rf200"
@@ -3723,6 +3811,9 @@
         "Power"
       ],
       "Net-(U2401-VDDCR)": [
+        "Power"
+      ],
+      "Net-(U2501-EN)": [
         "Power"
       ],
       "Net-(U2501-J2)": [
@@ -4981,10 +5072,6 @@
       },
       {
         "netclass": "Power",
-        "pattern": "+3.3VCPLDIO"
-      },
-      {
-        "netclass": "Power",
         "pattern": "+VCPLDCORE"
       },
       {
@@ -5054,6 +5141,14 @@
       {
         "netclass": "Power",
         "pattern": "+6VBOOST"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3CPLDIO"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "5V5IN"
       }
     ]
   },
@@ -5473,7 +5568,7 @@
           "show": false
         }
       ],
-      "filter_string": "r",
+      "filter_string": "r1210",
       "group_symbols": true,
       "include_excluded_from_bom": false,
       "name": "",
@@ -5642,12 +5737,12 @@
       "Quiet LDO 5VA"
     ],
     [
-      "081af822-91bd-4c08-b999-0d07e15f14c1",
+      "cf50c719-9683-4b00-83de-58bd31e32750",
       "Quiet LDO 3.3"
     ],
     [
-      "cf50c719-9683-4b00-83de-58bd31e32750",
-      "Quiet LDO 3.3"
+      "8faeb42d-e2dc-47dc-a817-1f4d65d6c36c",
+      "Quiet LDO 3.4"
     ],
     [
       "3c5dc706-ab93-42c9-b03a-5d0494c1a111",
