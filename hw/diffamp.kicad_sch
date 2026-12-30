@@ -3753,7 +3753,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 77.7748 176.53 0)
 			(effects
 				(font
@@ -3771,7 +3771,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0402"
+		(property "Description" "Capacitor, MLCC, X5R, 25V, 10%, 10uF, 0603"
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -4040,7 +4040,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL05A106MP6NUN8"
+		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -4094,7 +4094,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL05A106MP6NUN8"
+		(property "MPN" "CL10A106MA8NRWC"
 			(at 78.74 172.72 0)
 			(effects
 				(font

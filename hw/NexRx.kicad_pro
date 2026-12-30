@@ -78,7 +78,7 @@
           ""
         ],
         [
-          "silk_over_copper|118402037|41088166|607273d3-7d02-43e6-b8eb-2a5a22c744bd|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|118383906|41093807|607273d3-7d02-43e6-b8eb-2a5a22c744bd|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
@@ -98,11 +98,11 @@
           ""
         ],
         [
-          "silk_over_copper|124557961|45631832|a7bb6d58-8f8b-4c60-8c73-ad3adc356006|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|124583665|45622893|a7bb6d58-8f8b-4c60-8c73-ad3adc356006|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
-          "silk_over_copper|125183906|112493808|adff60e3-dbfd-4b27-8de4-51b6dab45172|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|125178865|112495937|adff60e3-dbfd-4b27-8de4-51b6dab45172|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
@@ -1261,6 +1261,27 @@
       "/FPGA/preselIn": [
         "rf200"
       ],
+      "/Filters/en.BPF1": [
+        "rf50"
+      ],
+      "/Filters/en.BPF2": [
+        "rf50"
+      ],
+      "/Filters/en.BPF3": [
+        "rf50"
+      ],
+      "/Filters/en.BPF4": [
+        "rf50"
+      ],
+      "/Filters/en.HPF": [
+        "rf50"
+      ],
+      "/Filters/en.nHPF": [
+        "rf50"
+      ],
+      "/Filters/en{Filter}": [
+        "rf50"
+      ],
       "/Filters/in": [
         "rf50"
       ],
@@ -1278,6 +1299,9 @@
       ],
       "/Power/Tx EER Envelope Buck-Boost/SW2": [
         "PowerH"
+      ],
+      "/Power/VBUS-IN": [
+        "Power"
       ],
       "/Power/VBUSsw": [
         "Power"
@@ -1479,10 +1503,22 @@
       "/Tpad 12/b": [
         "rf50"
       ],
+      "/Tpad 24/a": [
+        "rf50"
+      ],
       "/Tpad 24/b": [
         "rf50"
       ],
       "/Tpad 3/a": [
+        "rf50"
+      ],
+      "/Tpad 3/b": [
+        "rf50"
+      ],
+      "/Tpad 6/a": [
+        "rf50"
+      ],
+      "/Tpad 6/b": [
         "rf50"
       ],
       "/Tx Chain/Antenna Tuner/Lcold": [
@@ -2609,6 +2645,9 @@
       ],
       "Net-(C7956-Pad2)": [
         "pwr200"
+      ],
+      "Net-(D101-A1)": [
+        "rf50"
       ],
       "Net-(D1501-A-Pad1)": [
         "Power"
@@ -5572,9 +5611,27 @@
           "label": "Class",
           "name": "Class",
           "show": false
+        },
+        {
+          "group_by": false,
+          "label": "DATASHEET_URL",
+          "name": "DATASHEET_URL",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "SOURCE_URL",
+          "name": "SOURCE_URL",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "cap",
+          "name": "cap",
+          "show": false
         }
       ],
-      "filter_string": "r1210",
+      "filter_string": "J",
       "group_symbols": true,
       "include_excluded_from_bom": false,
       "name": "",
