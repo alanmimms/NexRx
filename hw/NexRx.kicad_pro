@@ -78,7 +78,7 @@
           ""
         ],
         [
-          "silk_over_copper|118383906|41093807|607273d3-7d02-43e6-b8eb-2a5a22c744bd|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|118376333|41097105|607273d3-7d02-43e6-b8eb-2a5a22c744bd|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
@@ -98,7 +98,7 @@
           ""
         ],
         [
-          "silk_over_copper|124583665|45622893|a7bb6d58-8f8b-4c60-8c73-ad3adc356006|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|124557961|45631832|a7bb6d58-8f8b-4c60-8c73-ad3adc356006|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
@@ -1503,22 +1503,10 @@
       "/Tpad 12/b": [
         "rf50"
       ],
-      "/Tpad 24/a": [
-        "rf50"
-      ],
       "/Tpad 24/b": [
         "rf50"
       ],
       "/Tpad 3/a": [
-        "rf50"
-      ],
-      "/Tpad 3/b": [
-        "rf50"
-      ],
-      "/Tpad 6/a": [
-        "rf50"
-      ],
-      "/Tpad 6/b": [
         "rf50"
       ],
       "/Tx Chain/Antenna Tuner/Lcold": [
@@ -5194,6 +5182,10 @@
       {
         "netclass": "Power",
         "pattern": "5V5IN"
+      },
+      {
+        "netclass": "rf50",
+        "pattern": "*notAM"
       }
     ]
   },
@@ -5631,7 +5623,7 @@
           "show": false
         }
       ],
-      "filter_string": "J",
+      "filter_string": "r",
       "group_symbols": true,
       "include_excluded_from_bom": false,
       "name": "",
