@@ -9723,7 +9723,7 @@
 		(dnp no)
 		(uuid "a707a921-ffb2-4903-9a5b-959e40421f6a")
 		(property "Reference" "C104"
-			(at 85.598 142.24 0)
+			(at 91.694 142.748 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9802,7 +9802,7 @@
 			)
 		)
 		(property "cap-type" "X7R"
-			(at 86.614 147.32 0)
+			(at 88.9 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10769,7 +10769,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "Samsung"
+		(property "MFG" ""
 			(at 166.37 133.35 0)
 			(effects
 				(font
@@ -10778,7 +10778,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL10A106MA8NRWC"
+		(property "MPN" ""
 			(at 166.37 133.35 0)
 			(effects
 				(font
@@ -10832,7 +10832,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
+		(property "Mouser Part Number" ""
 			(at 166.37 133.35 0)
 			(effects
 				(font
@@ -10841,7 +10841,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C106256"
+		(property "LCSC_PN" ""
 			(at 166.37 133.35 0)
 			(effects
 				(font

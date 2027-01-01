@@ -4040,7 +4040,7 @@
 				(hide yes)
 			)
 		)
-		(property "Mouser Part Number" "187-CL10A106MA8NRWC "
+		(property "Mouser Part Number" ""
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -4085,7 +4085,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "Samsung"
+		(property "MFG" ""
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -4094,7 +4094,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CL10A106MA8NRWC"
+		(property "MPN" ""
 			(at 78.74 172.72 0)
 			(effects
 				(font
@@ -4103,7 +4103,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_PN" "C106256"
+		(property "LCSC_PN" ""
 			(at 78.74 172.72 0)
 			(effects
 				(font

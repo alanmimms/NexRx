@@ -775,16 +775,6 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 71.12) (xy 128.27 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "422b7915-4e94-4f54-9d43-02809304d765")
-	)
-	(wire
-		(pts
 			(xy 99.06 77.47) (xy 119.38 77.47)
 		)
 		(stroke
@@ -792,16 +782,6 @@
 			(type default)
 		)
 		(uuid "4adf7a90-5b06-42d0-801a-c12bd084411f")
-	)
-	(wire
-		(pts
-			(xy 125.73 71.12) (xy 128.27 71.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "56888fdc-58c4-4ac9-923d-7f06e0485246")
 	)
 	(wire
 		(pts
@@ -845,6 +825,16 @@
 	)
 	(wire
 		(pts
+			(xy 90.17 72.39) (xy 90.17 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bc27e64c-ebc0-432d-8154-24d6164e62ca")
+	)
+	(wire
+		(pts
 			(xy 107.95 82.55) (xy 109.22 82.55)
 		)
 		(stroke
@@ -855,13 +845,23 @@
 	)
 	(wire
 		(pts
-			(xy 92.71 87.63) (xy 92.71 88.9)
+			(xy 125.73 87.63) (xy 125.73 88.9)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c727615d-be80-4c29-b413-68203e0389cb")
+		(uuid "d14a708e-dec2-4f3f-9f05-cd3a3f83d44f")
+	)
+	(wire
+		(pts
+			(xy 92.71 71.12) (xy 92.71 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dd3495ac-abdc-44a9-b40d-b0ff27d2fc9e")
 	)
 	(wire
 		(pts
@@ -895,13 +895,13 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 72.39) (xy 125.73 71.12)
+			(xy 90.17 71.12) (xy 92.71 71.12)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ef36542d-bd86-4575-b9fe-ae53e9d2d0d3")
+		(uuid "e6c4affc-16ec-437c-af28-9faaa2bb6691")
 	)
 	(hierarchical_label "nEn"
 		(shape input)
@@ -1018,7 +1018,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 92.71 88.9 0)
+		(at 90.17 72.39 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1027,7 +1027,7 @@
 		(fields_autoplaced yes)
 		(uuid "0ea609e4-c8a6-4eba-812b-436d4f7222f3")
 		(property "Reference" "#PWR0402"
-			(at 92.71 95.25 0)
+			(at 90.17 78.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1036,7 +1036,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 92.71 93.98 0)
+			(at 90.17 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1045,7 +1045,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 92.71 88.9 0)
+			(at 90.17 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1054,7 +1054,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 92.71 88.9 0)
+			(at 90.17 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1063,7 +1063,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 92.71 88.9 0)
+			(at 90.17 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1444,8 +1444,7 @@
 	)
 	(symbol
 		(lib_id "Library:AS183-92LF")
-		(at 92.71 80.01 0)
-		(mirror y)
+		(at 92.71 80.01 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1453,7 +1452,7 @@
 		(dnp no)
 		(uuid "295ff378-cafc-489d-8fa8-3b01054a2ffb")
 		(property "Reference" "U401"
-			(at 92.71 71.12 0)
+			(at 91.44 67.564 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1461,7 +1460,7 @@
 			)
 		)
 		(property "Value" "AS183-92LF"
-			(at 92.71 73.66 0)
+			(at 91.44 70.104 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1469,7 +1468,7 @@
 			)
 		)
 		(property "Footprint" "Library:SOT65P220X110-6N"
-			(at 71.12 174.93 0)
+			(at 71.12 -14.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1479,7 +1478,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/Documents/Products/1-100/200177D.pdf"
-			(at 71.12 274.93 0)
+			(at 71.12 -114.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1507,7 +1506,7 @@
 			)
 		)
 		(property "MPN" "AS183-92LF"
-			(at 0 0 0)
+			(at 0 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1516,7 +1515,7 @@
 			)
 		)
 		(property "LCSC_PN" "C2654768"
-			(at 0 0 0)
+			(at 0 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1525,7 +1524,7 @@
 			)
 		)
 		(property "Mouser_PN" "873-AS183-92LF"
-			(at 0 0 0)
+			(at 0 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1676,7 +1675,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 71.12 474.93 0)
+			(at 71.12 -314.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1686,7 +1685,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Skyworks-Solutions-Inc/AS183-92LF?qs=WMHGlxXAKT9uKJ5iI33IgQ%3D%3D"
-			(at 71.12 674.93 0)
+			(at 71.12 -514.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2542,7 +2541,6 @@
 	(symbol
 		(lib_id "Library:AS183-92LF")
 		(at 125.73 80.01 0)
-		(mirror x)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2550,7 +2548,7 @@
 		(dnp no)
 		(uuid "c3bc6c59-f586-423e-be83-1171bdcd1921")
 		(property "Reference" "U402"
-			(at 125.73 88.9 0)
+			(at 125.73 71.12 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2558,7 +2556,7 @@
 			)
 		)
 		(property "Value" "AS183-92LF"
-			(at 125.73 86.36 0)
+			(at 125.73 73.66 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2566,7 +2564,7 @@
 			)
 		)
 		(property "Footprint" "Library:SOT65P220X110-6N"
-			(at 147.32 -14.91 0)
+			(at 147.32 174.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2576,7 +2574,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.skyworksinc.com/-/media/SkyWorks/Documents/Products/1-100/200177D.pdf"
-			(at 147.32 -114.91 0)
+			(at 147.32 274.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2604,7 +2602,7 @@
 			)
 		)
 		(property "MPN" "AS183-92LF"
-			(at 0 0 0)
+			(at 0 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2613,7 +2611,7 @@
 			)
 		)
 		(property "LCSC_PN" "C2654768"
-			(at 0 0 0)
+			(at 0 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2622,7 +2620,7 @@
 			)
 		)
 		(property "Mouser_PN" "873-AS183-92LF"
-			(at 0 0 0)
+			(at 0 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2773,7 +2771,7 @@
 			)
 		)
 		(property "Height" "1.1"
-			(at 147.32 -314.91 0)
+			(at 147.32 474.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2783,7 +2781,7 @@
 			)
 		)
 		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Skyworks-Solutions-Inc/AS183-92LF?qs=WMHGlxXAKT9uKJ5iI33IgQ%3D%3D"
-			(at 147.32 -514.91 0)
+			(at 147.32 674.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3002,7 +3000,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 128.27 72.39 0)
+		(at 125.73 88.9 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3011,7 +3009,7 @@
 		(fields_autoplaced yes)
 		(uuid "eff3f95c-194d-4193-ab7b-97845379a43b")
 		(property "Reference" "#PWR0401"
-			(at 128.27 78.74 0)
+			(at 125.73 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3020,7 +3018,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 128.27 77.47 0)
+			(at 125.73 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3029,7 +3027,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 128.27 72.39 0)
+			(at 125.73 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3038,7 +3036,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 128.27 72.39 0)
+			(at 125.73 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3047,7 +3045,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 128.27 72.39 0)
+			(at 125.73 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
