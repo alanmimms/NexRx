@@ -62,7 +62,7 @@
 		(uuid "8826233c-afda-47fd-af58-866720273a61")
 	)
 	(fp_line
-		(start -4.47 -1.35)
+		(start -4.47 -1)
 		(end -4.47 0)
 		(stroke
 			(width 0.127)
@@ -82,7 +82,7 @@
 		(uuid "b00e1896-96aa-48a5-8179-45b94c2ced6a")
 	)
 	(fp_line
-		(start 4.47 -1.35)
+		(start 4.47 -0.95)
 		(end 4.47 0)
 		(stroke
 			(width 0.127)
@@ -92,8 +92,8 @@
 		(uuid "875226c4-4f07-4dbb-96f0-6b380587fb66")
 	)
 	(fp_circle
-		(center -3.2 -8.5)
-		(end -3.1 -8.5)
+		(center -3.85 -8.1)
+		(end -3.75 -8.1)
 		(stroke
 			(width 0.2)
 			(type solid)
@@ -163,6 +163,16 @@
 		(uuid "d4bbf3f6-e33c-48b5-beea-a29efc2ebabe")
 	)
 	(fp_line
+		(start -2.03 0)
+		(end 2.75 0)
+		(stroke
+			(width 0.127)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "746e877a-c421-4e28-9dd5-52ea9deba789")
+	)
+	(fp_line
 		(start 4.47 -7.35)
 		(end -4.47 -7.35)
 		(stroke
@@ -182,19 +192,9 @@
 		(layer "F.Fab")
 		(uuid "ff52f66d-923f-436a-b81a-e75a683734b3")
 	)
-	(fp_line
-		(start 4.47 0)
-		(end 9.25 0)
-		(stroke
-			(width 0.127)
-			(type solid)
-		)
-		(layer "F.Fab")
-		(uuid "746e877a-c421-4e28-9dd5-52ea9deba789")
-	)
 	(fp_circle
-		(center -3.2 -8.5)
-		(end -3.1 -8.5)
+		(center -3.85 -8.1)
+		(end -3.75 -8.1)
 		(stroke
 			(width 0.2)
 			(type solid)
@@ -204,7 +204,7 @@
 		(uuid "c4888846-e0b3-4218-bdd5-bdf1c780f0ca")
 	)
 	(fp_text user "PCB EDGE"
-		(at 5.2 -0.2 0)
+		(at -1.3 -0.2 0)
 		(layer "F.Fab")
 		(uuid "0933ef28-dd99-4bc6-a812-67cdd4468048")
 		(effects
@@ -232,84 +232,72 @@
 		(at -2.4 -7.345)
 		(size 0.6 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "a2e41fcd-26c2-422f-8b3e-a25bea5b7235")
 	)
 	(pad "A5" smd rect
 		(at -1.25 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "75c6ee05-3ad5-4b51-a1c8-5ce85e13805c")
 	)
 	(pad "A6" smd rect
 		(at -0.25 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "b7590aab-ec64-475f-a29e-d1aa0e88ccbb")
 	)
 	(pad "A7" smd rect
 		(at 0.25 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "4159e151-9d8a-45e7-85e0-ca0f77c7084a")
 	)
 	(pad "A8" smd rect
 		(at 1.25 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "70a31625-6711-4b2c-9829-c294b62ba2e2")
 	)
 	(pad "A12_B1" smd rect
 		(at -3.2 -7.345)
 		(size 0.6 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "05e25243-8768-45b8-b013-b2ce97072999")
 	)
 	(pad "B4_A9" smd rect
 		(at 2.4 -7.345)
 		(size 0.6 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "0555a671-c047-49f8-9ac6-bfd2e634674c")
 	)
 	(pad "B5" smd rect
 		(at 1.75 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "0081e675-65c4-4b3e-b9b0-a3cdfb43fc80")
 	)
 	(pad "B6" smd rect
 		(at 0.75 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "df323550-8486-43ca-a4fa-415c2d98abdc")
 	)
 	(pad "B7" smd rect
 		(at -0.75 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "27ed7c7f-db5f-4d61-8d69-6e0246f6d781")
 	)
 	(pad "B8" smd rect
 		(at -1.75 -7.345)
 		(size 0.3 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "4dc66bbc-a5bf-4ae1-bc09-46a9a4301b8a")
 	)
 	(pad "B12_A1" smd rect
 		(at 3.2 -7.345)
 		(size 0.6 1.15)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(solder_mask_margin 0.075)
 		(uuid "ddd0120c-5ce0-4540-9036-054d6aace029")
 	)
 	(pad "SH1" thru_hole oval
@@ -318,7 +306,6 @@
 		(drill oval 0.6 1.7)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(solder_mask_margin 0.102)
 		(uuid "ca99a03f-e1fe-4a1d-a950-17ae2f6124ca")
 	)
 	(pad "SH1" thru_hole oval
@@ -327,7 +314,6 @@
 		(drill oval 0.6 1.4)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(solder_mask_margin 0.102)
 		(uuid "bd364f6a-05fd-4ad3-8f57-f35ec71c359b")
 	)
 	(pad "SH2" thru_hole oval
@@ -336,7 +322,6 @@
 		(drill oval 0.6 1.7)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(solder_mask_margin 0.102)
 		(uuid "532aa296-95b6-47ad-933a-92b8b7eed9df")
 	)
 	(pad "SH2" thru_hole oval
@@ -345,7 +330,6 @@
 		(drill oval 0.6 1.4)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(solder_mask_margin 0.102)
 		(uuid "a87034b2-ae74-4397-9162-16789cb7e648")
 	)
 	(embedded_fonts no)
