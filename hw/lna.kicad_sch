@@ -1818,7 +1818,7 @@
 	)
 	(text "Each transformer:\nBN-43-2402 core\n6T primary : 3T secondary\n#30AWG"
 		(exclude_from_sim no)
-		(at 171.958 104.902 0)
+		(at 192.532 76.962 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1828,7 +1828,7 @@
 	)
 	(text "BN-43-2402 core\n7T #30AWG bifilar"
 		(exclude_from_sim no)
-		(at 145.542 87.122 0)
+		(at 146.812 90.424 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1843,10 +1843,16 @@
 		(uuid "0085226c-b1e3-40eb-a81d-648ae9107299")
 	)
 	(junction
-		(at 156.21 85.09)
+		(at 128.27 99.06)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "0d5943ea-92a5-4d97-9c79-a3078c2652c2")
+		(uuid "17d79ead-e3ba-4b76-8bed-bebaf11142ac")
+	)
+	(junction
+		(at 154.94 85.09)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2af3c44c-3afc-4e36-94ce-9f7a9e76fef1")
 	)
 	(junction
 		(at 123.19 58.42)
@@ -1867,16 +1873,16 @@
 		(uuid "654d7513-56f3-4bce-bcde-ef3a02d2325e")
 	)
 	(junction
-		(at 138.43 77.47)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7879e7ec-21b6-4b02-a6e4-ee3a54268814")
-	)
-	(junction
 		(at 119.38 91.44)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "875dc556-0308-4a0a-ba43-ae6abcb6ac1c")
+	)
+	(junction
+		(at 154.94 71.12)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "90537bfd-392d-4805-8af6-a8b3c7a58574")
 	)
 	(junction
 		(at 119.38 74.93)
@@ -1885,10 +1891,10 @@
 		(uuid "95eafc56-a024-4342-85e0-fe872ba1bc57")
 	)
 	(junction
-		(at 156.21 71.12)
+		(at 139.7 77.47)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a159be58-53ae-4786-a431-67f6eca83785")
+		(uuid "978f9f06-4df1-44a6-85fb-2aefcff0d5fb")
 	)
 	(junction
 		(at 119.38 58.42)
@@ -1916,7 +1922,7 @@
 	)
 	(wire
 		(pts
-			(xy 138.43 83.82) (xy 138.43 77.47)
+			(xy 139.7 83.82) (xy 139.7 77.47)
 		)
 		(stroke
 			(width 0)
@@ -1946,7 +1952,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 85.09) (xy 156.21 85.09)
+			(xy 152.4 85.09) (xy 154.94 85.09)
 		)
 		(stroke
 			(width 0)
@@ -1956,7 +1962,7 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 106.68) (xy 128.27 107.95)
+			(xy 128.27 107.95) (xy 128.27 109.22)
 		)
 		(stroke
 			(width 0)
@@ -1983,16 +1989,6 @@
 			(type default)
 		)
 		(uuid "105c105a-ca08-4aa4-a841-849669e03e38")
-	)
-	(wire
-		(pts
-			(xy 156.21 85.09) (xy 167.64 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "107d7559-ac5b-413f-aadd-9afea5e3127a")
 	)
 	(wire
 		(pts
@@ -2036,7 +2032,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 59.69) (xy 167.64 59.69)
+			(xy 154.94 59.69) (xy 167.64 59.69)
 		)
 		(stroke
 			(width 0)
@@ -2106,7 +2102,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 71.12) (xy 138.43 71.12)
+			(xy 142.24 71.12) (xy 139.7 71.12)
 		)
 		(stroke
 			(width 0)
@@ -2156,7 +2152,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 80.01) (xy 156.21 85.09)
+			(xy 154.94 80.01) (xy 154.94 85.09)
 		)
 		(stroke
 			(width 0)
@@ -2166,7 +2162,7 @@
 	)
 	(wire
 		(pts
-			(xy 138.43 71.12) (xy 138.43 77.47)
+			(xy 139.7 71.12) (xy 139.7 77.47)
 		)
 		(stroke
 			(width 0)
@@ -2216,7 +2212,7 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 71.12) (xy 156.21 71.12)
+			(xy 152.4 71.12) (xy 154.94 71.12)
 		)
 		(stroke
 			(width 0)
@@ -2226,7 +2222,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 71.12) (xy 156.21 74.93)
+			(xy 154.94 71.12) (xy 154.94 74.93)
 		)
 		(stroke
 			(width 0)
@@ -2293,6 +2289,26 @@
 			(type default)
 		)
 		(uuid "7ab717ab-dbb2-4cac-abd9-69a49c6cd2ec")
+	)
+	(wire
+		(pts
+			(xy 128.27 100.33) (xy 128.27 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "81df7b1b-f95a-49d9-aa9b-8c0ebe66f387")
+	)
+	(wire
+		(pts
+			(xy 154.94 85.09) (xy 167.64 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8295c0fe-3117-4c70-95a1-8bb100fc3d57")
 	)
 	(wire
 		(pts
@@ -2386,6 +2402,16 @@
 	)
 	(wire
 		(pts
+			(xy 133.35 99.06) (xy 128.27 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9cd28b40-9fcc-4633-8188-656289f8667e")
+	)
+	(wire
+		(pts
 			(xy 102.87 74.93) (xy 102.87 82.55)
 		)
 		(stroke
@@ -2396,13 +2422,23 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 77.47) (xy 138.43 77.47)
+			(xy 137.16 77.47) (xy 139.7 77.47)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "a9743520-aa1d-4fb1-8743-15e08c30e28d")
+	)
+	(wire
+		(pts
+			(xy 133.35 107.95) (xy 133.35 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac96dc0c-e86f-4de2-b968-7fce1ab2f64a")
 	)
 	(wire
 		(pts
@@ -2423,6 +2459,16 @@
 			(type default)
 		)
 		(uuid "b6de71fa-ee39-4b17-ae46-95ee2b91fcc4")
+	)
+	(wire
+		(pts
+			(xy 133.35 100.33) (xy 133.35 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c40ac09f-74c6-400b-84d5-b4687c586664")
 	)
 	(wire
 		(pts
@@ -2496,7 +2542,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 83.82) (xy 138.43 83.82)
+			(xy 142.24 83.82) (xy 139.7 83.82)
 		)
 		(stroke
 			(width 0)
@@ -2536,7 +2582,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 71.12) (xy 156.21 59.69)
+			(xy 154.94 71.12) (xy 154.94 59.69)
 		)
 		(stroke
 			(width 0)
@@ -4137,7 +4183,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
-		(at 156.21 77.47 0)
+		(at 154.94 77.47 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4145,7 +4191,7 @@
 		(dnp no)
 		(uuid "387bf01d-de52-4fbe-ab08-ac6fc370339c")
 		(property "Reference" "R1904"
-			(at 156.464 74.93 0)
+			(at 155.194 74.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4154,7 +4200,7 @@
 			)
 		)
 		(property "Value" "200"
-			(at 156.464 79.248 0)
+			(at 155.194 79.248 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4163,7 +4209,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4172,7 +4218,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4181,7 +4227,7 @@
 			)
 		)
 		(property "Description" "Resistor, 1%, 200, thin film, 0402"
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4190,7 +4236,7 @@
 			)
 		)
 		(property "cap-type" ""
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4198,7 +4244,7 @@
 			)
 		)
 		(property "r-power" ""
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4206,7 +4252,7 @@
 			)
 		)
 		(property "label" ""
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4214,7 +4260,7 @@
 			)
 		)
 		(property "Component Class" ""
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4223,7 +4269,7 @@
 			)
 		)
 		(property "NOTE" ""
-			(at 156.21 77.47 0)
+			(at 154.94 77.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4241,6 +4287,196 @@
 			(project "NexRx"
 				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/3c7c33dc-5bb2-43fc-81a9-5d0df57be0ff"
 					(reference "R1904")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_US")
+		(at 133.35 104.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "447c3528-b6f5-4505-8b5a-8c43f66b3815")
+		(property "Reference" "C1907"
+			(at 136.652 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1nF"
+			(at 135.382 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 133.35 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 133.35 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Capacitor, MLCC, NP0, 25V, 5%, 1uF, 0402"
+			(at 133.35 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Winding" ""
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "cap-type" "NP0"
+			(at 133.35 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "r-power" ""
+			(at 133.35 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "label" ""
+			(at 133.35 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser Part Number" "81-GRT1555C1E102JA02J"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "GRT1555C1E102JA02J"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Kyocera"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Mouser_PN" "581-08051A911JAT2A"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "working-voltage" "25V"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MFG" "muRata"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC_PN" "C53547"
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "UsedIn" ""
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Component Class" ""
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "NOTE" ""
+			(at 133.35 104.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "53e53dd1-5542-497a-bf0e-f061f9ceb30e")
+		)
+		(pin "2"
+			(uuid "dc99ad90-a72d-4a2b-94af-8b4252a9685e")
+		)
+		(instances
+			(project "NexRx"
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/3c7c33dc-5bb2-43fc-81a9-5d0df57be0ff"
+					(reference "C1907")
 					(unit 1)
 				)
 			)
@@ -5256,7 +5492,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 128.27 107.95 0)
+		(at 128.27 109.22 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5265,7 +5501,7 @@
 		(fields_autoplaced yes)
 		(uuid "9d16dcb8-28f6-45c5-a658-47d92687915c")
 		(property "Reference" "#PWR01905"
-			(at 128.27 114.3 0)
+			(at 128.27 115.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5274,7 +5510,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 128.27 113.03 0)
+			(at 128.27 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5283,7 +5519,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 128.27 107.95 0)
+			(at 128.27 109.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5292,7 +5528,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 128.27 107.95 0)
+			(at 128.27 109.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5301,7 +5537,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 128.27 107.95 0)
+			(at 128.27 109.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5390,8 +5626,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 128.27 102.87 0)
-		(mirror x)
+		(at 128.27 104.14 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5399,7 +5634,7 @@
 		(dnp no)
 		(uuid "a726cd21-facf-4d8e-9d45-4d8bc653f83e")
 		(property "Reference" "C1904"
-			(at 128.778 100.838 0)
+			(at 127.762 102.108 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5408,7 +5643,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 128.778 105.41 0)
+			(at 127.762 106.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5417,7 +5652,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 129.2352 99.06 0)
+			(at 127.3048 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5426,7 +5661,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5435,7 +5670,7 @@
 			)
 		)
 		(property "Description" "Capacitor, MLCC, NP0, 100V, 5%, 100nF, 1206"
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5444,7 +5679,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5453,7 +5688,7 @@
 			)
 		)
 		(property "MPN" "GRM3195C2A104JA01D"
-			(at 50.8 17.78 0)
+			(at 205.74 19.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5462,7 +5697,7 @@
 			)
 		)
 		(property "LCSC_PN" "C2940749"
-			(at 50.8 17.78 0)
+			(at 205.74 19.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5471,7 +5706,7 @@
 			)
 		)
 		(property "Mouser_PN" "81-GRM31C5C2A104JA1L"
-			(at 50.8 17.78 0)
+			(at 205.74 19.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5480,7 +5715,7 @@
 			)
 		)
 		(property "DigiKey_Part_Number" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5489,7 +5724,7 @@
 			)
 		)
 		(property "Display" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5498,7 +5733,7 @@
 			)
 		)
 		(property "Display 2" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5507,7 +5742,7 @@
 			)
 		)
 		(property "Sim.Params" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5516,7 +5751,7 @@
 			)
 		)
 		(property "Sim.Type" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5525,7 +5760,7 @@
 			)
 		)
 		(property "Availability" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5534,7 +5769,7 @@
 			)
 		)
 		(property "Check_prices" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5543,7 +5778,7 @@
 			)
 		)
 		(property "Description_1" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5552,7 +5787,7 @@
 			)
 		)
 		(property "MANUFACTURER" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5561,7 +5796,7 @@
 			)
 		)
 		(property "MAXIMUM_PACKAGE_HEIGHT" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5570,7 +5805,7 @@
 			)
 		)
 		(property "PARTREV" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5579,7 +5814,7 @@
 			)
 		)
 		(property "Package" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5588,7 +5823,7 @@
 			)
 		)
 		(property "Part Number" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5597,7 +5832,7 @@
 			)
 		)
 		(property "Price" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5606,7 +5841,7 @@
 			)
 		)
 		(property "STANDARD" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5615,7 +5850,7 @@
 			)
 		)
 		(property "Sim.Device" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5624,7 +5859,7 @@
 			)
 		)
 		(property "Sim.Pins" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5633,7 +5868,7 @@
 			)
 		)
 		(property "SnapEDA_Link" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5642,7 +5877,7 @@
 			)
 		)
 		(property "Specifications" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5651,7 +5886,7 @@
 			)
 		)
 		(property "cap-type" "NP0"
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5659,7 +5894,7 @@
 			)
 		)
 		(property "r-power" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5667,7 +5902,7 @@
 			)
 		)
 		(property "Mouser-part-number" ""
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5676,7 +5911,7 @@
 			)
 		)
 		(property "working-voltage" "100V"
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5685,7 +5920,7 @@
 			)
 		)
 		(property "Core" ""
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5694,7 +5929,7 @@
 			)
 		)
 		(property "label" ""
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5703,7 +5938,7 @@
 			)
 		)
 		(property "Winding" ""
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5712,7 +5947,7 @@
 			)
 		)
 		(property "Mouser Part Number" "81-GRM3195C2A104JA1D"
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5721,7 +5956,7 @@
 			)
 		)
 		(property "MFG" "muRata"
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5730,7 +5965,7 @@
 			)
 		)
 		(property "UsedIn" ""
-			(at 128.27 102.87 90)
+			(at 128.27 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5739,7 +5974,7 @@
 			)
 		)
 		(property "Component Class" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5748,7 +5983,7 @@
 			)
 		)
 		(property "NOTE" ""
-			(at 128.27 102.87 0)
+			(at 128.27 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6054,7 +6289,7 @@
 				)
 			)
 		)
-		(property "MPN" "ME3220-473KLC"
+		(property "MPN" "BWVS00322515"
 			(at 119.38 63.5 0)
 			(effects
 				(font
@@ -6063,7 +6298,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFG" "Coilcraft"
+		(property "MFG" "Chilisin"
 			(at 119.38 63.5 0)
 			(effects
 				(font
@@ -6386,6 +6621,73 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 133.35 109.22 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e4631a9d-ad76-47ca-a177-715fba20b2d8")
+		(property "Reference" "#PWR01909"
+			(at 133.35 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 133.35 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 133.35 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 133.35 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 133.35 109.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b82a386c-2a47-4d6e-94a6-e2fcf0d7051a")
+		)
+		(instances
+			(project "NexRx"
+				(path "/8ae46c04-d01a-4756-8774-512b694bfaff/3c7c33dc-5bb2-43fc-81a9-5d0df57be0ff"
+					(reference "#PWR01909")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 166.37 96.52 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6657,7 +6959,7 @@
 		(dnp no)
 		(uuid "fe1130b4-b8ef-474e-9da4-c8fd2ce2a732")
 		(property "Reference" "TH1901"
-			(at 145.288 67.31 90)
+			(at 143.764 71.628 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6666,7 +6968,7 @@
 			)
 		)
 		(property "Value" "0° Hybrid Splitter"
-			(at 138.684 69.342 90)
+			(at 138.176 86.614 90)
 			(effects
 				(font
 					(size 1.27 1.27)
